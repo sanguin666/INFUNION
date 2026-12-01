@@ -19,6 +19,11 @@ export function registerPushToken(token: string, language: string, timeZone?: st
   return apiPost<void>(`${base()}/push-tokens`, { token, language, timeZone });
 }
 
+/** Why this phone could not register, for the backend's Technical health. */
+export function reportPushProblem(reason: string): Promise<void> {
+  return apiPost<void>(`${base()}/push-problems`, { reason });
+}
+
 export function removePushToken(token: string): Promise<void> {
   if (!isSignedIn()) return apiDelete('/devices/push-tokens');
   return apiDelete(`/auth/me/push-tokens/${encodeURIComponent(token)}`);

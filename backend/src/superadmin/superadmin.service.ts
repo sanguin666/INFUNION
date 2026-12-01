@@ -734,6 +734,13 @@ export class SuperadminService {
       lastLoginAt: user.lastLoginAt ?? null,
       isSuperadmin: user.isSuperadmin,
       communities: memberships.map((m) => ({ id: m.poi.id, name: m.poi.name, role: m.role, joinedAt: m.joinedAt })),
+      // Whether a notification can reach this person at all (Seb, 1 Dec
+      // 2026): their phones, when each last opened the app, and what
+      // became of the last notifications.
+      phones: (
+        await this.pushTokens.find({ where: { user: { id: user.id } }, order: { updatedAt: 'DESC' } })
+      ).map((t) => ({ language: t.language, registeredAt: t.createdAt, lastOpenedAt: t.updatedAt })),
+      recentPushes: await this.expoPush.recentFor(user.id),
     };
   }
 
@@ -793,7 +800,7 @@ export class SuperadminService {
       push: {
         enabled: this.config.get<string>('PUSH_NOTIFICATIONS', 'on') !== 'off',
         devices: await this.pushTokens.count(),
-        ...this.expoPush.delivery(),
+        ...(await this.expoPush.delivery(now)),
       },
       demoLogin: this.demoLoginOn(),
       stripe: !!this.config.get<string>('STRIPE_SECRET_KEY'),
