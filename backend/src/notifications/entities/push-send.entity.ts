@@ -40,7 +40,7 @@ export class PushSend {
   @Column('varchar', { name: 'ticket_id', length: 100, nullable: true })
   ticketId!: string | null;
 
-  @Column({ type: 'enum', enum: PushSendStatus, enumName: 'push_sends_status_enum' })
+  @Column({ type: 'enum', enum: PushSendStatus })
   status!: PushSendStatus;
 
   // Expo's code when it failed: InvalidCredentials (the Firebase key is
