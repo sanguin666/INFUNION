@@ -234,6 +234,16 @@ export class Poi {
     this.paymentsReady = payoutsReady(this);
   }
 
+  // How to reach the community outside the app (Seb, 1 Dec 2026): a
+  // phone members can call and its own website, shown as links on its
+  // home page in the app and on its small site. Fields of their own so
+  // they no longer have to sit inside the description.
+  @Column('varchar', { length: 30, nullable: true })
+  phone?: string | null;
+
+  @Column('varchar', { length: 200, nullable: true })
+  website?: string | null;
+
   @Column({ nullable: true })
   address?: string;
 

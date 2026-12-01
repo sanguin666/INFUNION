@@ -36,6 +36,9 @@ export type Translations = {
     signedInAs: string;
     closingTitle: string;
     closingBody: string;
+    contactTitle: string;
+    callAria: string;
+    websiteAria: string;
   };
   signIn: {
     title: string;
@@ -718,6 +721,9 @@ const en: Translations = {
     signedInAs: 'Signed in as {{name}}',
     closingTitle: "This community is leaving infunion on {{date}}.",
     closingBody: "Download your tax receipts before then. After that date, you can join another community or delete your account in your profile.",
+    contactTitle: "Contact",
+    callAria: "Call {{phone}}",
+    websiteAria: "Open {{site}}",
   },
   signIn: {
     title: 'Sign in',
@@ -1400,6 +1406,9 @@ const es: Translations = {
     signedInAs: 'Sesión iniciada como {{name}}',
     closingTitle: "Esta comunidad deja infunion el {{date}}.",
     closingBody: "Descarga antes tus certificados de donativos. Después de esa fecha, puedes unirte a otra comunidad o borrar tu cuenta desde tu perfil.",
+    contactTitle: "Contacto",
+    callAria: "Llamar al {{phone}}",
+    websiteAria: "Abrir {{site}}",
   },
   signIn: {
     title: 'Iniciar sesión',
@@ -2082,6 +2091,9 @@ const fr: Translations = {
     signedInAs: 'Connecté en tant que {{name}}',
     closingTitle: "Cette communauté quitte infunion le {{date}}.",
     closingBody: "Téléchargez vos reçus fiscaux avant cette date. Ensuite, vous pourrez rejoindre une autre communauté ou supprimer votre compte depuis votre profil.",
+    contactTitle: "Contact",
+    callAria: "Appeler le {{phone}}",
+    websiteAria: "Ouvrir {{site}}",
   },
   signIn: {
     title: 'Se connecter',
@@ -2764,6 +2776,9 @@ const va: Translations = {
     signedInAs: 'Sessió iniciada com a {{name}}',
     closingTitle: "Esta comunitat deixa infunion el {{date}}.",
     closingBody: "Descarrega abans els teus certificats de donatius. Després d'eixa data, pots unir-te a una altra comunitat o esborrar el teu compte des del teu perfil.",
+    contactTitle: "Contacte",
+    callAria: "Telefonar al {{phone}}",
+    websiteAria: "Obrir {{site}}",
   },
   signIn: {
     title: 'Iniciar sessió',
@@ -3446,6 +3461,9 @@ const ca: Translations = {
     signedInAs: 'Sessió iniciada com a {{name}}',
     closingTitle: "Aquesta comunitat deixa infunion el {{date}}.",
     closingBody: "Descarrega abans els teus certificats de donatius. Després d'aquesta data, pots unir-te a una altra comunitat o esborrar el teu compte des del teu perfil.",
+    contactTitle: "Contacte",
+    callAria: "Trucar al {{phone}}",
+    websiteAria: "Obrir {{site}}",
   },
   signIn: {
     title: 'Iniciar sessió',
@@ -4128,6 +4146,9 @@ const gl: Translations = {
     signedInAs: 'Sesión iniciada como {{name}}',
     closingTitle: "Esta comunidade deixa infunion o {{date}}.",
     closingBody: "Descarga antes os teus certificados de doazóns. Despois desa data, podes unirte a outra comunidade ou borrar a túa conta desde o teu perfil.",
+    contactTitle: "Contacto",
+    callAria: "Chamar ao {{phone}}",
+    websiteAria: "Abrir {{site}}",
   },
   signIn: {
     title: 'Iniciar sesión',
@@ -4811,6 +4832,9 @@ const pt: Translations = {
     signedInAs: 'Sessão iniciada como {{name}}',
     closingTitle: "Esta comunidade vai sair do infunion a {{date}}.",
     closingBody: "Descarregue antes os seus recibos. Depois dessa data, pode juntar-se a outra comunidade ou apagar a sua conta no seu perfil.",
+    contactTitle: "Contacto",
+    callAria: "Ligar para {{phone}}",
+    websiteAria: "Abrir {{site}}",
   },
   signIn: {
     title: 'Iniciar sessão',

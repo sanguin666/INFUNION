@@ -2,17 +2,21 @@ import { useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { updatePoiLanguage, updatePoiProfile } from '../api/poiSettings';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../i18n/translations';
+import { ApiError } from '../api/client';
 import type { Poi } from '../api/types';
 import { LogoField } from './LogoField';
 
 /**
  * Home page › Information (Seb, 10 Nov 2026: Settings is gone, what it
  * held sits where it shows): the community's name, description and logo,
- * as members see them in the app.
+ * as members see them in the app, and since 1 Dec 2026 its phone and
+ * website, which the app shows as links.
  */
 export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: Poi) => void }) {
   const { t } = useI18n();
   const [description, setDescription] = useState(poi.description ?? '');
+  const [phone, setPhone] = useState(poi.phone ?? '');
+  const [website, setWebsite] = useState(poi.website ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -22,10 +26,17 @@ export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: P
     setError(null);
     setSaved(false);
     try {
-      onSaved(await updatePoiProfile(poi.id, { description: description.trim() }));
+      const updated = await updatePoiProfile(poi.id, {
+        description: description.trim(),
+        phone: phone.trim(),
+        website: website.trim(),
+      });
+      // The server writes the website out in full (https:// in front).
+      setWebsite(updated.website ?? '');
+      onSaved(updated);
       setSaved(true);
-    } catch {
-      setError(t('poiInfo.saveError'));
+    } catch (err) {
+      setError(t(err instanceof ApiError && err.status === 400 ? 'poiInfo.contactInvalid' : 'poiInfo.saveError'));
     } finally {
       setSaving(false);
     }
@@ -49,6 +60,30 @@ export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: P
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('poiInfo.descriptionPlaceholder')}
           />
+        </label>
+        <label>
+          {t('poiInfo.phoneLabel')}
+          <input
+            type="tel"
+            autoComplete="off"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="963 00 00 00"
+            maxLength={30}
+          />
+        </label>
+        <label>
+          {t('poiInfo.websiteLabel')}
+          <input
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            placeholder="www.example.org"
+            maxLength={200}
+          />
+          <span className="field-hint">{t('poiInfo.contactHint')}</span>
         </label>
         <LogoField poi={poi} onSaved={onSaved} />
         <div className="card-actions">

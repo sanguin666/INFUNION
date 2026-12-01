@@ -742,6 +742,10 @@ export type Translations = {
     nameLabel: string;
     descriptionLabel: string;
     descriptionPlaceholder: string;
+    phoneLabel: string;
+    websiteLabel: string;
+    contactHint: string;
+    contactInvalid: string;
     save: string;
     saving: string;
     saveError: string;
@@ -810,6 +814,9 @@ export type Translations = {
     blockLatestAnnouncements: string;
     blockNextLivestream: string;
     blockDonate: string;
+    blockContact: string;
+    contactNote: string;
+    contactEmpty: string;
     blockCelebrationTimes: string;
     celebrationTimesNote: string;
     sectionsTitle: string;
@@ -2235,6 +2242,10 @@ const en: Translations = {
     nameLabel: 'Name',
     descriptionLabel: 'Description',
     descriptionPlaceholder: 'A short description of your community.',
+    phoneLabel: "Phone",
+    websiteLabel: "Website",
+    contactHint: "Members can call or open the site with one tap from the community's home page in the app.",
+    contactInvalid: "Check the phone number and the website address.",
     save: 'Save',
     saving: 'Saving…',
     saveError: 'Could not save your changes.',
@@ -2303,6 +2314,9 @@ const en: Translations = {
     blockLatestAnnouncements: 'Latest announcements',
     blockNextLivestream: 'Next livestream',
     blockDonate: 'Donate button',
+    blockContact: "Phone and website",
+    contactNote: "Shows the phone and website from the Identity tab, as links members can tap.",
+    contactEmpty: "No phone or website yet. Add them in the Identity tab.",
     blockCelebrationTimes: 'Celebration times',
     celebrationTimesNote: "This section is built from your weekly events (activities, opening hours…): set their kind and \"Every week\" on the Events page.",
     sectionsTitle: 'Page sections',
@@ -3728,6 +3742,10 @@ const es: Translations = {
     nameLabel: 'Nombre',
     descriptionLabel: 'Descripción',
     descriptionPlaceholder: 'Una breve descripción de tu comunidad.',
+    phoneLabel: "Teléfono",
+    websiteLabel: "Sitio web",
+    contactHint: "Los miembros pueden llamar o abrir la web con un toque desde la página de inicio de la comunidad en la app.",
+    contactInvalid: "Revisa el número de teléfono y la dirección de la web.",
     save: 'Guardar',
     saving: 'Guardando…',
     saveError: 'No se pudieron guardar los cambios.',
@@ -3796,6 +3814,9 @@ const es: Translations = {
     blockLatestAnnouncements: 'Últimos anuncios',
     blockNextLivestream: 'Próxima transmisión',
     blockDonate: 'Botón de donar',
+    blockContact: "Teléfono y web",
+    contactNote: "Muestra el teléfono y la web de la pestaña Identidad, como enlaces que los miembros pueden tocar.",
+    contactEmpty: "Aún no hay teléfono ni web. Añádelos en la pestaña Identidad.",
     blockCelebrationTimes: 'Horarios de celebraciones',
     celebrationTimesNote: "Esta sección se construye con tus eventos semanales (actividades, horario de atención…): indica su tipo y «Cada semana» en la página Eventos.",
     sectionsTitle: 'Secciones de la página',
@@ -5221,6 +5242,10 @@ const fr: Translations = {
     nameLabel: 'Nom',
     descriptionLabel: 'Description',
     descriptionPlaceholder: 'Une courte description de votre communauté.',
+    phoneLabel: "Téléphone",
+    websiteLabel: "Site web",
+    contactHint: "Les membres peuvent appeler ou ouvrir le site d'un seul toucher depuis la page d'accueil de la communauté dans l'app.",
+    contactInvalid: "Vérifiez le numéro de téléphone et l'adresse du site.",
     save: 'Enregistrer',
     saving: 'Enregistrement…',
     saveError: 'Impossible d’enregistrer les modifications.',
@@ -5289,6 +5314,9 @@ const fr: Translations = {
     blockLatestAnnouncements: 'Dernières annonces',
     blockNextLivestream: 'Prochaine diffusion',
     blockDonate: 'Bouton de don',
+    blockContact: "Téléphone et site web",
+    contactNote: "Affiche le téléphone et le site de l'onglet Identité, en liens que les membres peuvent toucher.",
+    contactEmpty: "Pas encore de téléphone ni de site. Ajoutez-les dans l'onglet Identité.",
     blockCelebrationTimes: 'Horaires des célébrations',
     celebrationTimesNote: "Cette section est construite à partir de vos événements hebdomadaires (activités, horaires d'accueil…) : indiquez leur type et « Chaque semaine » dans la page Événements.",
     sectionsTitle: 'Sections de la page',
@@ -6714,6 +6742,10 @@ const va: Translations = {
     nameLabel: 'Nom',
     descriptionLabel: 'Descripció',
     descriptionPlaceholder: 'Una breu descripció de la teua comunitat.',
+    phoneLabel: "Telèfon",
+    websiteLabel: "Lloc web",
+    contactHint: "Els membres poden telefonar o obrir la web amb un toc des de la pàgina d'inici de la comunitat a l'app.",
+    contactInvalid: "Revisa el número de telèfon i l'adreça de la web.",
     save: 'Guardar',
     saving: 'Guardant…',
     saveError: 'No s’han pogut guardar els canvis.',
@@ -6782,6 +6814,9 @@ const va: Translations = {
     blockLatestAnnouncements: 'Últims anuncis',
     blockNextLivestream: 'Pròxima retransmissió',
     blockDonate: 'Botó de donar',
+    blockContact: "Telèfon i web",
+    contactNote: "Mostra el telèfon i la web de la pestanya Identitat, com a enllaços que els membres poden tocar.",
+    contactEmpty: "Encara no hi ha telèfon ni web. Afig-los a la pestanya Identitat.",
     blockCelebrationTimes: 'Horaris de celebracions',
     celebrationTimesNote: "Esta secció es fa a partir dels teus esdeveniments setmanals (activitats, horari d'atenció…): indica’n el tipus i «Cada setmana» en la pàgina Esdeveniments.",
     sectionsTitle: 'Seccions de la pàgina',
@@ -8207,6 +8242,10 @@ const ca: Translations = {
     nameLabel: 'Nom',
     descriptionLabel: 'Descripció',
     descriptionPlaceholder: 'Una breu descripció de la teva comunitat.',
+    phoneLabel: "Telèfon",
+    websiteLabel: "Lloc web",
+    contactHint: "Els membres poden trucar o obrir el web amb un toc des de la pàgina d'inici de la comunitat a l'app.",
+    contactInvalid: "Revisa el número de telèfon i l'adreça del web.",
     save: 'Desar',
     saving: 'Desant…',
     saveError: 'No s’han pogut desar els canvis.',
@@ -8275,6 +8314,9 @@ const ca: Translations = {
     blockLatestAnnouncements: 'Últims anuncis',
     blockNextLivestream: 'Pròxima retransmissió',
     blockDonate: 'Botó de donar',
+    blockContact: "Telèfon i web",
+    contactNote: "Mostra el telèfon i el web de la pestanya Identitat, com a enllaços que els membres poden tocar.",
+    contactEmpty: "Encara no hi ha telèfon ni web. Afegeix-los a la pestanya Identitat.",
     blockCelebrationTimes: 'Horaris de celebracions',
     celebrationTimesNote: "Aquesta secció es fa a partir dels teus esdeveniments setmanals (activitats, horari d'atenció…): indica’n el tipus i «Cada setmana» a la pàgina Esdeveniments.",
     sectionsTitle: 'Seccions de la pàgina',
@@ -9700,6 +9742,10 @@ const gl: Translations = {
     nameLabel: 'Nome',
     descriptionLabel: 'Descrición',
     descriptionPlaceholder: 'Unha breve descrición da túa comunidade.',
+    phoneLabel: "Teléfono",
+    websiteLabel: "Sitio web",
+    contactHint: "Os membros poden chamar ou abrir a web cun toque desde a páxina de inicio da comunidade na app.",
+    contactInvalid: "Revisa o número de teléfono e o enderezo da web.",
     save: 'Gardar',
     saving: 'Gardando…',
     saveError: 'Non se puideron gardar os cambios.',
@@ -9768,6 +9814,9 @@ const gl: Translations = {
     blockLatestAnnouncements: 'Últimos anuncios',
     blockNextLivestream: 'Próxima emisión',
     blockDonate: 'Botón de doar',
+    blockContact: "Teléfono e web",
+    contactNote: "Amosa o teléfono e a web da lapela Identidade, como ligazóns que os membros poden tocar.",
+    contactEmpty: "Aínda non hai teléfono nin web. Engádeos na lapela Identidade.",
     blockCelebrationTimes: 'Horarios das celebracións',
     celebrationTimesNote: "Esta sección constrúese cos teus eventos semanais (actividades, horario de atención…): indica o seu tipo e «Cada semana» na páxina Eventos.",
     sectionsTitle: 'Seccións da páxina',
@@ -11193,6 +11242,10 @@ const pt: Translations = {
     nameLabel: 'Nome',
     descriptionLabel: 'Descrição',
     descriptionPlaceholder: 'Uma breve descrição da sua comunidade.',
+    phoneLabel: "Telefone",
+    websiteLabel: "Site",
+    contactHint: "Os membros podem ligar ou abrir o site com um toque na página inicial da comunidade na app.",
+    contactInvalid: "Verifique o número de telefone e o endereço do site.",
     save: 'Guardar',
     saving: 'A guardar…',
     saveError: 'Não foi possível guardar as alterações.',
@@ -11261,6 +11314,9 @@ const pt: Translations = {
     blockLatestAnnouncements: 'Últimos anúncios',
     blockNextLivestream: 'Próxima transmissão',
     blockDonate: 'Botão de doar',
+    blockContact: "Telefone e site",
+    contactNote: "Mostra o telefone e o site do separador Identidade, como ligações que os membros podem tocar.",
+    contactEmpty: "Ainda não há telefone nem site. Adicione-os no separador Identidade.",
     blockCelebrationTimes: 'Horários das celebrações',
     celebrationTimesNote: "Esta secção é construída a partir dos seus eventos semanais (atividades, horário de atendimento…): indique o tipo e «Todas as semanas» na página Eventos.",
     sectionsTitle: 'Secções da página',

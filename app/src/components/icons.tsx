@@ -371,6 +371,20 @@ export function GlobeIcon({ size = 24, color = colors.text }: IconProps) {
   );
 }
 
+// A handset, for the community's phone on its home page.
+export function PhoneIcon({ size = 24, color = colors.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 // Light / dark mode: a circle half filled.
 export function ContrastIcon({ size = 24, color = colors.text }: IconProps) {
   return (
