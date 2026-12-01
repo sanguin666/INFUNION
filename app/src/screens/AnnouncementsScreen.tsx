@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AccessibleText } from '../components/AccessibleText';
 import { groupByDay, SummaryDay, SummaryList, SummaryRow } from '../components/SummaryList';
 import { PlusIcon } from '../components/icons';
@@ -11,6 +11,7 @@ import { cardSurface, colors, radii, spacing, themedStyles } from '../theme/them
 import { formatNewsDate, ImportantLabel } from './AnnouncementScreen';
 import { TranslateLine } from '../components/TranslateLine';
 import { useTranslations, type TranslationsHandle } from '../translation/useTranslations';
+import { FitImage } from '../components/FitImage';
 
 type Props = {
   poi: Poi;
@@ -116,7 +117,7 @@ function LatestPost({ item, tr, onPress }: { item: Announcement; tr: Translation
       style={styles.latestCard}
     >
       {item.imageUrl ? (
-        <Image source={{ uri: uploadUri(item.imageUrl) }} style={styles.latestPhoto} resizeMode="cover" />
+        <FitImage uri={uploadUri(item.imageUrl)} style={styles.latestPhoto} />
       ) : null}
       <View style={styles.latestText}>
         <View style={styles.metaRow}>
@@ -211,7 +212,6 @@ const styles = themedStyles(() => ({
   },
   latestPhoto: {
     width: '100%',
-    aspectRatio: 16 / 9,
   },
   latestText: {
     padding: spacing.md,
