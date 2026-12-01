@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 import { AccessibleText } from '../components/AccessibleText';
 import { AccessibleButton } from '../components/AccessibleButton';
 import { uploadUri } from '../api/client';
@@ -7,6 +7,8 @@ import { getPoiBadges, getPoiPageBlocks } from '../api/poiPage';
 import { getCampaigns, type Campaign } from '../api/donations';
 import { getEvents } from '../api/events';
 import { BadgeTiles } from '../components/BadgeTiles';
+import { GlobeIcon, PhoneIcon } from '../components/icons';
+import { siteLabel, telUrl } from '../utils/contact';
 import { badgeTiles } from '../utils/badges';
 import { usePreview } from '../preview/PreviewContext';
 import type {
@@ -38,6 +40,19 @@ function defaultBlocks(poi: Poi): PoiPageBlock[] {
     { id: 'default:about', type: 'text', position: 0, title: null, body: poi.description, imageUrl: null, itemCount: 1 },
   ];
 }
+
+// The phone and website (Seb, 1 Dec 2026) show where the team put the
+// "Phone and website" section, and at the end of the page when it has
+// none, so filling them in on the Identity tab is enough.
+const CONTACT_FALLBACK: PoiPageBlock = {
+  id: 'default:contact',
+  type: 'contact',
+  position: Number.MAX_SAFE_INTEGER,
+  title: null,
+  body: null,
+  imageUrl: null,
+  itemCount: 1,
+};
 
 // A block is only worth rendering while the module behind it is on.
 const BLOCK_MODULE: Partial<Record<PageBlockType, ModuleType>> = {
@@ -115,11 +130,14 @@ export function PoiHomeScreen({ poi, modules, onSelectTab }: Props) {
     };
   }, [poi.id]);
 
-  const visible = (blocks ?? []).filter((block) => {
+  const hasContact = !!(poi.phone || poi.website);
+  const shown = (blocks ?? []).filter((block) => {
     if (RETIRED_BLOCKS.has(block.type)) return false;
     const required = BLOCK_MODULE[block.type];
     return !required || isLive(required);
   });
+  const visible =
+    hasContact && !shown.some((block) => block.type === 'contact') ? [...shown, CONTACT_FALLBACK] : shown;
   // The team's own words, translated for a member reading another
   // language (Complete plan). Not in the dashboard's preview, where the
   // team is still writing them.
@@ -272,6 +290,46 @@ export function PoiHomeScreen({ poi, modules, onSelectTab }: Props) {
           </View>
         );
 
+      case 'contact':
+        if (!hasContact) return null;
+        return (
+          <View key={block.id} style={styles.section}>
+            <AccessibleText variant="bodyLarge" style={styles.blockTitle}>
+              {block.title ? tx(block, 'title', block.title) : t('home.contactTitle')}
+            </AccessibleText>
+            {!!block.title && translateLine(block)}
+            {/* One white box, the two lines inside it parted by a hairline. */}
+            <View style={styles.contactBox}>
+              {!!poi.phone && (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={t('home.callAria', { phone: poi.phone })}
+                  onPress={() => void Linking.openURL(telUrl(poi.phone!))}
+                  style={styles.contactRow}
+                >
+                  <PhoneIcon size={20} color={colors.primaryStrong} />
+                  <AccessibleText variant="body" color={colors.primaryStrong} style={styles.contactText}>
+                    {poi.phone}
+                  </AccessibleText>
+                </Pressable>
+              )}
+              {!!poi.website && (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={t('home.websiteAria', { site: siteLabel(poi.website) })}
+                  onPress={() => void Linking.openURL(poi.website!)}
+                  style={[styles.contactRow, !!poi.phone && styles.contactDivider]}
+                >
+                  <GlobeIcon size={20} color={colors.primaryStrong} />
+                  <AccessibleText variant="body" color={colors.primaryStrong} style={styles.contactText}>
+                    {siteLabel(poi.website)}
+                  </AccessibleText>
+                </Pressable>
+              )}
+            </View>
+          </View>
+        );
+
       default:
         return null;
     }
@@ -299,6 +357,26 @@ const styles = themedStyles(() => ({
   },
   blockTitle: {
     fontWeight: '800',
+  },
+  contactBox: {
+    ...cardSurface,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.md,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingVertical: spacing.sm,
+  },
+  contactDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.cardBorder,
+  },
+  contactText: {
+    flexShrink: 1,
+    fontWeight: '700',
   },
   image: {
     width: '100%',
