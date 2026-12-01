@@ -45,7 +45,9 @@ export class PoiSettingsController {
   @Patch('profile')
   @UseGuards(JwtAuthGuard, PoiAdminGuard)
   updateProfile(@Param('poiId') poiId: string, @Body() dto: UpdatePoiProfileDto) {
-    return this.poisService.update(poiId, dto);
+    // Only the fields sent (see updateLocation); null clears one.
+    const sent = Object.fromEntries(Object.entries(dto).filter(([, value]) => value !== undefined));
+    return this.poisService.update(poiId, sent);
   }
 
   // Which modules the app's bottom menu gives a button to, and in what
