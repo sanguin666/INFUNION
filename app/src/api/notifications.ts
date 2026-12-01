@@ -15,8 +15,14 @@ export type NotificationPreferences = {
 
 export type NotificationKind = keyof NotificationPreferences;
 
-export function registerPushToken(token: string, language: string, timeZone?: string): Promise<void> {
-  return apiPost<void>(`${base()}/push-tokens`, { token, language, timeZone });
+export function registerPushToken(
+  token: string,
+  language: string,
+  timeZone?: string,
+  projectId?: string,
+): Promise<void> {
+  // The Expo project lets the backend tell this build from older ones.
+  return apiPost<void>(`${base()}/push-tokens`, { token, language, timeZone, projectId });
 }
 
 /** Why this phone could not register, for the backend's Technical health. */
