@@ -265,7 +265,17 @@ export type Health = {
   database: { ok: boolean; latencyMs: number; sizeMb: number };
   errors24h: number;
   recentErrors: { at: string; method: string; path: string; status: number; message: string }[];
-  push: { enabled: boolean; devices: number };
+  push: {
+    enabled: boolean;
+    devices: number;
+    // Since the server started: sent to Expo, then delivered or not per
+    // the receipts Expo gets back from Firebase and Apple.
+    lastSentAt?: string | null;
+    sent?: number;
+    delivered?: number;
+    failed?: number;
+    problems?: { at: string; error: string; message: string }[];
+  };
   demoLogin: boolean;
   stripe: boolean;
   warnings: ('demoLogin' | 'initialPassword' | 'reset2fa' | 'cors' | 'twoFactorOff')[];

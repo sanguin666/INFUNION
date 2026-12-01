@@ -541,8 +541,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       const written = withCommunityName(typeof notification === 'function' ? notification(t) : notification, poi.name);
       return { to: t.token, ...written, data: { ...written.data, poiId } };
     });
-    const dead = await this.expoPush.send(messages);
-    if (dead.length > 0) await this.tokenRepository.delete({ token: In(dead) });
+    const forget = async (tokens: string[]) => {
+      await this.tokenRepository.delete({ token: In(tokens) });
+    };
+    const dead = await this.expoPush.send(messages, forget);
+    if (dead.length > 0) await forget(dead);
   }
 
   private async findMembership(userId: string, poiId: string): Promise<UserPoi> {

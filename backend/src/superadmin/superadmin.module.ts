@@ -19,6 +19,7 @@ import { ErrorTracker } from './error-tracker.js';
 import { ErrorAlerts } from './error-alerts.service.js';
 import { RegistrationsModule } from '../registrations/registrations.module.js';
 import { PlaceClosureModule } from '../place-closure/place-closure.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,8 @@ import { PlaceClosureModule } from '../place-closure/place-closure.module.js';
     ActiveModulesModule,
     RegistrationsModule,
     PlaceClosureModule,
+    // Delivery receipts of the notifications, for Technical health.
+    NotificationsModule,
     TypeOrmModule.forFeature([Poi, User, UserPoi, ActiveModule, BillingInvoice, PushToken, AuditLog]),
   ],
   controllers: [SuperadminAuthController, SuperadminController],
