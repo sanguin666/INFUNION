@@ -35,6 +35,7 @@ import { cardSurface, colors, fontSizes, minTouchTarget, radii, spacing, themedS
 import { currencySymbol, formatAmount } from '../utils/currency';
 import { taxSaving } from '../utils/taxDeduction';
 import type { Poi } from '../api/types';
+import { FitImage } from '../components/FitImage';
 
 type Props = {
   poi: Poi;
@@ -678,12 +679,7 @@ export function DonateScreen({ poi, project, onOpenProject, onDone, onSignIn }: 
     return (
       <>
         {campaign.imageUrl ? (
-          <Image
-            source={{ uri: uploadUri(campaign.imageUrl) }}
-            style={styles.hero}
-            resizeMode="cover"
-            accessibilityLabel={campaign.title}
-          />
+          <FitImage uri={uploadUri(campaign.imageUrl)} style={styles.hero} accessibilityLabel={campaign.title} />
         ) : null}
         <View style={styles.titleBlock}>
           <AccessibleText variant="title" style={styles.title} accessibilityRole="header">
@@ -1440,7 +1436,6 @@ const styles = themedStyles(() => ({
   },
   hero: {
     width: '100%',
-    aspectRatio: 16 / 9,
     borderRadius: radii.lg,
   },
   progressTrackLarge: {

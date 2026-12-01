@@ -21,6 +21,7 @@ export const CATEGORY_ORDER: EventCategory[] = [
   'mass',
   'confession',
   'adoration',
+  'meditation',
   'prayer',
   'office_hours',
   'other',
