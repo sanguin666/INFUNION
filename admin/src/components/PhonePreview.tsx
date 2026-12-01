@@ -39,8 +39,11 @@ export function PhonePreview({ poiId, badges, blocks, drafts, menuOrder }: Props
 
   // The frame's address is fixed for a place, so switching language or
   // typing never reloads it; both go over postMessage instead.
+  // `v` makes each load a new address: the app's host sends no
+  // Cache-Control, so a browser could keep an old index.html (and with it
+  // an old app) in the frame long after a release (Seb, 1 Dec 2026).
   const [src] = useState(
-    () => `${APP_PREVIEW_URL}/?preview=${encodeURIComponent(poiId)}&lang=${previewLanguage}`,
+    () => `${APP_PREVIEW_URL}/?preview=${encodeURIComponent(poiId)}&lang=${previewLanguage}&v=${Date.now()}`,
   );
 
   useEffect(() => {
