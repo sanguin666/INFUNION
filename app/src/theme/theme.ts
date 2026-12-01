@@ -8,6 +8,7 @@
  */
 
 import { StyleSheet } from 'react-native';
+import { setThemeColor } from '../web/pwa';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -218,6 +219,8 @@ export function applyColorScheme(scheme: ColorScheme, accentName: AccentName = c
   // little.
   floatingShadow.shadowColor = scheme === 'dark' ? '#000000' : '#2A1F5A';
   floatingShadow.shadowOpacity = scheme === 'dark' ? 0.5 : 0.16;
+  // The installed web app's status bar follows the page (does nothing on a phone build).
+  setThemeColor(colors.background);
 }
 
 /**
