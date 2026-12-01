@@ -57,4 +57,45 @@ describe('ExpoPushClient receipts', () => {
     expect(JSON.stringify(delivered?.[0])).not.toContain('"d"');
     expect(JSON.stringify(deleted)).toContain('ExponentPushToken[c]');
   });
+  it('sends phones of different Expo projects separately when Expo refuses the mix', async () => {
+    const inserted: Partial<PushSend>[] = [];
+    const sends = { insert: async (rows: Partial<PushSend>[]) => inserted.push(...rows) };
+    const client = new ExpoPushClient(
+      new ConfigService({}),
+      sends as unknown as Repository<PushSend>,
+      {} as Repository<PushToken>,
+    );
+    const requests: string[][] = [];
+    global.fetch = vi.fn(async (_url: string, init: { body: string }) => {
+      const to = (JSON.parse(init.body) as { to: string }[]).map((m) => m.to);
+      requests.push(to);
+      if (to.length > 1 && to.includes('ExponentPushToken[old]')) {
+        return {
+          ok: false,
+          status: 400,
+          json: async () => ({
+            errors: [
+              {
+                code: 'PUSH_TOO_MANY_EXPERIENCE_IDS',
+                message: 'All push notification messages in the same request must be for the same project',
+                details: { '@sanguin666/ansae': ['ExponentPushToken[old]'], '@sanguin666/infunion': ['ExponentPushToken[new]'] },
+              },
+            ],
+          }),
+        };
+      }
+      return { ok: true, json: async () => ({ data: to.map((t) => ({ status: 'ok', id: `ticket-${t}` })) }) };
+    }) as unknown as typeof fetch;
+    const message = (to: string) => ({ to, title: 'KMC Valencia', body: 'Hola' });
+    await client.send([message('ExponentPushToken[old]'), message('ExponentPushToken[new]')]);
+    expect(requests).toEqual([
+      ['ExponentPushToken[old]', 'ExponentPushToken[new]'],
+      ['ExponentPushToken[old]'],
+      ['ExponentPushToken[new]'],
+    ]);
+    expect(inserted.map((r) => [r.token, r.status])).toEqual([
+      ['ExponentPushToken[old]', PushSendStatus.PENDING],
+      ['ExponentPushToken[new]', PushSendStatus.PENDING],
+    ]);
+  });
 });
