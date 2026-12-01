@@ -5227,3 +5227,18 @@ a.text-action { display: inline-flex; align-items: center; text-decoration: none
   color: var(--color-text);
   font-size: 17px;
 }
+
+/* Events › price: the amount with its € beside it, and the hint under the choice. */
+.event-price-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.event-price-input input {
+  max-width: 140px;
+}
+.event-price-hint {
+  margin: -4px 0 0;
+  font-size: 14px;
+}
