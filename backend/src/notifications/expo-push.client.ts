@@ -30,6 +30,19 @@ export const REGISTRATION_FAILED = 'RegistrationFailed';
 // can't fill the table.
 const REGISTRATION_FAILURES_PER_HOUR = 60;
 
+/**
+ * The Expo project of the app in the stores and the APK (project infunion
+ * under sanguin666, recreated on 1 Dec 2026 with Firebase infunion-e93ad).
+ * Phones registering from any other build are left out. EXPO_PROJECT_ID
+ * overrides it; outside production, with no override, every phone counts.
+ */
+export const CURRENT_EXPO_PROJECT_ID = 'b3982ab7-d72b-4621-b7ca-c3f30096a392';
+
+/** Whether a phone registering with this project id belongs to the current app. */
+export function acceptsPushProject(expected: string | undefined, given: string | undefined): boolean {
+  return !expected || given === expected;
+}
+
 export interface PushMessage {
   to: string;
   title: string;
@@ -99,6 +112,13 @@ export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
     @InjectRepository(PushSend) private readonly sends: Repository<PushSend>,
     @InjectRepository(PushToken) private readonly tokens: Repository<PushToken>,
   ) {}
+
+  /** The Expo project phones must come from, or undefined to take any. */
+  get projectId(): string | undefined {
+    const configured = this.configService.get<string>('EXPO_PROJECT_ID');
+    if (configured) return configured === 'any' ? undefined : configured;
+    return this.configService.get<string>('NODE_ENV') === 'production' ? CURRENT_EXPO_PROJECT_ID : undefined;
+  }
 
   get enabled(): boolean {
     return this.configService.get<string>('PUSH_NOTIFICATIONS', 'on') !== 'off';

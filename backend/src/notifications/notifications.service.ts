@@ -11,7 +11,7 @@ import { Poi } from '../pois/entities/poi.entity.js';
 import { sendsNotifications } from '../active-modules/billing-rules.js';
 import { Event } from '../events/entities/event.entity.js';
 import { Language } from '../common/enums/language.enum.js';
-import { ExpoPushClient, type PushMessage, type PushRecipient } from './expo-push.client.js';
+import { ExpoPushClient, acceptsPushProject, type PushMessage, type PushRecipient } from './expo-push.client.js';
 import { formatTime, text } from './texts.js';
 import { runExclusive } from '../common/locks/run-exclusive.js';
 import { dayKey, isTimeZone, localTime, repeats, startsBetween } from '../events/occurrences.js';
@@ -130,6 +130,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async registerToken(userId: string, dto: RegisterPushTokenDto): Promise<void> {
+    if (await this.fromOldBuild(dto)) return;
     const before = await this.tokenRepository.findOne({ where: { token: dto.token }, relations: { user: true } });
     // A phone used without an account, now signed in: its bells become
     // the person's, and its follows give way to their memberships.
@@ -230,7 +231,20 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
    * A phone without an account that allowed notifications. A token that
    * was a person's is theirs no more: this phone is signed out.
    */
+  /**
+   * A phone still on an older build (another Expo project) is not kept,
+   * and forgotten if it was: Expo refuses to mix projects in one send, and
+   * that build can't receive anyway. The app is told nothing; the person
+   * gets notifications again once they install the current APK.
+   */
+  private async fromOldBuild(dto: RegisterPushTokenDto): Promise<boolean> {
+    if (acceptsPushProject(this.expoPush.projectId, dto.projectId)) return false;
+    await this.tokenRepository.delete({ token: dto.token });
+    return true;
+  }
+
   async registerDevice(dto: RegisterPushTokenDto): Promise<void> {
+    if (await this.fromOldBuild(dto)) return;
     const before = await this.tokenRepository.findOne({ where: { token: dto.token } });
     await this.tokenRepository.upsert(
       { token: dto.token, user: null, language: dto.language ?? Language.EN, timeZone: dto.timeZone ?? null },
