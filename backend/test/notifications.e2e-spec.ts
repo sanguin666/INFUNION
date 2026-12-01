@@ -425,4 +425,41 @@ describe('Notifications (e2e)', () => {
       await client(app).put(`/devices/event-reminders/${event.body.id}`).set(asPhone).send({}).expect(403);
     });
   });
+  it('keeps every send and its receipt, and phones that could not register, for Technical health', async () => {
+    const push = app.get(ExpoPushClient);
+    const realFetch = global.fetch;
+    try {
+      global.fetch = (async (url: string) => ({
+        ok: true,
+        json: async () =>
+          String(url).includes('getReceipts')
+            ? { data: { 'ticket-ana': { status: 'error', message: 'no FCM key', details: { error: 'InvalidCredentials' } } } }
+            : { data: [{ status: 'ok', id: 'ticket-ana' }] },
+      })) as unknown as typeof fetch;
+      await ExpoPushClient.prototype.send.call(push, [
+        { to: anaPhone, title: 'San Roque', body: 'Hola', userId: ana.userId, poiId: place.id },
+      ]);
+      let health = await push.delivery();
+      expect(health).toMatchObject({ sent: 1, pending: 1, delivered: 0, failed: 0 });
+      await push.readDueReceipts(new Date(Date.now() + 60_000));
+      health = await push.delivery();
+      expect(health).toMatchObject({ sent: 1, pending: 0, failed: 1 });
+      expect(health.problems.map((p) => p.error)).toEqual(['InvalidCredentials']);
+    } finally {
+      global.fetch = realFetch;
+    }
+
+    // The app could not get a token: it says why, signed in or not.
+    await client(app).post('/auth/me/push-problems').set(as(luis.token)).send({ reason: 'Default FirebaseApp is not initialized' }).expect(204);
+    await client(app).post('/devices/push-problems').send({ reason: 'SERVICE_NOT_AVAILABLE' }).expect(204);
+    await client(app).post('/devices/push-problems').send({}).expect(400);
+    const health = await push.delivery();
+    expect(health.sent).toBe(1);
+    expect(health.problems.map((p) => [p.error, p.message])).toEqual([
+      ['RegistrationFailed', 'SERVICE_NOT_AVAILABLE'],
+      ['RegistrationFailed', 'Default FirebaseApp is not initialized'],
+      ['InvalidCredentials', 'no FCM key'],
+    ]);
+    expect((await push.recentFor(luis.userId)).map((r) => r.error)).toEqual(['RegistrationFailed']);
+  });
 });

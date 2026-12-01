@@ -126,6 +126,23 @@ export function SuperadminAccountsPage() {
                   {s('accounts.created', { date: date(account.createdAt), when: ago(account.lastSeenAt) })}
                   {account.lastLoginAt && s('accounts.adminLogin', { when: ago(account.lastLoginAt) })}
                 </span>
+                {account.phones && (
+                  <span className="sa-sub">
+                    {account.phones.length === 0
+                      ? s('accounts.noPhone')
+                      : s('accounts.phones', { n: account.phones.length, when: ago(account.phones[0].lastOpenedAt) })}
+                    {account.recentPushes?.[0] &&
+                      s('accounts.lastPush', {
+                        when: ago(account.recentPushes[0].at),
+                        result:
+                          account.recentPushes[0].status === 'delivered'
+                            ? s('accounts.pushOk')
+                            : account.recentPushes[0].status === 'pending'
+                              ? s('accounts.pushWaiting')
+                              : (account.recentPushes[0].error ?? 'error'),
+                      })}
+                  </span>
+                )}
                 <span className="sa-sub">
                   {account.communities.length === 0
                     ? s('accounts.noCommunity')

@@ -536,6 +536,8 @@ export type Translations = {
     messages: string;
     messagesHint: string;
     phoneOff: string;
+    notRegistered: string;
+    tryAgain: string;
     turnOn: string;
     openSettings: string;
     loadError: string;
@@ -1222,6 +1224,8 @@ const en: Translations = {
     messages: 'Messages',
     messagesHint: "When the team writes to you",
     phoneOff: 'Notifications are turned off for infunion on this phone.',
+    notRegistered: 'This phone hasn\'t been able to sign up for notifications yet, so nothing reaches it.',
+    tryAgain: 'Try again',
     turnOn: 'Turn on notifications',
     openSettings: 'Open the phone’s settings',
     loadError: 'Couldn\'t load your choices. Pull up the app again to retry.',
@@ -1908,6 +1912,8 @@ const es: Translations = {
     messages: 'Mensajes',
     messagesHint: "Cuando el equipo te escribe",
     phoneOff: 'Las notificaciones de infunion están desactivadas en este teléfono.',
+    notRegistered: 'Este teléfono aún no ha podido apuntarse a las notificaciones, así que no le llega nada.',
+    tryAgain: 'Volver a intentarlo',
     turnOn: 'Activar las notificaciones',
     openSettings: 'Abrir los ajustes del teléfono',
     loadError: 'No se han podido cargar tus opciones. Vuelve a abrir la app para reintentar.',
@@ -2594,6 +2600,8 @@ const fr: Translations = {
     messages: 'Messages',
     messagesHint: "Quand l’équipe vous écrit",
     phoneOff: 'Les notifications d’infunion sont désactivées sur ce téléphone.',
+    notRegistered: 'Ce téléphone n’a pas encore pu s’inscrire aux notifications : rien ne lui parvient.',
+    tryAgain: 'Réessayer',
     turnOn: 'Activer les notifications',
     openSettings: 'Ouvrir les réglages du téléphone',
     loadError: 'Impossible de charger vos choix. Rouvrez l’app pour réessayer.',
@@ -3280,6 +3288,8 @@ const va: Translations = {
     messages: 'Missatges',
     messagesHint: "Quan l'equip t’escriu",
     phoneOff: 'Les notificacions d’infunion estan desactivades en este telèfon.',
+    notRegistered: 'Este telèfon encara no s’ha pogut apuntar a les notificacions, així que no li arriba res.',
+    tryAgain: 'Tornar a provar',
     turnOn: 'Activar les notificacions',
     openSettings: 'Obrir la configuració del telèfon',
     loadError: 'No s’han pogut carregar les teues opcions. Torna a obrir l’aplicació per a reintentar-ho.',
@@ -3966,6 +3976,8 @@ const ca: Translations = {
     messages: 'Missatges',
     messagesHint: "Quan l'equip t’escriu",
     phoneOff: 'Les notificacions d’infunion estan desactivades en aquest telèfon.',
+    notRegistered: 'Aquest telèfon encara no s’ha pogut apuntar a les notificacions, així que no li arriba res.',
+    tryAgain: 'Torna-ho a provar',
     turnOn: 'Activar les notificacions',
     openSettings: 'Obrir la configuració del telèfon',
     loadError: 'No s’han pogut carregar les teves opcions. Torna a obrir l’aplicació per reintentar-ho.',
@@ -4652,6 +4664,8 @@ const gl: Translations = {
     messages: 'Mensaxes',
     messagesHint: "Cando o equipo che escribe",
     phoneOff: 'As notificacións de infunion están desactivadas neste teléfono.',
+    notRegistered: 'Este teléfono aínda non puido apuntarse ás notificacións, así que non lle chega nada.',
+    tryAgain: 'Volver tentalo',
     turnOn: 'Activar as notificacións',
     openSettings: 'Abrir os axustes do teléfono',
     loadError: 'Non se puideron cargar as túas opcións. Volve abrir a app para tentalo de novo.',
@@ -5339,6 +5353,8 @@ const pt: Translations = {
     messages: 'Mensagens',
     messagesHint: "Quando a equipa lhe escreve",
     phoneOff: 'As notificações da infunion estão desativadas neste telemóvel.',
+    notRegistered: 'Este telemóvel ainda não conseguiu inscrever-se nas notificações, por isso não lhe chega nada.',
+    tryAgain: 'Tentar de novo',
     turnOn: 'Ativar as notificações',
     openSettings: 'Abrir as definições do telemóvel',
     loadError: 'Não foi possível carregar as suas opções. Volte a abrir a app para tentar novamente.',

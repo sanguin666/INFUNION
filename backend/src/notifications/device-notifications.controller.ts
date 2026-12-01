@@ -3,6 +3,8 @@ import { NotificationsService } from './notifications.service.js';
 import { RegisterPushTokenDto } from './dto/register-push-token.dto.js';
 import { UpdateNotificationPreferencesDto } from './dto/update-notification-preferences.dto.js';
 import { SetEventReminderDto } from './dto/set-event-reminder.dto.js';
+import { ReportPushProblemDto } from './dto/report-push-problem.dto.js';
+import { ExpoPushClient } from './expo-push.client.js';
 
 const TOKEN = /^Expo(nent)?PushToken\[[^\]]+\]$/;
 
@@ -19,7 +21,17 @@ function phone(token: string | undefined): string {
  */
 @Controller('devices')
 export class DeviceNotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly expoPush: ExpoPushClient,
+  ) {}
+
+  // The app could not get a push token on this phone: why, for Technical health.
+  @Post('push-problems')
+  @HttpCode(204)
+  problem(@Body() dto: ReportPushProblemDto) {
+    return this.expoPush.recordRegistrationFailure(dto.reason, null);
+  }
 
   @Post('push-tokens')
   @HttpCode(204)

@@ -1,15 +1,34 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, IsNull, LessThan, MoreThan, Not, Repository } from 'typeorm';
+import { PushSend, PushSendStatus } from './entities/push-send.entity.js';
+import { PushToken } from './entities/push-token.entity.js';
+import { runExclusive } from '../common/locks/run-exclusive.js';
 
 export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 export const EXPO_RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts';
-// Expo has the delivery receipts a few seconds after the send; it keeps
-// them a day. A minute is enough and keeps the check close to the send.
-const RECEIPT_DELAY_MS = 60_000;
-// How many delivery problems Technical health keeps.
-const KEEP_PROBLEMS = 20;
-// Expo accepts at most 100 messages per request.
+// Expo has the delivery receipts a few seconds after the send and keeps
+// them a day. Every minute, receipts at least half a minute old are read.
+const RECEIPT_SWEEP_MS = 60_000;
+const RECEIPT_WAIT_MS = 30_000;
+const RECEIPT_KEPT_MS = 23 * 3600_000;
+// How long sends are kept, and the window Technical health counts over.
+const KEEP_DAYS = 30;
+const HEALTH_DAYS = 7;
+// How many delivery problems Technical health shows.
+const SHOW_PROBLEMS = 20;
+// Expo accepts at most 100 messages per send and 1000 ids per receipt read.
 const BATCH_SIZE = 100;
+const RECEIPT_BATCH = 1000;
+// A phone Expo says no longer has the app: not a delivery problem, the
+// token is simply forgotten.
+const GONE = 'DeviceNotRegistered';
+// What the app reports when it could not get a token at all.
+export const REGISTRATION_FAILED = 'RegistrationFailed';
+// At most this many registration failures an hour, so the open route
+// can't fill the table.
+const REGISTRATION_FAILURES_PER_HOUR = 60;
 
 export interface PushMessage {
   to: string;
@@ -20,6 +39,12 @@ export interface PushMessage {
   data?: Record<string, string>;
 }
 
+/** Whose phone a message goes to, kept with the send (never sent to Expo). */
+export interface PushRecipient {
+  userId?: string | null;
+  poiId?: string | null;
+}
+
 interface ExpoTicket {
   status: 'ok' | 'error';
   id?: string;
@@ -27,22 +52,31 @@ interface ExpoTicket {
   details?: { error?: string };
 }
 
-/** A notification that did not reach a phone, as Expo or Firebase/Apple said. */
+/** A notification that did not reach a phone, or a phone that could not register. */
 export interface PushProblem {
   at: string;
   // Expo's code: InvalidCredentials (the Firebase key is missing on
-  // expo.dev), DeviceNotRegistered, MessageRateExceeded…
+  // expo.dev), MessageRateExceeded…, or RegistrationFailed from the app.
   error: string;
   message: string;
 }
 
-/** What Technical health shows about delivery since the server started. */
+/** What Technical health shows about delivery over the last days. */
 export interface PushDelivery {
+  days: number;
   lastSentAt: string | null;
   sent: number;
   delivered: number;
+  pending: number;
   failed: number;
   problems: PushProblem[];
+}
+
+/** One recent notification to a person's phone, for the superadmin's account view. */
+export interface PushSendView {
+  at: string;
+  status: PushSendStatus;
+  error: string | null;
 }
 
 /**
@@ -51,20 +85,39 @@ export interface PushDelivery {
  * is only required if "enhanced push security" is turned on in the Expo
  * project. PUSH_NOTIFICATIONS=off stops every send (tests, local copies of
  * real data).
+ *
+ * Every message is written down (push_sends) with what became of it, so
+ * Technical health tells the truth across deploys and copies of the API.
  */
 @Injectable()
-export class ExpoPushClient {
+export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ExpoPushClient.name);
-  private lastSentAt: string | null = null;
-  private sent = 0;
-  private delivered = 0;
-  private failed = 0;
-  private readonly problems: PushProblem[] = [];
+  private sweep?: NodeJS.Timeout;
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    @InjectRepository(PushSend) private readonly sends: Repository<PushSend>,
+    @InjectRepository(PushToken) private readonly tokens: Repository<PushToken>,
+  ) {}
 
   get enabled(): boolean {
     return this.configService.get<string>('PUSH_NOTIFICATIONS', 'on') !== 'off';
+  }
+
+  onModuleInit(): void {
+    // Tests read receipts themselves.
+    if (this.configService.get<string>('NODE_ENV') === 'test') return;
+    // Every copy of the API ticks; one at a time reads the receipts.
+    this.sweep = setInterval(() => {
+      runExclusive(this.sends.manager.connection, 'push-receipts', () => this.readDueReceipts()).catch(
+        (error: Error) => this.logger.error(`Push receipts failed: ${error.message}`),
+      );
+    }, RECEIPT_SWEEP_MS);
+    this.sweep.unref?.();
+  }
+
+  onModuleDestroy(): void {
+    if (this.sweep) clearInterval(this.sweep);
   }
 
   /**
@@ -75,16 +128,18 @@ export class ExpoPushClient {
    *
    * Expo's first answer only says it took the message. Whether Firebase
    * or Apple delivered it comes in a receipt a little later: a missing
-   * Firebase key (InvalidCredentials) only shows there. So a minute after
-   * the send the receipts are read, problems are kept for Technical
-   * health, and phones found dead then go to `onLateDead`.
+   * Firebase key (InvalidCredentials) only shows there. The sweep reads
+   * those receipts and forgets phones found dead then.
    */
-  async send(messages: PushMessage[], onLateDead?: (tokens: string[]) => Promise<void>): Promise<string[]> {
+  async send(messages: (PushMessage & PushRecipient)[]): Promise<string[]> {
     if (!this.enabled || messages.length === 0) return [];
     const dead: string[] = [];
     const accessToken = this.configService.get<string>('EXPO_ACCESS_TOKEN');
     for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      const batch = messages.slice(i, i + BATCH_SIZE).map((m) => ({ ...m, sound: 'default' }));
+      const batch = messages.slice(i, i + BATCH_SIZE);
+      const rows: Partial<PushSend>[] = [];
+      const row = (m: PushRecipient & PushMessage, status: PushSendStatus, rest: Partial<PushSend> = {}) =>
+        rows.push({ userId: m.userId ?? null, poiId: m.poiId ?? null, token: m.to, status, ...rest });
       try {
         const response = await fetch(EXPO_PUSH_URL, {
           method: 'POST',
@@ -93,57 +148,65 @@ export class ExpoPushClient {
             'Content-Type': 'application/json',
             ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
           },
-          body: JSON.stringify(batch),
+          body: JSON.stringify(batch.map(({ to, title, body, data }) => ({ to, title, body, data, sound: 'default' }))),
         });
         if (!response.ok) {
           this.logger.warn(`Expo push refused a batch: HTTP ${response.status}`);
-          continue;
-        }
-        const { data } = (await response.json()) as { data?: ExpoTicket[] };
-        const pending = new Map<string, string>();
-        this.lastSentAt = new Date().toISOString();
-        (data ?? []).forEach((ticket, index) => {
-          this.sent += 1;
-          if (ticket.status !== 'error') {
-            if (ticket.id) pending.set(ticket.id, batch[index].to);
-            return;
-          }
-          if (ticket.details?.error === 'DeviceNotRegistered') {
-            dead.push(batch[index].to);
-            return;
-          }
-          this.failed += 1;
-          this.problem(ticket.details?.error ?? 'error', ticket.message ?? 'unknown');
-        });
-        if (pending.size > 0) {
-          setTimeout(() => {
-            void this.checkReceipts(pending, accessToken, onLateDead);
-          }, RECEIPT_DELAY_MS).unref?.();
+          batch.forEach((m) => row(m, PushSendStatus.FAILED, { error: 'Refused', message: `HTTP ${response.status}` }));
+        } else {
+          const { data } = (await response.json()) as { data?: ExpoTicket[] };
+          batch.forEach((m, index) => {
+            const ticket = data?.[index];
+            if (ticket && ticket.status !== 'error') {
+              row(m, PushSendStatus.PENDING, { ticketId: ticket.id ?? null });
+              return;
+            }
+            const error = ticket?.details?.error ?? 'error';
+            if (error === GONE) dead.push(m.to);
+            else this.logger.warn(`Expo push not taken: ${error}: ${ticket?.message ?? 'no ticket'}`);
+            row(m, PushSendStatus.FAILED, { error, message: (ticket?.message ?? 'no ticket').slice(0, 300) });
+          });
         }
       } catch (error) {
         this.logger.warn(`Expo push unreachable: ${(error as Error).message}`);
-        this.problem('unreachable', (error as Error).message);
+        batch.forEach((m) =>
+          row(m, PushSendStatus.FAILED, { error: 'Unreachable', message: (error as Error).message.slice(0, 300) }),
+        );
       }
+      await this.sends.insert(rows).catch((error: Error) => this.logger.warn(`Push log failed: ${error.message}`));
     }
     return dead;
   }
 
-  delivery(): PushDelivery {
-    return {
-      lastSentAt: this.lastSentAt,
-      sent: this.sent,
-      delivered: this.delivered,
-      failed: this.failed,
-      problems: [...this.problems].reverse(),
-    };
+  /** Reads the receipts that are due, gives up on very old ones, and drops month-old sends. */
+  async readDueReceipts(now = new Date()): Promise<void> {
+    const due = await this.sends.find({
+      where: {
+        status: PushSendStatus.PENDING,
+        ticketId: Not(IsNull()),
+        createdAt: LessThan(new Date(now.getTime() - RECEIPT_WAIT_MS)),
+      },
+      order: { createdAt: 'ASC' },
+      take: RECEIPT_BATCH,
+    });
+    const fresh = due.filter((s) => s.createdAt.getTime() > now.getTime() - RECEIPT_KEPT_MS);
+    const stale = due.filter((s) => s.createdAt.getTime() <= now.getTime() - RECEIPT_KEPT_MS);
+    if (stale.length > 0) {
+      await this.sends.update(
+        { id: In(stale.map((s) => s.id)) },
+        { status: PushSendStatus.FAILED, error: 'NoReceipt', message: 'Expo never gave a receipt' },
+      );
+    }
+    if (fresh.length > 0) await this.checkReceipts(fresh);
+    await this.sends.delete({ createdAt: LessThan(new Date(now.getTime() - KEEP_DAYS * 86_400_000)) });
   }
 
-  /** Reads the receipts of the messages Expo took (ticket id → token). */
-  async checkReceipts(
-    pending: Map<string, string>,
-    accessToken: string | undefined,
-    onLateDead?: (tokens: string[]) => Promise<void>,
-  ): Promise<void> {
+  /** Asks Expo what became of these sends, and writes it down. */
+  async checkReceipts(pending: PushSend[]): Promise<void> {
+    const accessToken = this.configService.get<string>('EXPO_ACCESS_TOKEN');
+    const byTicket = new Map(pending.filter((s) => s.ticketId).map((s) => [s.ticketId!, s]));
+    if (byTicket.size === 0) return;
+    let data: Record<string, ExpoTicket> | undefined;
     try {
       const response = await fetch(EXPO_RECEIPTS_URL, {
         method: 'POST',
@@ -152,37 +215,101 @@ export class ExpoPushClient {
           'Content-Type': 'application/json',
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
-        body: JSON.stringify({ ids: [...pending.keys()] }),
+        body: JSON.stringify({ ids: [...byTicket.keys()] }),
       });
       if (!response.ok) {
-        this.problem('receipts', `HTTP ${response.status}`);
+        this.logger.warn(`Expo receipts refused: HTTP ${response.status}`);
         return;
       }
-      const { data } = (await response.json()) as { data?: Record<string, ExpoTicket> };
-      const dead: string[] = [];
-      for (const [id, receipt] of Object.entries(data ?? {})) {
-        if (receipt.status !== 'error') {
-          this.delivered += 1;
-          continue;
-        }
-        const code = receipt.details?.error ?? 'error';
-        const token = pending.get(id);
-        if (code === 'DeviceNotRegistered' && token) {
-          dead.push(token);
-          continue;
-        }
-        this.failed += 1;
-        this.problem(code, receipt.message ?? 'unknown');
-      }
-      if (dead.length > 0 && onLateDead) await onLateDead(dead);
+      ({ data } = (await response.json()) as { data?: Record<string, ExpoTicket> });
     } catch (error) {
-      this.problem('receipts', (error as Error).message);
+      this.logger.warn(`Expo receipts unreachable: ${(error as Error).message}`);
+      return;
     }
+    const delivered: string[] = [];
+    const dead: string[] = [];
+    // A receipt not there yet stays pending for the next sweep.
+    for (const [ticketId, receipt] of Object.entries(data ?? {})) {
+      const send = byTicket.get(ticketId);
+      if (!send) continue;
+      if (receipt.status !== 'error') {
+        delivered.push(send.id);
+        continue;
+      }
+      const error = receipt.details?.error ?? 'error';
+      if (error === GONE && send.token) dead.push(send.token);
+      else this.logger.warn(`Expo push not delivered: ${error}: ${receipt.message ?? 'unknown'}`);
+      await this.sends.update(send.id, {
+        status: PushSendStatus.FAILED,
+        error,
+        message: (receipt.message ?? 'unknown').slice(0, 300),
+      });
+    }
+    if (delivered.length > 0) await this.sends.update({ id: In(delivered) }, { status: PushSendStatus.DELIVERED });
+    if (dead.length > 0) await this.tokens.delete({ token: In(dead) });
   }
 
-  private problem(error: string, message: string): void {
-    this.logger.warn(`Expo push not delivered: ${error}: ${message}`);
-    this.problems.push({ at: new Date().toISOString(), error, message: message.slice(0, 300) });
-    if (this.problems.length > KEEP_PROBLEMS) this.problems.splice(0, this.problems.length - KEEP_PROBLEMS);
+  /**
+   * A phone whose app could not get a push token (no Firebase in the
+   * build, Google Play services missing, no network…): the app says why,
+   * so Technical health shows it instead of the phone being silently
+   * left out.
+   */
+  async recordRegistrationFailure(reason: string, userId: string | null): Promise<void> {
+    const lastHour = await this.sends.count({
+      where: { error: REGISTRATION_FAILED, createdAt: MoreThan(new Date(Date.now() - 3600_000)) },
+    });
+    if (lastHour >= REGISTRATION_FAILURES_PER_HOUR) return;
+    await this.sends.insert({
+      userId,
+      poiId: null,
+      token: null,
+      status: PushSendStatus.FAILED,
+      error: REGISTRATION_FAILED,
+      message: reason.slice(0, 300),
+    });
+  }
+
+  async delivery(now = new Date()): Promise<PushDelivery> {
+    const since = new Date(now.getTime() - HEALTH_DAYS * 86_400_000);
+    const counts = (await this.sends
+      .createQueryBuilder('s')
+      .select('s.status', 'status')
+      .addSelect('COUNT(*)::int', 'n')
+      .addSelect('MAX(s.created_at)', 'last')
+      .where('s.created_at > :since', { since })
+      .andWhere('s.token IS NOT NULL')
+      .andWhere('(s.error IS NULL OR s.error <> :gone)', { gone: GONE })
+      .groupBy('s.status')
+      .getRawMany()) as { status: PushSendStatus; n: number; last: Date | null }[];
+    const count = (status: PushSendStatus) => counts.find((c) => c.status === status)?.n ?? 0;
+    const last = counts
+      .map((c) => (c.last ? new Date(c.last) : null))
+      .filter((d): d is Date => !!d)
+      .sort((a, b) => b.getTime() - a.getTime())[0];
+    const problems = await this.sends.find({
+      where: { status: PushSendStatus.FAILED, error: Not(GONE), createdAt: MoreThan(since) },
+      order: { createdAt: 'DESC' },
+      take: SHOW_PROBLEMS,
+    });
+    return {
+      days: HEALTH_DAYS,
+      lastSentAt: last ? last.toISOString() : null,
+      sent: count(PushSendStatus.PENDING) + count(PushSendStatus.DELIVERED) + count(PushSendStatus.FAILED),
+      delivered: count(PushSendStatus.DELIVERED),
+      pending: count(PushSendStatus.PENDING),
+      failed: count(PushSendStatus.FAILED),
+      problems: problems.map((p) => ({
+        at: p.createdAt.toISOString(),
+        error: p.error ?? 'error',
+        message: p.message ?? '',
+      })),
+    };
+  }
+
+  /** The last notifications to a person's phones (and failed registrations), newest first. */
+  async recentFor(userId: string, take = 5): Promise<PushSendView[]> {
+    const rows = await this.sends.find({ where: { userId }, order: { createdAt: 'DESC' }, take });
+    return rows.map((r) => ({ at: r.createdAt.toISOString(), status: r.status, error: r.error }));
   }
 }

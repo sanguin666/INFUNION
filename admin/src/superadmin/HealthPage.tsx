@@ -127,7 +127,7 @@ export function SuperadminHealthPage() {
               {data.push.failed ? (
                 <p className="stat-delta stat-delta-down">{s('health.pushFailed', { n: data.push.failed })}</p>
               ) : data.push.sent ? (
-                <p className="stat-delta stat-delta-up">{s('health.pushDelivered', { delivered: data.push.delivered ?? 0, sent: data.push.sent })}</p>
+                <p className="stat-delta stat-delta-up">{s('health.pushDelivered', { delivered: data.push.delivered ?? 0, sent: data.push.sent, days: data.push.days ?? 7 })}</p>
               ) : (
                 <p className="stat-delta stat-delta-neutral">{data.push.enabled ? s('health.sendsOn') : s('health.sendsOff')}</p>
               )}
@@ -148,6 +148,9 @@ export function SuperadminHealthPage() {
               <div className="card card-list">
                 {data.push.problems.some((p) => p.error === 'InvalidCredentials') && (
                   <p className="sa-sub">{s('health.pushCredentials')}</p>
+                )}
+                {data.push.problems.some((p) => p.error === 'RegistrationFailed') && (
+                  <p className="sa-sub">{s('health.pushRegistration')}</p>
                 )}
                 {data.push.problems.map((p, i) => (
                   <div className="card-row" key={i}>
