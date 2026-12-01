@@ -135,6 +135,7 @@ export type EventCategory =
   | 'confession'
   | 'adoration'
   | 'prayer'
+  | 'meditation'
   | 'office_hours'
   | 'other';
 

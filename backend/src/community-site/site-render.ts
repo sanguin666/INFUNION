@@ -248,7 +248,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 20px 40px}
 .hero h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 12px}
 .hero .intro{color:var(--muted);margin:0 0 18px}
 .hero .intro p{margin:0 0 10px}
-.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block;background:var(--soft)}
+.photo{width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:20px;display:block;background:var(--soft)}
 .alert{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:600}
 .alert.is-important{background:var(--c);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
@@ -295,7 +295,6 @@ footer a{color:var(--muted)}
 @media (max-width:860px){
   .hero,.grid,.extra{grid-template-columns:1fr}
   .nav a.link{display:none}
-  .photo{aspect-ratio:16/9}
   .join .qr,.join .desk{display:none}
   .phone-only{display:block}
   .join{flex-direction:column;align-items:stretch;text-align:center}

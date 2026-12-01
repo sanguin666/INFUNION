@@ -436,6 +436,7 @@ export type Translations = {
     category_confession: string;
     category_adoration: string;
     category_prayer: string;
+    category_meditation: string;
     category_office_hours: string;
     category_other: string;
     nth_1: string;
@@ -1121,6 +1122,7 @@ const en: Translations = {
     category_confession: 'Confessions',
     category_adoration: 'Adoration',
     category_prayer: 'Prayer',
+    category_meditation: 'Meditation',
     category_office_hours: "Opening hours",
     category_other: 'Also every week',
     nth_1: 'First',
@@ -1806,6 +1808,7 @@ const es: Translations = {
     category_confession: 'Confesiones',
     category_adoration: 'Adoración',
     category_prayer: 'Oración',
+    category_meditation: 'Meditación',
     category_office_hours: "Horario de atención",
     category_other: 'También cada semana',
     nth_1: 'Primer',
@@ -2491,6 +2494,7 @@ const fr: Translations = {
     category_confession: 'Confessions',
     category_adoration: 'Adoration',
     category_prayer: 'Prière',
+    category_meditation: 'Méditation',
     category_office_hours: "Horaires d'accueil",
     category_other: 'Aussi chaque semaine',
     nth_1: '1er',
@@ -3176,6 +3180,7 @@ const va: Translations = {
     category_confession: 'Confessions',
     category_adoration: 'Adoració',
     category_prayer: 'Oració',
+    category_meditation: 'Meditació',
     category_office_hours: "Horari d'atenció",
     category_other: 'També cada setmana',
     nth_1: 'Primer',
@@ -3861,6 +3866,7 @@ const ca: Translations = {
     category_confession: 'Confessions',
     category_adoration: 'Adoració',
     category_prayer: 'Oració',
+    category_meditation: 'Meditació',
     category_office_hours: "Horari d'atenció",
     category_other: 'També cada setmana',
     nth_1: 'Primer',
@@ -4546,6 +4552,7 @@ const gl: Translations = {
     category_confession: 'Confesións',
     category_adoration: 'Adoración',
     category_prayer: 'Oración',
+    category_meditation: 'Meditación',
     category_office_hours: "Horario de atención",
     category_other: 'Tamén cada semana',
     nth_1: 'Primeiro',
@@ -5232,6 +5239,7 @@ const pt: Translations = {
     category_confession: 'Confissões',
     category_adoration: 'Adoração',
     category_prayer: 'Oração',
+    category_meditation: 'Meditação',
     category_office_hours: "Horário de atendimento",
     category_other: 'Também todas as semanas',
     nth_1: 'Primeiro(a)',

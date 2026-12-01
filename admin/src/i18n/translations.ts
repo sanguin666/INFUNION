@@ -366,6 +366,7 @@ export type Translations = {
     categoryConfession: string;
     categoryAdoration: string;
     categoryPrayer: string;
+    categoryMeditation: string;
     categoryOfficeHours: string;
     categoryOther: string;
     recurrenceLabel: string;
@@ -1865,6 +1866,7 @@ const en: Translations = {
     categoryConfession: 'Confession',
     categoryAdoration: 'Adoration',
     categoryPrayer: 'Prayer',
+    categoryMeditation: 'Meditation',
     categoryOfficeHours: "Opening hours",
     categoryOther: 'Other',
     recurrenceLabel: 'Repeats',
@@ -3365,6 +3367,7 @@ const es: Translations = {
     categoryConfession: 'Confesión',
     categoryAdoration: 'Adoración',
     categoryPrayer: 'Oración',
+    categoryMeditation: 'Meditación',
     categoryOfficeHours: "Horario de atención",
     categoryOther: 'Otro',
     recurrenceLabel: 'Se repite',
@@ -4865,6 +4868,7 @@ const fr: Translations = {
     categoryConfession: 'Confession',
     categoryAdoration: 'Adoration',
     categoryPrayer: 'Prière',
+    categoryMeditation: 'Méditation',
     categoryOfficeHours: "Horaires d'accueil",
     categoryOther: 'Autre',
     recurrenceLabel: 'Répétition',
@@ -6365,6 +6369,7 @@ const va: Translations = {
     categoryConfession: 'Confessió',
     categoryAdoration: 'Adoració',
     categoryPrayer: 'Oració',
+    categoryMeditation: 'Meditació',
     categoryOfficeHours: "Horari d'atenció",
     categoryOther: 'Altre',
     recurrenceLabel: 'Es repetix',
@@ -7865,6 +7870,7 @@ const ca: Translations = {
     categoryConfession: 'Confessió',
     categoryAdoration: 'Adoració',
     categoryPrayer: 'Oració',
+    categoryMeditation: 'Meditació',
     categoryOfficeHours: "Horari d'atenció",
     categoryOther: 'Altre',
     recurrenceLabel: 'Es repeteix',
@@ -9365,6 +9371,7 @@ const gl: Translations = {
     categoryConfession: 'Confesión',
     categoryAdoration: 'Adoración',
     categoryPrayer: 'Oración',
+    categoryMeditation: 'Meditación',
     categoryOfficeHours: "Horario de atención",
     categoryOther: 'Outro',
     recurrenceLabel: 'Repítese',
@@ -10865,6 +10872,7 @@ const pt: Translations = {
     categoryConfession: 'Confissão',
     categoryAdoration: 'Adoração',
     categoryPrayer: 'Oração',
+    categoryMeditation: 'Meditação',
     categoryOfficeHours: "Horário de atendimento",
     categoryOther: 'Outro',
     recurrenceLabel: 'Repete-se',

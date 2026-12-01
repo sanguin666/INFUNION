@@ -8,6 +8,9 @@ export enum EventCategory {
   CONFESSION = 'confession',
   ADORATION = 'adoration',
   PRAYER = 'prayer',
+  // Guided meditation, a meditation class: what a Buddhist centre's week
+  // is made of, where a church's is Masses (Seb, 1 Dec 2026).
+  MEDITATION = 'meditation',
   // When the office (the welcome desk) is open — not a celebration, but
   // the other thing everybody asks the times of.
   OFFICE_HOURS = 'office_hours',
