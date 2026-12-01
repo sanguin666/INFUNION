@@ -14,7 +14,6 @@
     ["culture", "#1F7A86"],
   ];
   var WORSHIP = ["church", "mosque", "synagogue", "other_worship"];
-  var PRICES = { essentials: [39, 390], complete: [59, 590] };
 
   var T = {
     en: {
@@ -50,7 +49,8 @@
       m_all: "Everything in Essentials", m_community: "Community discussion", m_livestream: "Livestream", m_prayer: "Prayer requests", m_readings: "Daily readings", m_intentions: "Mass intentions",
       agreeTitle: "Review and agree",
       sumPlanFree: "Basic, free with no time limit.",
-      sumPlanPaid: "{plan}, {price} after one free month. Cancel at any time.",
+      sumPlanPaid: "{plan}, one free month to start. We will send you the price. Cancel at any time.",
+      onRequest: "Price on request",
       sumAdmin: "Admin: {name}, {email}",
       acceptTerms: "I accept the <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Terms of service for communities</a>.",
       acceptDpa: 'I accept the <a href="dpa.html" target="_blank" rel="noopener">Data processing agreement</a>: infunion stores and handles our members\' data on our behalf, in Europe.',
@@ -118,7 +118,8 @@
       m_all: "Todo lo de Essentials", m_community: "Grupo de conversación", m_livestream: "Transmisión en vivo", m_prayer: "Peticiones de oración", m_readings: "Lecturas del día", m_intentions: "Intenciones de misa",
       agreeTitle: "Revisa y acepta",
       sumPlanFree: "Basic, gratis y sin límite de tiempo.",
-      sumPlanPaid: "{plan}, {price} tras un mes gratis. Cancelable en cualquier momento.",
+      sumPlanPaid: "{plan}, un mes gratis para empezar. Te enviaremos el precio. Cancelable en cualquier momento.",
+      onRequest: "Precio a consultar",
       sumAdmin: "Admin: {name}, {email}",
       acceptTerms: "Acepto las <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Condiciones del servicio para comunidades</a>.",
       acceptDpa: 'Acepto el <a href="dpa.html" target="_blank" rel="noopener">Acuerdo de tratamiento de datos</a>: infunion guarda y trata los datos de nuestros miembros por nuestra cuenta, en Europa.',
@@ -186,7 +187,8 @@
       m_all: "Tout Essentials", m_community: "Espace de discussion", m_livestream: "Diffusion en direct", m_prayer: "Intentions de prière", m_readings: "Lectures du jour", m_intentions: "Intentions de messe",
       agreeTitle: "Vérifiez et acceptez",
       sumPlanFree: "Basic, gratuit et sans limite de durée.",
-      sumPlanPaid: "{plan}, {price} après un mois gratuit. Résiliable à tout moment.",
+      sumPlanPaid: "{plan}, un mois gratuit pour commencer. Nous vous enverrons le tarif. Résiliable à tout moment.",
+      onRequest: "Prix sur demande",
       sumAdmin: "Admin : {name}, {email}",
       acceptTerms: "J'accepte les <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Conditions de service pour les communautés</a>.",
       acceptDpa: 'J\'accepte l\'<a href="dpa.html" target="_blank" rel="noopener">Accord de traitement des données</a> : infunion conserve et traite les données de nos membres pour notre compte, en Europe.',
@@ -254,7 +256,8 @@
       m_all: "Tot el d'Essentials", m_community: "Grup de conversa", m_livestream: "Retransmissió en directe", m_prayer: "Peticions d'oració", m_readings: "Lectures del dia", m_intentions: "Intencions de missa",
       agreeTitle: "Revisa i accepta",
       sumPlanFree: "Basic, gratis i sense límit de temps.",
-      sumPlanPaid: "{plan}, {price} després d'un mes gratis. Cancel·lable en qualsevol moment.",
+      sumPlanPaid: "{plan}, un mes gratis per a començar. T'enviarem el preu. Cancel·lable en qualsevol moment.",
+      onRequest: "Preu a consultar",
       sumAdmin: "Admin: {name}, {email}",
       acceptTerms: "Accepte les <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Condicions del servici per a comunitats</a>.",
       acceptDpa: 'Accepte l\'<a href="dpa.html" target="_blank" rel="noopener">Acord de tractament de dades</a>: infunion guarda i tracta les dades dels nostres membres per compte nostre, a Europa.',
@@ -322,7 +325,8 @@
       m_all: "Tot el d'Essentials", m_community: "Grup de conversa", m_livestream: "Retransmissió en directe", m_prayer: "Peticions d'oració", m_readings: "Lectures del dia", m_intentions: "Intencions de missa",
       agreeTitle: "Revisa i accepta",
       sumPlanFree: "Basic, gratis i sense límit de temps.",
-      sumPlanPaid: "{plan}, {price} després d'un mes gratis. Cancel·lable en qualsevol moment.",
+      sumPlanPaid: "{plan}, un mes gratis per començar. T'enviarem el preu. Cancel·lable en qualsevol moment.",
+      onRequest: "Preu a consultar",
       sumAdmin: "Admin: {name}, {email}",
       acceptTerms: "Accepto les <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Condicions del servei per a comunitats</a>.",
       acceptDpa: 'Accepto l\'<a href="dpa.html" target="_blank" rel="noopener">Acord de tractament de dades</a>: infunion guarda i tracta les dades dels nostres membres per compte nostre, a Europa.',
@@ -390,7 +394,8 @@
       m_all: "Todo o de Essentials", m_community: "Grupo de conversa", m_livestream: "Retransmisión en directo", m_prayer: "Peticións de oración", m_readings: "Lecturas do día", m_intentions: "Intencións de misa",
       agreeTitle: "Revisa e acepta",
       sumPlanFree: "Basic, gratis e sen límite de tempo.",
-      sumPlanPaid: "{plan}, {price} despois dun mes gratis. Cancelable en calquera momento.",
+      sumPlanPaid: "{plan}, un mes gratis para comezar. Enviarémosche o prezo. Cancelable en calquera momento.",
+      onRequest: "Prezo a consultar",
       sumAdmin: "Admin: {name}, {email}",
       acceptTerms: "Acepto as <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Condicións do servizo para comunidades</a>.",
       acceptDpa: 'Acepto o <a href="dpa.html" target="_blank" rel="noopener">Acordo de tratamento de datos</a>: infunion garda e trata os datos dos nosos membros por conta nosa, en Europa.',
@@ -458,7 +463,8 @@
       m_all: "Tudo do Essentials", m_community: "Grupo de conversa", m_livestream: "Transmissão em direto", m_prayer: "Pedidos de oração", m_readings: "Leituras do dia", m_intentions: "Intenções de missa",
       agreeTitle: "Reveja e aceite",
       sumPlanFree: "Basic, grátis e sem limite de tempo.",
-      sumPlanPaid: "{plan}, {price} após um mês grátis. Cancelável a qualquer momento.",
+      sumPlanPaid: "{plan}, um mês grátis para começar. Enviaremos o preço. Cancelável a qualquer momento.",
+      onRequest: "Preço sob consulta",
       sumAdmin: "Admin: {name}, {email}",
       acceptTerms: "Aceito os <a href=\"terms.html#places\" target=\"_blank\" rel=\"noopener\">Termos de serviço para comunidades</a>.",
       acceptDpa: 'Aceito o <a href="dpa.html" target="_blank" rel="noopener">Acordo de tratamento de dados</a>: o infunion guarda e trata os dados dos nossos membros por nossa conta, na Europa.',
@@ -528,18 +534,6 @@
 
   function $(id) {
     return document.getElementById(id);
-  }
-
-  function money(amount) {
-    try {
-      return new Intl.NumberFormat((lang === "va" || lang === "ca") ? "ca-ES" : lang === "pt" ? "pt-PT" : lang, {
-        style: "currency",
-        currency: "EUR",
-        maximumFractionDigits: 0,
-      }).format(amount);
-    } catch (e) {
-      return amount + " €";
-    }
   }
 
   function value(id) {
@@ -776,7 +770,6 @@
     var box = $("reg-plans");
     if (!box) return;
     var current = chosen("plan") || new URLSearchParams(window.location.search).get("plan") || "essentials";
-    var yearly = chosen("billingInterval") === "yearly";
     var kind = chosen("type");
     box.innerHTML = "";
     ["basic", "essentials", "complete"].forEach(function (plan) {
@@ -804,10 +797,7 @@
       if (plan === "basic") {
         price.textContent = t("free");
       } else {
-        price.textContent = money(PRICES[plan][yearly ? 1 : 0]) + " ";
-        var per = document.createElement("small");
-        per.textContent = t(yearly ? "perYear" : "perMonth");
-        price.appendChild(per);
+        price.textContent = t("onRequest");
       }
       label.appendChild(price);
       var ul = document.createElement("ul");
@@ -827,7 +817,6 @@
     var box = $("reg-summary");
     if (!box) return;
     var plan = chosen("plan") || "essentials";
-    var yearly = chosen("billingInterval") === "yearly";
     var kind = chosen("type");
     box.innerHTML = "";
     var title = document.createElement("strong");
@@ -836,10 +825,7 @@
     planLine.textContent =
       plan === "basic"
         ? t("sumPlanFree")
-        : t("sumPlanPaid", {
-            plan: t("p_" + plan),
-            price: money(PRICES[plan][yearly ? 1 : 0]) + " " + t(yearly ? "perYear" : "perMonth"),
-          });
+        : t("sumPlanPaid", { plan: t("p_" + plan) });
     var admin = document.createElement("span");
     admin.className = "reg-hint";
     admin.textContent = t("sumAdmin", {
