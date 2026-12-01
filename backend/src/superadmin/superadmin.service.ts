@@ -1,3 +1,4 @@
+import { ExpoPushClient } from '../notifications/expo-push.client.js';
 import { PasswordResetService } from '../auth/password-reset.service.js';
 import {
   BadRequestException,
@@ -93,6 +94,7 @@ export class SuperadminService {
     @InjectRepository(ActiveModule) private readonly modules: Repository<ActiveModule>,
     @InjectRepository(BillingInvoice) private readonly invoices: Repository<BillingInvoice>,
     @InjectRepository(PushToken) private readonly pushTokens: Repository<PushToken>,
+    private readonly expoPush: ExpoPushClient,
     @InjectRepository(AuditLog) private readonly audit: Repository<AuditLog>,
     private readonly registrations: RegistrationsService,
     private readonly closure: PlaceClosureService,
@@ -791,6 +793,7 @@ export class SuperadminService {
       push: {
         enabled: this.config.get<string>('PUSH_NOTIFICATIONS', 'on') !== 'off',
         devices: await this.pushTokens.count(),
+        ...this.expoPush.delivery(),
       },
       demoLogin: this.demoLoginOn(),
       stripe: !!this.config.get<string>('STRIPE_SECRET_KEY'),
