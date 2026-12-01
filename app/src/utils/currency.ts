@@ -25,3 +25,12 @@ export function formatAmount(amount: number, currency: string, language: string)
     return `${currencySymbol(currency)}${amount.toFixed(fractionDigits)}`;
   }
 }
+
+/**
+ * What an event costs, as the app shows it: "Free", "€10", "15,50 €", or
+ * null when the office did not say (a Mass), which is then left unsaid.
+ */
+export function eventPrice(price: number | null | undefined, freeLabel: string, language: string): string | null {
+  if (price === null || price === undefined) return null;
+  return price === 0 ? freeLabel : formatAmount(price, 'eur', language);
+}
