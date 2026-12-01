@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { AccessibleText } from '../components/AccessibleText';
 import { AccessibleButton } from '../components/AccessibleButton';
 import { uploadUri } from '../api/client';
@@ -25,6 +25,7 @@ import { cardSurface, colors, radii, spacing, themedStyles } from '../theme/them
 import { useI18n } from '../i18n/I18nContext';
 import { TranslateLine } from '../components/TranslateLine';
 import { useTranslations } from '../translation/useTranslations';
+import { FitImage } from '../components/FitImage';
 
 type Props = {
   poi: Poi;
@@ -254,10 +255,9 @@ export function PoiHomeScreen({ poi, modules, onSelectTab }: Props) {
         if (!block.imageUrl) return null;
         return (
           <View key={block.id} style={styles.section}>
-            <Image
-              source={{ uri: uploadUri(block.imageUrl) }}
+            <FitImage
+              uri={uploadUri(block.imageUrl)}
               style={styles.image}
-              resizeMode="cover"
               accessibilityLabel={block.title || poi.name}
             />
             {!!block.title && (
@@ -380,7 +380,6 @@ const styles = themedStyles(() => ({
   },
   image: {
     width: '100%',
-    aspectRatio: 16 / 9,
     borderRadius: radii.lg,
     ...cardSurface,
   },

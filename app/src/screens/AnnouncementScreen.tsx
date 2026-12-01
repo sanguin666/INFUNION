@@ -1,4 +1,4 @@
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { AccessibleText } from '../components/AccessibleText';
 import { PlayIcon } from '../components/icons';
@@ -8,6 +8,7 @@ import type { Announcement, Poi } from '../api/types';
 import { TranslateLine } from '../components/TranslateLine';
 import { useTranslations } from '../translation/useTranslations';
 import { colors, minTouchTarget, radii, spacing, themedStyles } from '../theme/theme';
+import { FitImage } from '../components/FitImage';
 
 export function formatNewsDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -41,12 +42,7 @@ export function AnnouncementScreen({ poi, item }: { poi: Poi; item: Announcement
   return (
     <>
       {item.imageUrl ? (
-        <Image
-          source={{ uri: uploadUri(item.imageUrl) }}
-          style={styles.hero}
-          resizeMode="cover"
-          accessibilityLabel={item.title}
-        />
+        <FitImage uri={uploadUri(item.imageUrl)} style={styles.hero} accessibilityLabel={item.title} />
       ) : null}
       <View style={styles.titleBlock}>
         <View style={styles.metaRow}>
@@ -92,7 +88,6 @@ const styles = themedStyles(() => ({
   },
   hero: {
     width: '100%',
-    aspectRatio: 16 / 9,
     borderRadius: radii.lg,
   },
   titleBlock: {
