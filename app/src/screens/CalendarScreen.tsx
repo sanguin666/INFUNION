@@ -3,6 +3,9 @@ import { Pressable, View } from 'react-native';
 import { AccessibleText } from '../components/AccessibleText';
 import { BackChevronIcon, BellIcon, ChevronRightIcon } from '../components/icons';
 import { RepeatReminderSheet } from '../components/ReminderSheets';
+import { EventSheet } from '../components/EventSheet';
+import { categoryColors, CATEGORY_COLORS } from '../theme/eventColors';
+import { eventPrice } from '../utils/currency';
 import { getEvents } from '../api/events';
 import { dayKey, occurrencesOnDay, repeats, startOfWeek, timeKey, type Occurrence } from '../utils/schedule';
 import { useEventReminders } from '../notifications/useEventReminders';
@@ -10,8 +13,8 @@ import { pushSupported } from '../notifications/push';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { useTranslations } from '../translation/useTranslations';
-import { cardSurface, colors, minTouchTarget, radii, spacing, themedStyles, currentColorScheme } from '../theme/theme';
-import { type Event, type EventCategory, type Poi, sendsNotifications } from '../api/types';
+import { cardSurface, colors, minTouchTarget, radii, spacing, themedStyles } from '../theme/theme';
+import { type Event, type Poi, sendsNotifications } from '../api/types';
 
 type Props = { poi: Poi };
 
@@ -20,32 +23,6 @@ const DAY_LOCALES: Record<string, string> = { en: 'en-GB', es: 'es-ES', va: 'ca-
 // A Mass has no end time; it counts as this many minutes long when
 // working out whether it is still under way.
 const DEFAULT_MINUTES = 60;
-
-// A pale fill and a strong edge per kind, so the kinds tell apart at a
-// glance while the dark text on the fill stays easy to read. In dark mode
-// the fill goes dark and the edge light, so the light text still reads.
-const CATEGORY_COLORS: Record<EventCategory, { fill: string; edge: string }> = {
-  mass: { fill: '#FBE3D9', edge: '#B8502E' },
-  confession: { fill: '#EFE6FB', edge: '#6B4EA8' },
-  adoration: { fill: '#E4F1E8', edge: '#2F7A4A' },
-  meditation: { fill: '#E3EEF7', edge: '#2F6F9A' },
-  prayer: { fill: '#E4F1E8', edge: '#2F7A4A' },
-  office_hours: { fill: '#F1ECE4', edge: '#7A6A55' },
-  other: { fill: '#FDF0D5', edge: '#A86A00' },
-};
-const CATEGORY_COLORS_DARK: Record<EventCategory, { fill: string; edge: string }> = {
-  mass: { fill: '#4A2C20', edge: '#F2916B' },
-  confession: { fill: '#352A4A', edge: '#B89CF0' },
-  adoration: { fill: '#22382A', edge: '#7CC897' },
-  meditation: { fill: '#1F3240', edge: '#7DB6DE' },
-  prayer: { fill: '#22382A', edge: '#7CC897' },
-  office_hours: { fill: '#3A3229', edge: '#C9B79E' },
-  other: { fill: '#43341A', edge: '#E8B04A' },
-};
-
-function categoryColors() {
-  return currentColorScheme() === 'dark' ? CATEGORY_COLORS_DARK : CATEGORY_COLORS;
-}
 
 function addDays(date: Date, days: number): Date {
   const next = new Date(date);
@@ -94,6 +71,9 @@ export function CalendarScreen({ poi }: Props) {
   const reminders = useEventReminders(poi.id);
   // A repeating event's bell asks first: every time, or only this day.
   const [asking, setAsking] = useState<Occurrence | null>(null);
+  // The event tapped, open in a sheet with its description and price.
+  const [opened, setOpened] = useState<Occurrence | null>(null);
+  const canBell = (!!me || pushSupported) && sendsNotifications(poi);
 
   function ring(o: Occurrence) {
     if (reminders.isOn(o.event.id, o.startsAt)) void reminders.set(o.event.id, undefined);
@@ -223,17 +203,20 @@ export function CalendarScreen({ poi }: Props) {
             const tone = categoryColors()[o.event.category] ?? CATEGORY_COLORS.other;
             const when = o.endsAt ? `${time(o.startsAt)} – ${time(o.endsAt)}` : null;
             const details = [when, o.event.location].filter(Boolean).join(' · ');
+            const price = eventPrice(o.event.price, t('events.free'), language);
             const past = sameDay(now, day) && endOf(o) <= now;
             const belled = reminders.isOn(o.event.id, o.startsAt);
             return (
               <View key={`${o.event.id}|${o.startsAt.toISOString()}`}>
                 {i === nowIndex && <NowLine label={`${t('calendar.now')} ${time(now)}`} />}
                 <View style={[styles.row, i > 0 && i !== nowIndex && styles.rowDivider, past && styles.past]}>
-                  <View
-                    accessible
+                  <Pressable
+                    accessibilityRole="button"
                     accessibilityLabel={`${time(o.startsAt)}, ${o.event.title}${details ? `, ${details}` : ''}${
-                      belled ? `, ${t('reminders.rowOn')}` : ''
-                    }`}
+                      price ? `, ${price}` : ''
+                    }${belled ? `, ${t('reminders.rowOn')}` : ''}`}
+                    accessibilityHint={t('events.openHint')}
+                    onPress={() => setOpened(o)}
                     style={styles.rowMain}
                   >
                     <AccessibleText variant="bodyLarge" style={styles.rowTime}>
@@ -249,6 +232,11 @@ export function CalendarScreen({ poi }: Props) {
                           {details}
                         </AccessibleText>
                       )}
+                      {price && (
+                        <AccessibleText variant="body" color={colors.primaryStrong} style={styles.price}>
+                          {price}
+                        </AccessibleText>
+                      )}
                       {belled && (
                         <View style={styles.reminderLine}>
                           <BellIcon size={13} color={colors.primaryStrong} filled />
@@ -258,8 +246,10 @@ export function CalendarScreen({ poi }: Props) {
                         </View>
                       )}
                     </View>
-                  </View>
-                  {(me || pushSupported) && sendsNotifications(poi) && o.startsAt > now && (
+                    {/* Only where no bell sits beside it: the row opens either way. */}
+                    {!(canBell && o.startsAt > now) && <ChevronRightIcon size={20} color={colors.textMuted} />}
+                  </Pressable>
+                  {canBell && o.startsAt > now && (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={
@@ -283,6 +273,25 @@ export function CalendarScreen({ poi }: Props) {
           )}
         </View>
       )}
+
+      <EventSheet
+        occurrence={opened}
+        bell={
+          opened && canBell && opened.startsAt > now
+            ? {
+                on: reminders.isOn(opened.event.id, opened.startsAt),
+                onPress: () => {
+                  const o = opened;
+                  // A repeating one asks every time or only that day, in
+                  // its own sheet.
+                  if (!reminders.isOn(o.event.id, o.startsAt) && repeats(o.event)) setOpened(null);
+                  ring(o);
+                },
+              }
+            : undefined
+        }
+        onClose={() => setOpened(null)}
+      />
 
       <RepeatReminderSheet
         event={asking?.event ?? null}
@@ -393,6 +402,9 @@ const styles = themedStyles(() => ({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
+  },
+  price: {
+    fontWeight: '700',
   },
   reminderLine: {
     flexDirection: 'row',

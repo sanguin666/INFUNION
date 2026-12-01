@@ -4,6 +4,8 @@ import { AccessibleText } from '../components/AccessibleText';
 import { BellIcon, CalendarIcon, ChevronRightIcon, PlayIcon } from '../components/icons';
 import { CompactTimetable, type TimetableBells } from '../components/Timetable';
 import { TimesReminderSheet } from '../components/ReminderSheets';
+import { EventSheet } from '../components/EventSheet';
+import { eventPrice } from '../utils/currency';
 import { groupByDay, SummaryDay, SummaryList, SummaryRow } from '../components/SummaryList';
 import { getEvents } from '../api/events';
 import { useEventReminders } from '../notifications/useEventReminders';
@@ -17,6 +19,7 @@ import {
   timeKey,
   timetableTime,
   weeklyTimetable,
+  type Occurrence,
 } from '../utils/schedule';
 import { useI18n } from '../i18n/I18nContext';
 import { useTranslations } from '../translation/useTranslations';
@@ -33,7 +36,7 @@ type Props = {
 };
 
 export function EventsScreen({ poi, onWatchLive, onOpenCalendar }: Props) {
-  const { t, autoTranslate } = useI18n();
+  const { t, language, autoTranslate } = useI18n();
   const { me } = useAuth();
   const [loaded, setEvents] = useState<Event[] | null>(null);
   const [error, setError] = useState(false);
@@ -41,6 +44,8 @@ export function EventsScreen({ poi, onWatchLive, onOpenCalendar }: Props) {
   const reminders = useEventReminders(poi.id);
   // The kind whose times are open in the reminders sheet.
   const [bellCategory, setBellCategory] = useState<EventCategory | null>(null);
+  // The coming event tapped, open in a sheet with its description and price.
+  const [opened, setOpened] = useState<Occurrence | null>(null);
 
   useEffect(() => {
     getEvents(poi.id)
@@ -173,13 +178,22 @@ export function EventsScreen({ poi, onWatchLive, onOpenCalendar }: Props) {
               {day.items.map((event) => {
                 const time = timeKey(new Date(event.startsAt));
                 const isNotifying = reminders.isOn(event.id);
+                const price = eventPrice(event.price, t('events.free'), language);
+                const detail = [event.location, price].filter(Boolean).join(' · ');
                 return (
                   <SummaryRow
                     key={event.id}
                     lead={time}
                     title={event.title}
-                    detail={event.location}
-                    accessibilityLabel={[event.title, time, event.location].filter(Boolean).join(', ')}
+                    detail={detail}
+                    onPress={() =>
+                      setOpened({
+                        event,
+                        startsAt: new Date(event.startsAt),
+                        endsAt: event.endsAt ? new Date(event.endsAt) : null,
+                      })
+                    }
+                    accessibilityLabel={[event.title, time, event.location, price].filter(Boolean).join(', ')}
                     accessory={
                       canBell && <Pressable
                         accessibilityRole="button"
@@ -206,6 +220,19 @@ export function EventsScreen({ poi, onWatchLive, onOpenCalendar }: Props) {
           ))}
         </SummaryList>
       )}
+
+      <EventSheet
+        occurrence={opened}
+        bell={
+          opened && canBell && opened.startsAt > now
+            ? {
+                on: reminders.isOn(opened.event.id),
+                onPress: () => void reminders.set(opened.event.id, reminders.isOn(opened.event.id) ? undefined : null),
+              }
+            : undefined
+        }
+        onClose={() => setOpened(null)}
+      />
     </>
   );
 }

@@ -46,6 +46,20 @@ export class Event {
   @Column('text', { nullable: true })
   description?: string | null;
 
+  // What it costs in euros (Seb, 1 Dec 2026): 0 is free, null is not
+  // stated (a Mass), which the app leaves unsaid. The pg driver returns
+  // numeric columns as strings, so a transformer parses it back.
+  @Column('numeric', {
+    precision: 8,
+    scale: 2,
+    nullable: true,
+    transformer: {
+      to: (value: number | null | undefined) => value,
+      from: (value: string | null) => (value === null ? null : Number.parseFloat(value)),
+    },
+  })
+  price?: number | null;
+
   @Column({ type: 'enum', enum: EventCategory, default: EventCategory.OTHER })
   category!: EventCategory;
 

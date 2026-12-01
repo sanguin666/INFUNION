@@ -8,6 +8,8 @@ export type EventInput = {
   endsAt?: string | null;
   location?: string;
   description?: string;
+  // In euros: 0 is free, null not stated.
+  price?: number | null;
   category?: EventCategory;
   recurrence?: EventRecurrence;
   repeatUntil?: string | null;
