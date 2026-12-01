@@ -14,6 +14,10 @@ export type Poi = {
   // A few lines about the place, written in the admin; the home page
   // shows it when the place hasn't built a page yet.
   description?: string | null;
+  // How to reach it outside the app (Seb, 1 Dec 2026): shown as links on
+  // its home page. The website always starts with http(s)://.
+  phone?: string | null;
+  website?: string | null;
   // The order this place wants its modules in the bottom menu, set in the
   // admin dashboard. Modules it leaves out fall in behind the ones it
   // listed, in the app's own default order.
@@ -92,7 +96,9 @@ export type PageBlockType =
   | 'past_events'
   | 'latest_announcements'
   | 'next_livestream'
-  | 'donate';
+  | 'donate'
+  // The place's phone and website, as links (Seb, 1 Dec 2026).
+  | 'contact';
 
 export type PoiPageBlock = {
   id: string;

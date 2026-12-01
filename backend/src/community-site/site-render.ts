@@ -154,7 +154,16 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
           )}</p>${share !== null ? `<div class="bar" role="progressbar" aria-valuenow="${share}" aria-valuemin="0" aria-valuemax="100"><span style="width:${share}%"></span></div>` : ''}<a class="btn" href="${esc(join)}">${esc(s.contribute)}</a></section>`;
         })();
 
-  const hasMap = !hidden.has('map') && (address || (poi.latitude && poi.longitude));
+  // The phone and website (Seb, 1 Dec 2026) sit with the address.
+  const phone = poi.phone?.trim() || '';
+  const website = poi.website?.trim() || '';
+  const contact = [
+    phone ? `<a href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">${esc(phone)}</a>` : '',
+    website ? `<a href="${esc(website)}" rel="noopener">${esc(website.replace(/^https?:\/\//i, '').replace(/\/$/, ''))}</a>` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const hasMap = !hidden.has('map') && (address || contact || (poi.latitude && poi.longitude));
   const lat = Number(poi.latitude);
   const lng = Number(poi.longitude);
   const map = !hasMap
@@ -163,9 +172,13 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
         Number.isFinite(lat) && Number.isFinite(lng) && poi.latitude
           ? `<iframe class="map" title="${esc(s.visit)}" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.004}%2C${lat - 0.0025}%2C${lng + 0.004}%2C${lat + 0.0025}&amp;layer=mapnik&amp;marker=${lat}%2C${lng}"></iframe>`
           : ''
-      }${address ? `<p>${esc(address)}</p>` : ''}<a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(
-        Number.isFinite(lat) && poi.latitude ? `${lat},${lng}` : address,
-      )}" rel="noopener">${esc(s.directions)} ›</a></section>`;
+      }${address ? `<p>${esc(address)}</p>` : ''}${contact ? `<p>${contact}</p>` : ''}${
+        address || poi.latitude
+          ? `<a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(
+              Number.isFinite(lat) && poi.latitude ? `${lat},${lng}` : address,
+            )}" rel="noopener">${esc(s.directions)} ›</a>`
+          : ''
+      }</section>`;
 
   const more = hidden.has('home')
     ? ''
@@ -194,6 +207,8 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
       ? { '@type': 'PostalAddress', streetAddress: poi.address ?? undefined, postalCode: poi.postalCode ?? undefined, addressLocality: poi.city ?? undefined, addressCountry: 'ES' }
       : undefined,
     geo: poi.latitude ? { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } : undefined,
+    telephone: phone || undefined,
+    sameAs: website ? [website] : undefined,
   };
 
   return `<!doctype html>

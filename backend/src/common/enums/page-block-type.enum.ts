@@ -19,4 +19,7 @@ export enum PageBlockType {
   // The place's regular week (Masses, confessions, office hours), built
   // from its repeating events: the short answer to "when is Mass?".
   CELEBRATION_TIMES = 'celebration_times',
+  // The community's phone and website (Seb, 1 Dec 2026), as links. It
+  // writes nothing itself: both come from Home page › Identity.
+  CONTACT = 'contact',
 }
