@@ -25,6 +25,7 @@ import { MassIntention } from '../mass-intentions/entities/mass-intention.entity
 import { DailyReading } from '../daily-readings/entities/daily-reading.entity.js';
 import { PoiBadge } from '../poi-badges/entities/poi-badge.entity.js';
 import { PushToken } from '../notifications/entities/push-token.entity.js';
+import { PushSend } from '../notifications/entities/push-send.entity.js';
 import { EventReminder } from '../notifications/entities/event-reminder.entity.js';
 import { DeviceFollow } from '../notifications/entities/device-follow.entity.js';
 import { AuditLog } from '../superadmin/entities/audit-log.entity.js';
@@ -79,6 +80,7 @@ export const ENTITIES = [
   DailyReading,
   PoiBadge,
   PushToken,
+  PushSend,
   EventReminder,
   DeviceFollow,
   AuditLog,
