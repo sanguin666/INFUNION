@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { Repository } from 'typeorm';
-import { ExpoPushClient } from './expo-push.client.js';
+import { ExpoPushClient, acceptsPushProject } from './expo-push.client.js';
 import { PushSendStatus, type PushSend } from './entities/push-send.entity.js';
 import type { PushToken } from './entities/push-token.entity.js';
 
@@ -97,5 +97,15 @@ describe('ExpoPushClient receipts', () => {
       ['ExponentPushToken[old]', PushSendStatus.PENDING],
       ['ExponentPushToken[new]', PushSendStatus.PENDING],
     ]);
+  });
+});
+
+describe('acceptsPushProject', () => {
+  it('keeps phones of the current Expo project only, or any when none is set', () => {
+    expect(acceptsPushProject('p-new', 'p-new')).toBe(true);
+    expect(acceptsPushProject('p-new', 'p-old')).toBe(false);
+    // Older builds send no project at all.
+    expect(acceptsPushProject('p-new', undefined)).toBe(false);
+    expect(acceptsPushProject(undefined, undefined)).toBe(true);
   });
 });
