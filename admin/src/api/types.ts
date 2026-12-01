@@ -209,6 +209,8 @@ export type Event = {
   endsAt: string | null;
   location: string | null;
   description: string | null;
+  // In euros: 0 is free, null (or missing, from an older API) not stated.
+  price?: number | null;
   category: EventCategory;
   recurrence: EventRecurrence;
   // The last day a repeating event still happens, or null for "until changed".

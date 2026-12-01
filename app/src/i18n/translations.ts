@@ -314,6 +314,11 @@ export type Translations = {
     loading: string;
     error: string;
     empty: string;
+    free: string;
+    close: string;
+    remindMe: string;
+    reminderOn: string;
+    openHint: string;
   };
   announcements: {
     title: string;
@@ -1002,6 +1007,11 @@ const en: Translations = {
     loading: 'Loading…',
     error: "Couldn't load events. Pull up the app again to retry.",
     empty: 'No upcoming events yet.',
+    free: 'Free',
+    close: 'Close',
+    remindMe: 'Remind me an hour before',
+    reminderOn: 'Reminder on: tap to stop it',
+    openHint: 'Shows the details',
   },
   announcements: {
     title: 'News',
@@ -1690,6 +1700,11 @@ const es: Translations = {
     loading: 'Cargando…',
     error: 'No se pudieron cargar los eventos. Vuelve a abrir la app para reintentar.',
     empty: 'Todavía no hay próximos eventos.',
+    free: 'Gratis',
+    close: 'Cerrar',
+    remindMe: 'Avisarme una hora antes',
+    reminderOn: 'Aviso activado: toca para quitarlo',
+    openHint: 'Muestra los detalles',
   },
   announcements: {
     title: 'Noticias',
@@ -2378,6 +2393,11 @@ const fr: Translations = {
     loading: 'Chargement…',
     error: "Impossible de charger les événements. Rouvrez l'app pour réessayer.",
     empty: "Aucun événement à venir pour l'instant.",
+    free: 'Gratuit',
+    close: 'Fermer',
+    remindMe: 'Me le rappeler une heure avant',
+    reminderOn: 'Rappel activé : touchez pour l’arrêter',
+    openHint: 'Affiche les détails',
   },
   announcements: {
     title: 'Actualités',
@@ -3066,6 +3086,11 @@ const va: Translations = {
     loading: 'Carregant…',
     error: 'No s’han pogut carregar els esdeveniments. Torna a obrir l’aplicació per a reintentar-ho.',
     empty: 'Encara no hi ha pròxims esdeveniments.',
+    free: 'Gratuït',
+    close: 'Tancar',
+    remindMe: 'Avisa’m una hora abans',
+    reminderOn: 'Avís activat: toca per a llevar-lo',
+    openHint: 'Mostra els detalls',
   },
   announcements: {
     title: 'Notícies',
@@ -3754,6 +3779,11 @@ const ca: Translations = {
     loading: 'Carregant…',
     error: 'No s’han pogut carregar els esdeveniments. Torna a obrir l’aplicació per reintentar-ho.',
     empty: 'Encara no hi ha pròxims esdeveniments.',
+    free: 'Gratuït',
+    close: 'Tanca',
+    remindMe: 'Avisa’m una hora abans',
+    reminderOn: 'Avís activat: toca per treure’l',
+    openHint: 'Mostra els detalls',
   },
   announcements: {
     title: 'Notícies',
@@ -4442,6 +4472,11 @@ const gl: Translations = {
     loading: 'Cargando…',
     error: 'Non se puideron cargar os eventos. Volve abrir a app para tentalo de novo.',
     empty: 'Aínda non hai próximos eventos.',
+    free: 'De balde',
+    close: 'Pechar',
+    remindMe: 'Avisarme unha hora antes',
+    reminderOn: 'Aviso activado: toca para quitalo',
+    openHint: 'Mostra os detalles',
   },
   announcements: {
     title: 'Novas',
@@ -5131,6 +5166,11 @@ const pt: Translations = {
     loading: 'A carregar…',
     error: 'Não foi possível carregar os eventos. Volte a abrir a app para tentar novamente.',
     empty: 'Ainda não há próximos eventos.',
+    free: 'Gratuito',
+    close: 'Fechar',
+    remindMe: 'Avisar-me uma hora antes',
+    reminderOn: 'Aviso ativado: toque para o tirar',
+    openHint: 'Mostra os detalhes',
   },
   announcements: {
     title: 'Notícias',
