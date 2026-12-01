@@ -28,6 +28,8 @@ export type SiteStrings = {
   tomorrow: string;
   important: string;
   madeWith: string;
+  logoAlt: string;
+  titleTagline: string;
   notFoundTitle: string;
   notFoundBody: string;
   getApp: string;
@@ -62,6 +64,8 @@ const en: SiteStrings = {
   tomorrow: 'Tomorrow',
   important: 'Important',
   madeWith: 'Made with infunion',
+  logoAlt: 'Logo of {name}',
+  titleTagline: 'Timetable, events and news',
   notFoundTitle: 'We couldn’t find this community page',
   notFoundBody: 'It may have moved to a new address, or the team hasn’t put it online yet. In the app you can find the communities near you.',
   getApp: 'Get the app',
@@ -96,6 +100,8 @@ const es: SiteStrings = {
   tomorrow: 'Mañana',
   important: 'Importante',
   madeWith: 'Hecho con infunion',
+  logoAlt: 'Logo de {name}',
+  titleTagline: 'Horarios, eventos y noticias',
   notFoundTitle: 'No hemos encontrado esta página',
   notFoundBody: 'Puede que la comunidad haya cambiado de dirección o que su equipo aún no la haya puesto en línea. En la app encontrarás las comunidades cerca de ti.',
   getApp: 'Descargar la app',
@@ -130,6 +136,8 @@ const fr: SiteStrings = {
   tomorrow: 'Demain',
   important: 'Important',
   madeWith: 'Réalisé avec infunion',
+  logoAlt: 'Logo de {name}',
+  titleTagline: 'Horaires, événements et actualités',
   notFoundTitle: 'Nous n’avons pas trouvé cette page',
   notFoundBody: 'La communauté a peut-être changé d’adresse, ou son équipe ne l’a pas encore mise en ligne. Dans l’app, vous trouverez les communautés près de chez vous.',
   getApp: 'Télécharger l’app',
@@ -164,6 +172,8 @@ const va: SiteStrings = {
   tomorrow: 'Demà',
   important: 'Important',
   madeWith: 'Fet amb infunion',
+  logoAlt: 'Logotip de {name}',
+  titleTagline: 'Horaris, activitats i notícies',
   notFoundTitle: 'No hem trobat esta pàgina',
   notFoundBody: 'Pot ser que la comunitat haja canviat d’adreça o que el seu equip encara no l’haja posada en línia. En l’app trobaràs les comunitats prop de tu.',
   getApp: 'Descarrega l’app',
@@ -216,6 +226,8 @@ const gl: SiteStrings = {
   tomorrow: 'Mañá',
   important: 'Importante',
   madeWith: 'Feito con infunion',
+  logoAlt: 'Logotipo de {name}',
+  titleTagline: 'Horarios, eventos e novas',
   notFoundTitle: 'Non atopamos esta páxina',
   notFoundBody: 'Pode que a comunidade cambiase de enderezo ou que o seu equipo aínda non a puxese en liña. Na app atoparás as comunidades preto de ti.',
   getApp: 'Descargar a app',
@@ -250,6 +262,8 @@ const pt: SiteStrings = {
   tomorrow: 'Amanhã',
   important: 'Importante',
   madeWith: 'Feito com infunion',
+  logoAlt: 'Logótipo de {name}',
+  titleTagline: 'Horários, eventos e notícias',
   notFoundTitle: 'Não encontrámos esta página',
   notFoundBody: 'A comunidade pode ter mudado de endereço ou a equipa ainda não a colocou online. Na app encontra as comunidades perto de si.',
   getApp: 'Descarregar a app',
