@@ -239,6 +239,9 @@ export type Account = {
   lastLoginAt: string | null;
   isSuperadmin: boolean;
   communities: { id: string; name: string; role: 'member' | 'admin'; joinedAt: string }[];
+  // The phones notifications can reach, and what became of the last ones.
+  phones?: { language: string; registeredAt: string; lastOpenedAt: string }[];
+  recentPushes?: { at: string; status: 'pending' | 'delivered' | 'failed'; error: string | null }[];
 };
 
 export const searchAccounts = (q: string) =>
@@ -268,11 +271,14 @@ export type Health = {
   push: {
     enabled: boolean;
     devices: number;
-    // Since the server started: sent to Expo, then delivered or not per
-    // the receipts Expo gets back from Firebase and Apple.
+    // Over the last `days`, kept in the database: sent to Expo, then
+    // delivered or not per the receipts Expo gets back from Firebase and
+    // Apple. Problems also list phones that could not register.
+    days?: number;
     lastSentAt?: string | null;
     sent?: number;
     delivered?: number;
+    pending?: number;
     failed?: number;
     problems?: { at: string; error: string; message: string }[];
   };

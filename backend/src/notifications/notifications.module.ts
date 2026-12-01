@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PushToken } from './entities/push-token.entity.js';
+import { PushSend } from './entities/push-send.entity.js';
 import { EventReminder } from './entities/event-reminder.entity.js';
 import { DeviceFollow } from './entities/device-follow.entity.js';
 import { Event } from '../events/entities/event.entity.js';
@@ -13,7 +14,7 @@ import { DeviceNotificationsController } from './device-notifications.controller
 import { ExpoPushClient } from './expo-push.client.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([PushToken, UserPoi, EventReminder, DeviceFollow, Event, Poi]), AuthGuardsModule],
+  imports: [TypeOrmModule.forFeature([PushToken, PushSend, UserPoi, EventReminder, DeviceFollow, Event, Poi]), AuthGuardsModule],
   controllers: [NotificationsController, DeviceNotificationsController],
   providers: [NotificationsService, ExpoPushClient],
   // ExpoPushClient too: Technical health reads its delivery receipts.

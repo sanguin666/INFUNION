@@ -4,6 +4,8 @@ import { NotificationsService } from './notifications.service.js';
 import { RegisterPushTokenDto } from './dto/register-push-token.dto.js';
 import { UpdateNotificationPreferencesDto } from './dto/update-notification-preferences.dto.js';
 import { SetEventReminderDto } from './dto/set-event-reminder.dto.js';
+import { ReportPushProblemDto } from './dto/report-push-problem.dto.js';
+import { ExpoPushClient } from './expo-push.client.js';
 
 /**
  * The signed-in person's own phones and notification choices, next to the
@@ -12,7 +14,17 @@ import { SetEventReminderDto } from './dto/set-event-reminder.dto.js';
 @Controller('auth/me')
 @UseGuards(JwtAuthGuard)
 export class NotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly expoPush: ExpoPushClient,
+  ) {}
+
+  // This person's phone could not get a push token: why, for Technical health.
+  @Post('push-problems')
+  @HttpCode(204)
+  problem(@Req() request: AuthenticatedRequest, @Body() dto: ReportPushProblemDto) {
+    return this.expoPush.recordRegistrationFailure(dto.reason, request.userId);
+  }
 
   // Called on every launch once notifications are allowed.
   @Post('push-tokens')
