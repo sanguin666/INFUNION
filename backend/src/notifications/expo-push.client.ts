@@ -134,48 +134,83 @@ export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
   async send(messages: (PushMessage & PushRecipient)[]): Promise<string[]> {
     if (!this.enabled || messages.length === 0) return [];
     const dead: string[] = [];
-    const accessToken = this.configService.get<string>('EXPO_ACCESS_TOKEN');
     for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      const batch = messages.slice(i, i + BATCH_SIZE);
-      const rows: Partial<PushSend>[] = [];
-      const row = (m: PushRecipient & PushMessage, status: PushSendStatus, rest: Partial<PushSend> = {}) =>
-        rows.push({ userId: m.userId ?? null, poiId: m.poiId ?? null, token: m.to, status, ...rest });
-      try {
-        const response = await fetch(EXPO_PUSH_URL, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-          },
-          body: JSON.stringify(batch.map(({ to, title, body, data }) => ({ to, title, body, data, sound: 'default' }))),
-        });
-        if (!response.ok) {
-          this.logger.warn(`Expo push refused a batch: HTTP ${response.status}`);
-          batch.forEach((m) => row(m, PushSendStatus.FAILED, { error: 'Refused', message: `HTTP ${response.status}` }));
-        } else {
-          const { data } = (await response.json()) as { data?: ExpoTicket[] };
-          batch.forEach((m, index) => {
-            const ticket = data?.[index];
-            if (ticket && ticket.status !== 'error') {
-              row(m, PushSendStatus.PENDING, { ticketId: ticket.id ?? null });
-              return;
-            }
-            const error = ticket?.details?.error ?? 'error';
-            if (error === GONE) dead.push(m.to);
-            else this.logger.warn(`Expo push not taken: ${error}: ${ticket?.message ?? 'no ticket'}`);
-            row(m, PushSendStatus.FAILED, { error, message: (ticket?.message ?? 'no ticket').slice(0, 300) });
-          });
-        }
-      } catch (error) {
-        this.logger.warn(`Expo push unreachable: ${(error as Error).message}`);
-        batch.forEach((m) =>
-          row(m, PushSendStatus.FAILED, { error: 'Unreachable', message: (error as Error).message.slice(0, 300) }),
-        );
-      }
-      await this.sends.insert(rows).catch((error: Error) => this.logger.warn(`Push log failed: ${error.message}`));
+      await this.sendBatch(messages.slice(i, i + BATCH_SIZE), dead, true);
     }
     return dead;
+  }
+
+  /**
+   * One request to Expo. Expo refuses a whole request whose phones belong
+   * to different Expo projects (PUSH_TOO_MANY_EXPERIENCE_IDS): exactly
+   * what happened after the app moved from the ansae project to infunion
+   * on 11 Nov 2026, with old phones still registered next to new ones, so
+   * nothing reached anyone (Seb, 1 Dec 2026). The refusal lists which
+   * phone is in which project; each group is then sent on its own.
+   */
+  private async sendBatch(
+    batch: (PushMessage & PushRecipient)[],
+    dead: string[],
+    mayRegroup: boolean,
+  ): Promise<void> {
+    const accessToken = this.configService.get<string>('EXPO_ACCESS_TOKEN');
+    const rows: Partial<PushSend>[] = [];
+    const row = (m: PushRecipient & PushMessage, status: PushSendStatus, rest: Partial<PushSend> = {}) =>
+      rows.push({ userId: m.userId ?? null, poiId: m.poiId ?? null, token: m.to, status, ...rest });
+    try {
+      const response = await fetch(EXPO_PUSH_URL, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify(batch.map(({ to, title, body, data }) => ({ to, title, body, data, sound: 'default' }))),
+      });
+      if (!response.ok) {
+        const refusal = (await response.json().catch(() => null)) as {
+          errors?: { code?: string; message?: string; details?: unknown }[];
+        } | null;
+        const first = refusal?.errors?.[0];
+        const groups = projectGroups(first?.details);
+        if (mayRegroup && first?.code === 'PUSH_TOO_MANY_EXPERIENCE_IDS' && groups.length > 1) {
+          const placed = new Set(groups.flat());
+          const rest = batch.filter((m) => !placed.has(m.to));
+          for (const tokens of [...groups, ...(rest.length ? [rest.map((m) => m.to)] : [])]) {
+            const group = batch.filter((m) => tokens.includes(m.to));
+            if (group.length > 0) await this.sendBatch(group, dead, false);
+          }
+          return;
+        }
+        const code = first?.code ?? `HTTP ${response.status}`;
+        this.logger.warn(`Expo push refused a batch: ${code}: ${first?.message ?? ''}`);
+        batch.forEach((m) =>
+          row(m, PushSendStatus.FAILED, {
+            error: code.slice(0, 60),
+            message: (first?.message ?? `HTTP ${response.status}`).slice(0, 300),
+          }),
+        );
+      } else {
+        const { data } = (await response.json()) as { data?: ExpoTicket[] };
+        batch.forEach((m, index) => {
+          const ticket = data?.[index];
+          if (ticket && ticket.status !== 'error') {
+            row(m, PushSendStatus.PENDING, { ticketId: ticket.id ?? null });
+            return;
+          }
+          const error = ticket?.details?.error ?? 'error';
+          if (error === GONE) dead.push(m.to);
+          else this.logger.warn(`Expo push not taken: ${error}: ${ticket?.message ?? 'no ticket'}`);
+          row(m, PushSendStatus.FAILED, { error, message: (ticket?.message ?? 'no ticket').slice(0, 300) });
+        });
+      }
+    } catch (error) {
+      this.logger.warn(`Expo push unreachable: ${(error as Error).message}`);
+      batch.forEach((m) =>
+        row(m, PushSendStatus.FAILED, { error: 'Unreachable', message: (error as Error).message.slice(0, 300) }),
+      );
+    }
+    await this.sends.insert(rows).catch((error: Error) => this.logger.warn(`Push log failed: ${error.message}`));
   }
 
   /** Reads the receipts that are due, gives up on very old ones, and drops month-old sends. */
@@ -312,4 +347,12 @@ export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
     const rows = await this.sends.find({ where: { userId }, order: { createdAt: 'DESC' }, take });
     return rows.map((r) => ({ at: r.createdAt.toISOString(), status: r.status, error: r.error }));
   }
+}
+
+/** Expo's refusal details: { "@owner/project": [tokens…], … } → the token groups. */
+function projectGroups(details: unknown): string[][] {
+  if (!details || typeof details !== 'object') return [];
+  return Object.values(details as Record<string, unknown>).filter(
+    (v): v is string[] => Array.isArray(v) && v.every((t) => typeof t === 'string'),
+  );
 }
