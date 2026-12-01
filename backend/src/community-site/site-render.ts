@@ -41,6 +41,28 @@ function initials(name: string): string {
     .join('');
 }
 
+/** Cuts text at a word boundary so it fits a search result (about 1000 px, ~150 characters). */
+export function metaDescription(text: string, max = 150): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—·(]+$/, '')}…`;
+}
+
+/** The page title: the name and the city, or a short tagline when the name already says the city ("KMC Valencia · Valencia"). */
+export function pageTitle(name: string, city: string | null | undefined, tagline: string): string {
+  const place = (city ?? '').trim();
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return place && !fold(name).includes(fold(place)) ? `${name} · ${place}` : `${name} · ${tagline}`;
+}
+
+/** A favicon for communities without a logo: their initials on their colour. */
+function initialsIcon(text: string, colour: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${colour}"/><text x="32" y="41" font-family="Arial,sans-serif" font-size="${text.length > 2 ? 22 : 28}" font-weight="700" fill="#fff" text-anchor="middle">${esc(text)}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 /** The join address the QR flyer uses: the landing reveals the community code. */
 export function joinUrl(code: string): string {
   return `https://infunion.app/?token=${encodeURIComponent(code)}#join`;
@@ -139,7 +161,7 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
       : `<section class="box" id="news"><h2>${esc(s.news)}</h2><ul class="list">${data.news
           .map(
             (n) =>
-              `<li>${n.imageUrl ? `<img class="thumb" src="${esc(n.imageUrl)}" alt="" loading="lazy">` : ''}<div><b>${esc(n.title)}</b><small>${esc(date(new Date(n.createdAt)))}${n.important ? ` · ${esc(s.important)}` : ''}</small></div></li>`,
+              `<li>${n.imageUrl ? `<img class="thumb" src="${esc(n.imageUrl)}" alt="${esc(n.title)}" loading="lazy">` : ''}<div><b>${esc(n.title)}</b><small>${esc(date(new Date(n.createdAt)))}${n.important ? ` · ${esc(s.important)}` : ''}</small></div></li>`,
           )
           .join('')}</ul><a class="more" href="${esc(join)}">${esc(s.moreInApp)} ›</a></section>`;
 
@@ -185,7 +207,7 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
     : restBlocks
         .map((b) =>
           b.type === 'image' && b.imageUrl
-            ? `<figure class="box"><img src="${esc(b.imageUrl)}" alt="${esc(b.title)}" loading="lazy">${b.title ? `<figcaption>${esc(b.title)}</figcaption>` : ''}</figure>`
+            ? `<figure class="box"><img src="${esc(b.imageUrl)}" alt="${esc(b.title || poi.name)}" loading="lazy">${b.title ? `<figcaption>${esc(b.title)}</figcaption>` : ''}</figure>`
             : b.type === 'text'
               ? `<section class="box">${b.title ? `<h2>${esc(b.title)}</h2>` : ''}${paragraphs(b.body)}</section>`
               : '',
@@ -193,9 +215,13 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
         .join('');
 
   const logo = poi.logoUrl
-    ? `<img class="logo" src="${esc(poi.logoUrl)}" alt="">`
+    ? `<img class="logo" src="${esc(poi.logoUrl)}" alt="${esc(fill(s.logoAlt, { name: poi.name }))}">`
     : `<span class="logo" aria-hidden="true">${esc(initials(poi.name))}</span>`;
-  const description = (intro || poi.description || '').replace(/\s+/g, ' ').slice(0, 160);
+  const description = metaDescription(intro || poi.description || '');
+  const title = pageTitle(poi.name, place, s.titleTagline);
+  const favicon = poi.logoUrl
+    ? (poi.logoUrl.startsWith('http') ? poi.logoUrl : siteUrl + poi.logoUrl)
+    : initialsIcon(initials(poi.name) || poi.name.charAt(0).toUpperCase(), accent.primary);
   const canonical = `${siteUrl}/c/${poi.siteSlug}`;
   const structured = {
     '@context': 'https://schema.org',
@@ -216,10 +242,12 @@ export async function renderSite(data: SiteData, siteUrl: string): Promise<strin
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(poi.name)}${place ? ` · ${esc(place)}` : ''}</title>
+<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
-<meta property="og:title" content="${esc(poi.name)}">
+<link rel="icon" href="${esc(favicon)}">
+<link rel="apple-touch-icon" href="${esc(favicon)}">
+<meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${esc(canonical)}">
@@ -312,7 +340,7 @@ ${alerts}
 ${!hidden.has('home') && intro ? `<div class="intro">${paragraphs(intro)}</div>` : ''}
 ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
 ${joinBox(s, join, qr, poi.name)}
-</div>${picture && !hidden.has('home') ? `<img class="photo" src="${esc(picture)}" alt="">` : ''}</div>
+</div>${picture && !hidden.has('home') ? `<img class="photo" src="${esc(picture)}" alt="${esc(poi.name)}">` : ''}</div>
 ${more || map ? `<div class="grid">${more}${map}</div>` : ''}
 ${news || campaign || events ? `<div class="grid">${news}${campaign}${events}</div>` : ''}
 ${timetable}
