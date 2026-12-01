@@ -139,7 +139,7 @@ async function registerThisPhone(language: string): Promise<void> {
     const { data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
     step = 'save';
     setDeviceToken(token);
-    await registerPushToken(token, language, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    await registerPushToken(token, language, Intl.DateTimeFormat().resolvedOptions().timeZone, projectId);
     registeredToken = token;
     lastFailure = null;
   } catch (error) {
