@@ -37,6 +37,7 @@ import { ServiceRequestDocument } from './service-requests/entities/service-requ
 import { MassIntention, MassIntentionStatus } from './mass-intentions/entities/mass-intention.entity.js';
 import { CARMEN_ADMIN_EMAIL, CARMEN_ADMIN_PASSWORD, seedCarmen } from './seed-carmen.js';
 import { seedMap } from './seed-map.js';
+import { shouldSeedDemo } from './seed-demo-gate.js';
 import { ASSOCIATION_ADMIN_EMAIL, ASSOCIATION_ADMIN_PASSWORD, seedAssociation } from './seed-association.js';
 import { TaxScheme } from './common/enums/tax-scheme.enum.js';
 
@@ -70,6 +71,12 @@ const dataSource = new DataSource({
 
 async function seed() {
   await dataSource.initialize();
+
+  if (!shouldSeedDemo()) {
+    console.log('Demo communities skipped in production (set SEED_DEMO=on to seed them).');
+    await dataSource.destroy();
+    return;
+  }
 
   const userRepository = dataSource.getRepository(User);
   const poiRepository = dataSource.getRepository(Poi);
