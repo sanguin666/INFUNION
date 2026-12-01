@@ -7,7 +7,15 @@ export function updatePoiLanguage(poiId: string, language: SupportedLanguage): P
 
 export function updatePoiProfile(
   poiId: string,
-  body: { description?: string; pictureUrl?: string; qrFlyerHeadline?: string; qrFlyerSubtext?: string },
+  body: {
+    description?: string;
+    pictureUrl?: string;
+    qrFlyerHeadline?: string;
+    qrFlyerSubtext?: string;
+    // An empty string clears them.
+    phone?: string;
+    website?: string;
+  },
 ): Promise<Poi> {
   return apiPatch<Poi>(`/pois/${poiId}/profile`, body);
 }

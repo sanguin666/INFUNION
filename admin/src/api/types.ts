@@ -8,6 +8,9 @@ export type Poi = {
   type: PoiType;
   language: SupportedLanguage;
   description: string | null;
+  // How to reach it outside the app (Seb, 1 Dec 2026), or null.
+  phone?: string | null;
+  website?: string | null;
   pictureUrl: string | null;
   qrFlyerHeadline: string | null;
   qrFlyerSubtext: string | null;
@@ -58,7 +61,9 @@ export type PageBlockType =
   | 'next_livestream'
   | 'donate'
   // The place's regular week, built from its weekly events.
-  | 'celebration_times';
+  | 'celebration_times'
+  // Its phone and website, from Home page › Identity (Seb, 1 Dec 2026).
+  | 'contact';
 
 export type PoiPageBlock = {
   id: string;

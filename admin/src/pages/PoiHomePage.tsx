@@ -58,6 +58,8 @@ const ADDABLE_BLOCKS: PageBlockType[] = [
   'text',
   'image',
   'donate',
+  // The phone and website from the Identity tab (Seb, 1 Dec 2026).
+  'contact',
 ];
 
 const LIVE_STATUSES = new Set(['trial', 'active']);
@@ -111,6 +113,7 @@ function HomePageEditor({ onReload, switched }: { onReload: (message: string) =>
     next_livestream: t('homePage.blockNextLivestream'),
     donate: t('homePage.blockDonate'),
     celebration_times: t('homePage.blockCelebrationTimes'),
+    contact: t('homePage.blockContact'),
   };
 
   function adopt(all: PoiPageBlock[]) {
@@ -412,7 +415,19 @@ function HomePageEditor({ onReload, switched }: { onReload: (message: string) =>
                       </label>
                     )}
 
-                    {block.type === 'celebration_times' ? (
+                    {block.type === 'contact' ? (
+                      <>
+                        <p className="muted">{t('homePage.contactNote')}</p>
+                        {poi && !poi.phone && !poi.website && (
+                          <p className="error-text">
+                            {t('homePage.contactEmpty')}{' '}
+                            <button type="button" className="link-button" onClick={() => setTab('identity')}>
+                              {t('tabs.homeIdentity')} ›
+                            </button>
+                          </p>
+                        )}
+                      </>
+                    ) : block.type === 'celebration_times' ? (
                       <p className="muted">{t('homePage.celebrationTimesNote')}</p>
                     ) : (
                       block.type !== 'text' &&
@@ -453,7 +468,7 @@ function HomePageEditor({ onReload, switched }: { onReload: (message: string) =>
           {(!poi || !menuOrder) && <p className="muted">{t('homePage.loading')}</p>}
         </TabPanel>
 
-        {/* The colour, the name, description and logo, then the address. */}
+        {/* The colour, the name, description, phone, website and logo, then the address. */}
         <TabPanel idPrefix="home" tabKey="identity" current={tab}>
           {poi && modulesLoaded && <PersonalisePanel poi={poi} modules={modules} onSaved={setPoi} preview={false} />}
           <div style={{ height: 24 }} />
@@ -463,8 +478,9 @@ function HomePageEditor({ onReload, switched }: { onReload: (message: string) =>
         </TabPanel>
       </div>
       <PhonePreview
-        // A new colour or logo is the app's own to draw: load it again.
-        key={`${poi?.theme ?? ''}|${poi?.logoUrl ?? ''}`}
+        // A new colour, logo, phone or website is the app's own to draw:
+        // load it again.
+        key={[poi?.theme, poi?.logoUrl, poi?.phone, poi?.website].map((v) => v ?? '').join('|')}
         poiId={poiId}
         badges={previewBadges?.badges ?? null}
         blocks={blocks}
