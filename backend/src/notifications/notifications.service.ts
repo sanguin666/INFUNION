@@ -11,7 +11,7 @@ import { Poi } from '../pois/entities/poi.entity.js';
 import { sendsNotifications } from '../active-modules/billing-rules.js';
 import { Event } from '../events/entities/event.entity.js';
 import { Language } from '../common/enums/language.enum.js';
-import { ExpoPushClient, type PushMessage } from './expo-push.client.js';
+import { ExpoPushClient, type PushMessage, type PushRecipient } from './expo-push.client.js';
 import { formatTime, text } from './texts.js';
 import { runExclusive } from '../common/locks/run-exclusive.js';
 import { dayKey, isTimeZone, localTime, repeats, startsBetween } from '../events/occurrences.js';
@@ -535,17 +535,17 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       select: { id: true, name: true, plan: true, billingComped: true },
     });
     if (!poi || (!always && !sendsNotifications(poi))) return;
-    const ofUsers = userIds.length > 0 ? await this.tokenRepository.find({ where: { user: { id: In(userIds) } } }) : [];
+    const ofUsers =
+      userIds.length > 0
+        ? await this.tokenRepository.find({ where: { user: { id: In(userIds) } }, relations: { user: true } })
+        : [];
     const tokens = [...new Map([...ofUsers, ...devices].map((t) => [t.token, t])).values()];
-    const messages: PushMessage[] = tokens.map((t) => {
+    const messages: (PushMessage & PushRecipient)[] = tokens.map((t) => {
       const written = withCommunityName(typeof notification === 'function' ? notification(t) : notification, poi.name);
-      return { to: t.token, ...written, data: { ...written.data, poiId } };
+      return { to: t.token, ...written, data: { ...written.data, poiId }, userId: t.user?.id ?? null, poiId };
     });
-    const forget = async (tokens: string[]) => {
-      await this.tokenRepository.delete({ token: In(tokens) });
-    };
-    const dead = await this.expoPush.send(messages, forget);
-    if (dead.length > 0) await forget(dead);
+    const dead = await this.expoPush.send(messages);
+    if (dead.length > 0) await this.tokenRepository.delete({ token: In(dead) });
   }
 
   private async findMembership(userId: string, poiId: string): Promise<UserPoi> {

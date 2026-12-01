@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getStoredItem } from './src/storage/legacyKeys';
-import { ActivityIndicator, BackHandler, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AddPlaceScreen } from './src/screens/AddPlaceScreen';
@@ -20,6 +20,7 @@ import { I18nProvider, useI18n } from './src/i18n/I18nContext';
 import {
   enablePush,
   followAsGuest,
+  isRegistered,
   onNotificationTapped,
   refreshPush,
   unfollowAsGuest,
@@ -117,6 +118,18 @@ function AppRoutes() {
       }
     })().catch(() => undefined);
   }, [me?.id, language]);
+
+  // A phone allowed to show notifications that still could not register
+  // (no network at launch, Google Play services busy) tries again each
+  // time the app comes back to the foreground, instead of waiting for the
+  // next cold start.
+  useEffect(() => {
+    if (!me && !guest) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && !isRegistered()) void refreshPush(language).catch(() => undefined);
+    });
+    return () => subscription.remove();
+  }, [me?.id, guest, language]);
 
   // Without an account, the same question comes up the first time a
   // community is open, and the phone then follows each community opened

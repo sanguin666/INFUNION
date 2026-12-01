@@ -1,7 +1,13 @@
 import { Linking, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
-import { followFromPhone, registerPushToken, removePushToken, unfollowFromPhone } from '../api/notifications';
+import {
+  followFromPhone,
+  registerPushToken,
+  removePushToken,
+  reportPushProblem,
+  unfollowFromPhone,
+} from '../api/notifications';
 import { setDeviceToken } from '../api/client';
 
 /**
@@ -41,6 +47,20 @@ if (supported) {
 // The token this phone registered, remembered so signing out can hand it
 // back to the backend.
 let registeredToken: string | null = null;
+// Set when notifications are allowed but this phone could not register,
+// so the Notifications screen can say so rather than show switches that
+// lead nowhere (Seb, 1 Dec 2026).
+let lastFailure: string | null = null;
+
+/** Allowed, but this phone could not sign up for notifications. */
+export function registrationFailed(): boolean {
+  return lastFailure !== null;
+}
+
+/** Whether this phone handed its token to the backend since the app started. */
+export function isRegistered(): boolean {
+  return registeredToken !== null;
+}
 
 export async function getPermissionState(): Promise<PermissionState> {
   if (!supported) return 'unsupported';
@@ -111,18 +131,27 @@ export function openPhoneSettings(): void {
 }
 
 async function registerThisPhone(language: string): Promise<void> {
+  let step = 'token';
   try {
     const projectId =
       (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId ??
       Constants.easConfig?.projectId;
     const { data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+    step = 'save';
     setDeviceToken(token);
     await registerPushToken(token, language, Intl.DateTimeFormat().resolvedOptions().timeZone);
     registeredToken = token;
+    lastFailure = null;
   } catch (error) {
-    // No Firebase setup in this build, no network, Expo Go: the app works
-    // the same, just without notifications.
-    console.warn('Push registration failed', error);
+    // No Firebase setup in this build, Google Play services missing, no
+    // network: the app works the same, just without notifications. It
+    // used to fail in silence; now the backend hears why, for Technical
+    // health, and the Notifications screen offers to try again.
+    const reason = `${Platform.OS} ${step}: ${error instanceof Error ? error.message : String(error)}`;
+    console.warn('Push registration failed', reason);
+    const first = lastFailure !== reason;
+    lastFailure = reason;
+    if (first) void reportPushProblem(reason.slice(0, 300)).catch(() => undefined);
   }
 }
 

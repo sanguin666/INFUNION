@@ -15,6 +15,8 @@ import {
   getPermissionState,
   openPhoneSettings,
   pushSupported,
+  refreshPush,
+  registrationFailed,
   type PermissionState,
 } from '../notifications/push';
 import { useI18n } from '../i18n/I18nContext';
@@ -44,6 +46,9 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
   const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // Allowed, but the phone could not sign up: the switches would reach nothing.
+  const [unregistered, setUnregistered] = useState(registrationFailed());
+  const [retrying, setRetrying] = useState(false);
 
   // Without an account the phone itself is who follows the community, so
   // it waits until the phone may show notifications and is registered.
@@ -90,6 +95,14 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
     }
   }
 
+  async function retry() {
+    setRetrying(true);
+    await refreshPush(language).catch(() => undefined);
+    setUnregistered(registrationFailed());
+    if (!registrationFailed()) setLoadFailed(false);
+    setRetrying(false);
+  }
+
   async function turnOn() {
     if (permission === 'denied') {
       openPhoneSettings();
@@ -118,6 +131,11 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
             label={permission === 'denied' ? t('notifications.openSettings') : t('notifications.turnOn')}
             onPress={() => void turnOn()}
           />
+        </>
+      ) : permission === 'granted' && unregistered ? (
+        <>
+          <AccessibleText variant="body">{t('notifications.notRegistered')}</AccessibleText>
+          <AccessibleButton label={t('notifications.tryAgain')} onPress={() => void retry()} disabled={retrying} />
         </>
       ) : loadFailed ? (
         <AccessibleText variant="body">{t('notifications.loadError')}</AccessibleText>
