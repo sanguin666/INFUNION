@@ -191,7 +191,7 @@ export type Announcement = {
   createdAt: string;
 };
 
-export type EventCategory = 'mass' | 'confession' | 'adoration' | 'prayer' | 'office_hours' | 'other';
+export type EventCategory = 'mass' | 'confession' | 'adoration' | 'meditation' | 'prayer' | 'office_hours' | 'other';
 
 // A repeating event's `startsAt` is the first day it can happen and its
 // time every time. Weekly: on `repeatDays` (or the weekday of `startsAt`).

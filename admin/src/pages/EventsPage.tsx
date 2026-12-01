@@ -17,7 +17,7 @@ import {
 import { TabBar, TabPanel, useTab } from '../components/Tabs';
 import { hideFromList, useUndo } from '../components/Undo';
 
-const CATEGORIES: EventCategory[] = ['mass', 'confession', 'adoration', 'prayer', 'office_hours', 'other'];
+const CATEGORIES: EventCategory[] = ['mass', 'confession', 'adoration', 'meditation', 'prayer', 'office_hours', 'other'];
 // Masses, confessions and adoration only make sense for a church (Seb,
 // 27 Oct 2026); other places get the rest.
 const CHURCH_ONLY: EventCategory[] = ['mass', 'confession', 'adoration'];
@@ -807,6 +807,8 @@ function categoryName(category: EventCategory, t: T): string {
       return t('events.categoryConfession');
     case 'adoration':
       return t('events.categoryAdoration');
+    case 'meditation':
+      return t('events.categoryMeditation');
     case 'prayer':
       return t('events.categoryPrayer');
     case 'office_hours':
