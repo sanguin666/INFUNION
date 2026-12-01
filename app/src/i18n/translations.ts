@@ -116,6 +116,13 @@ export type Translations = {
     appearanceLight: string;
     appearanceDark: string;
     madeWith: string;
+    installApp: string;
+    installTitle: string;
+    installExplainer: string;
+    installIosSteps: string;
+    installOtherSteps: string;
+    installNow: string;
+    installClose: string;
   };
   profile: {
     title: string;
@@ -809,6 +816,13 @@ const en: Translations = {
     appearanceLight: 'Light',
     appearanceDark: 'Dark',
     madeWith: "Made with",
+    installApp: "Install the app",
+    installTitle: "Put infunion on your home screen",
+    installExplainer: "It opens like any other app, full screen, with no store to go through.",
+    installIosSteps: "In Safari, tap the Share button, then “Add to Home Screen”.",
+    installOtherSteps: "Open your browser’s menu (⋮), then tap “Install app” or “Add to Home screen”.",
+    installNow: "Install",
+    installClose: "Close",
   },
   profile: {
     emailLabel: "Email",
@@ -1502,6 +1516,13 @@ const es: Translations = {
     appearanceLight: 'Claro',
     appearanceDark: 'Oscuro',
     madeWith: "Hecho con",
+    installApp: "Instalar la app",
+    installTitle: "Pon infunion en tu pantalla de inicio",
+    installExplainer: "Se abre como cualquier otra app, a pantalla completa, sin pasar por ninguna tienda.",
+    installIosSteps: "En Safari, toca el botón Compartir y luego «Añadir a pantalla de inicio».",
+    installOtherSteps: "Abre el menú del navegador (⋮) y toca «Instalar aplicación» o «Añadir a pantalla de inicio».",
+    installNow: "Instalar",
+    installClose: "Cerrar",
   },
   profile: {
     emailLabel: "Correo electrónico",
@@ -2195,6 +2216,13 @@ const fr: Translations = {
     appearanceLight: 'Clair',
     appearanceDark: 'Sombre',
     madeWith: "Réalisé avec",
+    installApp: "Installer l’app",
+    installTitle: "Mettez infunion sur votre écran d’accueil",
+    installExplainer: "Elle s’ouvre comme n’importe quelle app, en plein écran, sans passer par un store.",
+    installIosSteps: "Dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
+    installOtherSteps: "Ouvrez le menu du navigateur (⋮), puis touchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+    installNow: "Installer",
+    installClose: "Fermer",
   },
   profile: {
     emailLabel: "E-mail",
@@ -2888,6 +2916,13 @@ const va: Translations = {
     appearanceLight: 'Clar',
     appearanceDark: 'Fosc',
     madeWith: "Fet amb",
+    installApp: "Instal·la l’app",
+    installTitle: "Posa infunion a la pantalla d’inici",
+    installExplainer: "S’obri com qualsevol altra app, a pantalla completa, sense passar per cap botiga.",
+    installIosSteps: "A Safari, toca el botó Compartir i després «Afig a la pantalla d’inici».",
+    installOtherSteps: "Obri el menú del navegador (⋮) i toca «Instal·la l’aplicació» o «Afig a la pantalla d’inici».",
+    installNow: "Instal·la",
+    installClose: "Tanca",
   },
   profile: {
     emailLabel: "Correu electrònic",
@@ -3581,6 +3616,13 @@ const ca: Translations = {
     appearanceLight: 'Clar',
     appearanceDark: 'Fosc',
     madeWith: "Fet amb",
+    installApp: "Instal·la l’app",
+    installTitle: "Posa infunion a la pantalla d’inici",
+    installExplainer: "S’obre com qualsevol altra app, a pantalla completa, sense passar per cap botiga.",
+    installIosSteps: "A Safari, toca el botó Comparteix i després «Afegeix a la pantalla d’inici».",
+    installOtherSteps: "Obre el menú del navegador (⋮) i toca «Instal·la l’aplicació» o «Afegeix a la pantalla d’inici».",
+    installNow: "Instal·la",
+    installClose: "Tanca",
   },
   profile: {
     emailLabel: "Correu electrònic",
@@ -4274,6 +4316,13 @@ const gl: Translations = {
     appearanceLight: 'Claro',
     appearanceDark: 'Escuro',
     madeWith: "Feito con",
+    installApp: "Instalar a app",
+    installTitle: "Pon infunion na pantalla de inicio",
+    installExplainer: "Ábrese como calquera outra app, a pantalla completa, sen pasar por ningunha tenda.",
+    installIosSteps: "En Safari, toca o botón Compartir e despois «Engadir á pantalla de inicio».",
+    installOtherSteps: "Abre o menú do navegador (⋮) e toca «Instalar aplicación» ou «Engadir á pantalla de inicio».",
+    installNow: "Instalar",
+    installClose: "Pechar",
   },
   profile: {
     emailLabel: "Correo electrónico",
@@ -4968,6 +5017,13 @@ const pt: Translations = {
     appearanceLight: 'Claro',
     appearanceDark: 'Escuro',
     madeWith: "Feito com",
+    installApp: "Instalar a app",
+    installTitle: "Ponha o infunion no ecrã principal",
+    installExplainer: "Abre como qualquer outra app, em ecrã inteiro, sem passar por nenhuma loja.",
+    installIosSteps: "No Safari, toque no botão Partilhar e depois em «Adicionar ao ecrã principal».",
+    installOtherSteps: "Abra o menu do navegador (⋮) e toque em «Instalar aplicação» ou «Adicionar ao ecrã principal».",
+    installNow: "Instalar",
+    installClose: "Fechar",
   },
   profile: {
     emailLabel: "E-mail",
