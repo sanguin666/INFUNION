@@ -11,6 +11,7 @@ import {
   EnvelopeIcon,
   ChatBubbleIcon,
   CheckIcon,
+  DownloadIcon,
   ChevronRightIcon,
   ClipboardIcon,
   ContrastIcon,
@@ -36,6 +37,7 @@ import { getPermissionState, pushSupported } from '../notifications/push';
 import { useAuth } from '../auth/AuthContext';
 import { useAppearance, type AppearancePreference } from '../theme/AppearanceContext';
 import { MadeWith } from '../components/MadeWith';
+import { usePwaInstall } from '../web/pwa';
 
 /**
  * Each language written in itself, never translated. Somebody who opened
@@ -103,6 +105,8 @@ export function MoreScreen({
   const { t, language, setLanguage, autoTranslate, setAutoTranslate } = useI18n();
   const insets = useSafeAreaInsets();
   const poiTheme = getPoiTheme(poi.type);
+  const pwa = usePwaInstall();
+  const [showingInstall, setShowingInstall] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const { preference, setPreference } = useAppearance();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -294,6 +298,61 @@ export function MoreScreen({
               />
             </>
           )}
+        </View>
+      </Modal>
+
+      {/* The browser version only: put the app on the home screen, with
+          the browser's own install window where there is one, otherwise
+          the steps (Safari on iPhone). Gone once it is installed. */}
+      {pwa.available && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('more.installApp')}
+          onPress={() => setShowingInstall(true)}
+          style={styles.row}
+        >
+          <DownloadIcon size={26} color={colors.textMuted} />
+          <AccessibleText variant="bodyLarge" style={styles.rowLabel} {...ONE_LINE}>
+            {t('more.installApp')}
+          </AccessibleText>
+          <ChevronRightIcon size={22} color={colors.textMuted} />
+        </Pressable>
+      )}
+
+      <Modal
+        visible={showingInstall}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowingInstall(false)}
+      >
+        <Pressable
+          style={styles.scrim}
+          accessibilityLabel={t('more.installClose')}
+          onPress={() => setShowingInstall(false)}
+        />
+        <View style={[styles.confirmSheet, { paddingBottom: insets.bottom + spacing.lg }]}>
+          <AccessibleText variant="title">{t('more.installTitle')}</AccessibleText>
+          <AccessibleText variant="body" color={colors.textMuted}>
+            {t('more.installExplainer')}
+          </AccessibleText>
+          {!pwa.canPrompt && (
+            <AccessibleText variant="body">
+              {pwa.ios ? t('more.installIosSteps') : t('more.installOtherSteps')}
+            </AccessibleText>
+          )}
+          {pwa.canPrompt && (
+            <AccessibleButton
+              label={t('more.installNow')}
+              onPress={() => {
+                void pwa.prompt().finally(() => setShowingInstall(false));
+              }}
+            />
+          )}
+          <AccessibleButton
+            label={t('more.installClose')}
+            variant="secondary"
+            onPress={() => setShowingInstall(false)}
+          />
         </View>
       </Modal>
 
