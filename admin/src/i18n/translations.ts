@@ -414,6 +414,14 @@ export type Translations = {
     exceptDates: string;
     noDays: string;
     onceHeading: string;
+    priceLabel: string;
+    priceNone: string;
+    priceFree: string;
+    pricePaid: string;
+    priceAmount: string;
+    priceHint: string;
+    priceInvalid: string;
+    free: string;
   };
   announcements: {
     newButton: string;
@@ -1914,6 +1922,14 @@ const en: Translations = {
     previewHeading: "In the app",
     previewHint: "How members will see it, as you type.",
     onceHeading: 'Dates',
+    priceLabel: 'Price',
+    priceNone: 'Not stated',
+    priceFree: 'Free',
+    pricePaid: 'Paid',
+    priceAmount: 'Amount in euros',
+    priceHint: 'Shown to members in the calendar and the agenda. “Not stated” shows nothing.',
+    priceInvalid: 'Write the price in euros, for example 12,50.',
+    free: 'Free',
   },
   announcements: {
     newButton: "+ New announcement",
@@ -3415,6 +3431,14 @@ const es: Translations = {
     previewHeading: "En la app",
     previewHint: "Así lo verán los miembros, mientras escribes.",
     onceHeading: 'Fechas',
+    priceLabel: 'Precio',
+    priceNone: 'Sin indicar',
+    priceFree: 'Gratis',
+    pricePaid: 'De pago',
+    priceAmount: 'Importe en euros',
+    priceHint: 'Se muestra a los miembros en el calendario y la agenda. «Sin indicar» no muestra nada.',
+    priceInvalid: 'Escribe el precio en euros, por ejemplo 12,50.',
+    free: 'Gratis',
   },
   announcements: {
     newButton: "+ Nuevo anuncio",
@@ -4916,6 +4940,14 @@ const fr: Translations = {
     previewHeading: "Dans l'application",
     previewHint: "Ce que verront les membres, pendant que vous écrivez.",
     onceHeading: 'Dates',
+    priceLabel: 'Prix',
+    priceNone: 'Non indiqué',
+    priceFree: 'Gratuit',
+    pricePaid: 'Payant',
+    priceAmount: 'Montant en euros',
+    priceHint: 'Affiché aux membres dans le calendrier et l’agenda. « Non indiqué » n’affiche rien.',
+    priceInvalid: 'Indiquez le prix en euros, par exemple 12,50.',
+    free: 'Gratuit',
   },
   announcements: {
     newButton: "+ Nouvelle annonce",
@@ -6417,6 +6449,14 @@ const va: Translations = {
     previewHeading: "En l’aplicació",
     previewHint: "Així ho veuran els membres, mentre escrius.",
     onceHeading: 'Dates',
+    priceLabel: 'Preu',
+    priceNone: 'Sense indicar',
+    priceFree: 'Gratuït',
+    pricePaid: 'De pagament',
+    priceAmount: 'Import en euros',
+    priceHint: 'Es mostra als membres en el calendari i l’agenda. «Sense indicar» no mostra res.',
+    priceInvalid: 'Escriu el preu en euros, per exemple 12,50.',
+    free: 'Gratuït',
   },
   announcements: {
     newButton: "+ Nou anunci",
@@ -7918,6 +7958,14 @@ const ca: Translations = {
     previewHeading: "A l’aplicació",
     previewHint: "Així ho veuran els membres, mentre escrius.",
     onceHeading: 'Dates',
+    priceLabel: 'Preu',
+    priceNone: 'Sense indicar',
+    priceFree: 'Gratuït',
+    pricePaid: 'De pagament',
+    priceAmount: 'Import en euros',
+    priceHint: 'Es mostra als membres al calendari i a l’agenda. «Sense indicar» no mostra res.',
+    priceInvalid: 'Escriu el preu en euros, per exemple 12,50.',
+    free: 'Gratuït',
   },
   announcements: {
     newButton: "+ Nou anunci",
@@ -9419,6 +9467,14 @@ const gl: Translations = {
     previewHeading: "Na app",
     previewHint: "Así o verán os membros, mentres escribes.",
     onceHeading: 'Datas',
+    priceLabel: 'Prezo',
+    priceNone: 'Sen indicar',
+    priceFree: 'De balde',
+    pricePaid: 'De pagamento',
+    priceAmount: 'Importe en euros',
+    priceHint: 'Móstrase aos membros no calendario e na axenda. «Sen indicar» non mostra nada.',
+    priceInvalid: 'Escribe o prezo en euros, por exemplo 12,50.',
+    free: 'De balde',
   },
   announcements: {
     newButton: "+ Novo anuncio",
@@ -10920,6 +10976,14 @@ const pt: Translations = {
     previewHeading: "Na app",
     previewHint: "Assim o verão os membros, enquanto escreve.",
     onceHeading: 'Datas',
+    priceLabel: 'Preço',
+    priceNone: 'Não indicado',
+    priceFree: 'Gratuito',
+    pricePaid: 'Pago',
+    priceAmount: 'Valor em euros',
+    priceHint: 'Mostrado aos membros no calendário e na agenda. «Não indicado» não mostra nada.',
+    priceInvalid: 'Escreva o preço em euros, por exemplo 12,50.',
+    free: 'Gratuito',
   },
   announcements: {
     newButton: "+ Novo anúncio",

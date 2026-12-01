@@ -47,6 +47,10 @@ type Draft = {
   newExceptionReason: string;
   location: string;
   description: string;
+  // What it costs: not stated (a Mass, nothing shown), free, or an amount
+  // in euros as typed ("12,50").
+  priceKind: 'none' | 'free' | 'paid';
+  priceAmount: string;
 };
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -70,6 +74,8 @@ const EMPTY_DRAFT: Draft = {
   newExceptionReason: '',
   location: '',
   description: '',
+  priceKind: 'none',
+  priceAmount: '',
 };
 
 function repeatOf(item: Event): Repeat {
@@ -97,7 +103,35 @@ function draftFrom(item: Event): Draft {
     newExceptionReason: '',
     location: item.location ?? '',
     description: item.description ?? '',
+    priceKind: item.price == null ? 'none' : item.price === 0 ? 'free' : 'paid',
+    priceAmount: item.price ? String(item.price).replace('.', ',') : '',
   };
+}
+
+// "12,50" or "12.50" as 12.5; null when it is not a price someone could
+// mean (empty, zero or less, more than 100 000).
+function parseAmount(text: string): number | null {
+  const value = Number(text.trim().replace(/\s/g, '').replace(',', '.'));
+  if (!text.trim() || !Number.isFinite(value) || value <= 0 || value > 100000) return null;
+  return Math.round(value * 100) / 100;
+}
+
+function priceFrom(draft: Draft): number | null {
+  if (draft.priceKind === 'free') return 0;
+  if (draft.priceKind === 'paid') return parseAmount(draft.priceAmount);
+  return null;
+}
+
+/** "Free", "€12.50", or null when the price is not stated. */
+function priceText(price: number | null | undefined, t: T, language: string): string | null {
+  if (price == null) return null;
+  if (price === 0) return t('events.free');
+  return new Intl.NumberFormat(intlLocale(language), {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(price);
 }
 
 // The end is asked as a time on the start's day; one earlier than the
@@ -130,6 +164,7 @@ function inputFrom(draft: Draft): EventInput {
     endsAt: endsAtFrom(draft),
     location: draft.location.trim(),
     description: draft.description.trim(),
+    price: priceFrom(draft),
     category: draft.category,
     recurrence: monthly ? 'monthly' : repeating ? 'weekly' : 'none',
     repeatDays: draft.repeat === 'daily' ? ALL_DAYS : draft.repeat === 'days' ? draft.repeatDays : [],
@@ -213,7 +248,7 @@ function whenLine(item: Event, t: T, language: string): string {
             : null,
         ]
       : [`${dateOf(item.startsAt)}, ${timeOf(item.startsAt)}${end}`];
-  return [...parts, item.location].filter(Boolean).join(' · ');
+  return [...parts, item.location, priceText(item.price, t, language)].filter(Boolean).join(' · ');
 }
 
 // The event as it would be saved, for the preview beside the form.
@@ -234,7 +269,12 @@ function previewOf(draft: Draft): Event | null {
 }
 
 function canSave(draft: Draft): boolean {
-  return Boolean(draft.title.trim() && draft.startsAt && (draft.repeat !== 'days' || draft.repeatDays.length));
+  return Boolean(
+    draft.title.trim() &&
+      draft.startsAt &&
+      (draft.repeat !== 'days' || draft.repeatDays.length) &&
+      (draft.priceKind !== 'paid' || parseAmount(draft.priceAmount) !== null),
+  );
 }
 
 function EventFields({
@@ -459,6 +499,42 @@ function EventFields({
         {t('events.locationLabel')}
         <input value={draft.location} onChange={(e) => onChange({ location: e.target.value })} />
       </label>
+      <div className="form-row">
+        {t('events.priceLabel')}
+        <div className="paylinks-seg" role="radiogroup" aria-label={t('events.priceLabel')}>
+          {(['none', 'free', 'paid'] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              role="radio"
+              aria-checked={draft.priceKind === kind}
+              className={draft.priceKind === kind ? 'on' : undefined}
+              onClick={() => onChange({ priceKind: kind })}
+            >
+              {t(kind === 'none' ? 'events.priceNone' : kind === 'free' ? 'events.priceFree' : 'events.pricePaid')}
+            </button>
+          ))}
+        </div>
+      </div>
+      {draft.priceKind === 'paid' && (
+        <label>
+          {t('events.priceAmount')}
+          <span className="event-price-input">
+            <input
+              inputMode="decimal"
+              value={draft.priceAmount}
+              placeholder="10"
+              aria-invalid={draft.priceAmount.trim() !== '' && parseAmount(draft.priceAmount) === null}
+              onChange={(e) => onChange({ priceAmount: e.target.value })}
+            />
+            €
+          </span>
+          {draft.priceAmount.trim() !== '' && parseAmount(draft.priceAmount) === null && (
+            <span className="error-text">{t('events.priceInvalid')}</span>
+          )}
+        </label>
+      )}
+      <p className="muted event-price-hint">{t('events.priceHint')}</p>
       <label>
         {t('events.descriptionLabel')}
         <textarea value={draft.description} onChange={(e) => onChange({ description: e.target.value })} />
@@ -604,6 +680,7 @@ export function EventsPage() {
     const dateOf = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(language), { day: 'numeric', month: 'long' });
     const exceptions = item.exceptions ?? [];
     return [
+      priceText(item.price, t, language),
       new Date(item.startsAt) > new Date() ? t('events.fromDate', { date: dateOf(item.startsAt) }) : null,
       item.repeatUntil ? t('events.untilDate', { date: dateOf(item.repeatUntil) }) : null,
       exceptions.length

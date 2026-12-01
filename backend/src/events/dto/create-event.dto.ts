@@ -6,6 +6,7 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   Matches,
@@ -53,6 +54,14 @@ export class CreateEventDto {
   @IsString()
   @EmptyStringToNull()
   description?: string | null;
+
+  // In euros, cents at most: 0 for free, null for not stated.
+  @IsOptional()
+  @ValidateIf((_dto, value) => value !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100000)
+  price?: number | null;
 
   @IsOptional()
   @IsEnum(EventCategory)
