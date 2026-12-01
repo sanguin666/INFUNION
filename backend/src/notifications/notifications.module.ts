@@ -16,6 +16,7 @@ import { ExpoPushClient } from './expo-push.client.js';
   imports: [TypeOrmModule.forFeature([PushToken, UserPoi, EventReminder, DeviceFollow, Event, Poi]), AuthGuardsModule],
   controllers: [NotificationsController, DeviceNotificationsController],
   providers: [NotificationsService, ExpoPushClient],
-  exports: [NotificationsService],
+  // ExpoPushClient too: Technical health reads its delivery receipts.
+  exports: [NotificationsService, ExpoPushClient],
 })
 export class NotificationsModule {}

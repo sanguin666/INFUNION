@@ -124,7 +124,13 @@ export function SuperadminHealthPage() {
             <div className="stat-tile">
               <p className="stat-label">{s('health.devices')}</p>
               <p className="stat-value">{data.push.devices}</p>
-              <p className="stat-delta stat-delta-neutral">{data.push.enabled ? s('health.sendsOn') : s('health.sendsOff')}</p>
+              {data.push.failed ? (
+                <p className="stat-delta stat-delta-down">{s('health.pushFailed', { n: data.push.failed })}</p>
+              ) : data.push.sent ? (
+                <p className="stat-delta stat-delta-up">{s('health.pushDelivered', { delivered: data.push.delivered ?? 0, sent: data.push.sent })}</p>
+              ) : (
+                <p className="stat-delta stat-delta-neutral">{data.push.enabled ? s('health.sendsOn') : s('health.sendsOff')}</p>
+              )}
             </div>
           </div>
 
@@ -135,6 +141,26 @@ export function SuperadminHealthPage() {
             <div className="card-row"><span>{s('health.demoLogin')}</span><strong>{data.demoLogin ? s('health.on') : s('health.off')}</strong></div>
             <div className="card-row"><span>{s('health.stripe')}</span><strong>{data.stripe ? s('health.connected') : s('health.demo')}</strong></div>
           </div>
+
+          {!!data.push.problems?.length && (
+            <>
+              <h3>{s('health.pushProblems')}</h3>
+              <div className="card card-list">
+                {data.push.problems.some((p) => p.error === 'InvalidCredentials') && (
+                  <p className="sa-sub">{s('health.pushCredentials')}</p>
+                )}
+                {data.push.problems.map((p, i) => (
+                  <div className="card-row" key={i}>
+                    <span>
+                      <span className="card-title sa-mono">{p.error}</span>
+                      <span className="sa-sub">{p.message}</span>
+                    </span>
+                    <span className="sa-sub">{dateTime(p.at)}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
           <h3>{s('health.recentErrors')}</h3>
           <div className="card card-list">
