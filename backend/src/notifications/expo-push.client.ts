@@ -62,7 +62,16 @@ interface ExpoTicket {
   status: 'ok' | 'error';
   id?: string;
   message?: string;
-  details?: { error?: string };
+  // Besides `error`, Firebase's or Apple's own answer can be there (e.g.
+  // `fcm`), which is what says why a DeveloperError happened.
+  details?: { error?: string; [service: string]: unknown };
+}
+
+/** Expo's message plus whatever else the receipt says, for Technical health. */
+function describe(receipt: ExpoTicket): string {
+  const { error: _code, ...rest } = receipt.details ?? {};
+  const extra = Object.keys(rest).length > 0 ? ` ${JSON.stringify(rest)}` : '';
+  return `${receipt.message ?? 'unknown'}${extra}`.slice(0, 300);
 }
 
 /** A notification that did not reach a phone, or a phone that could not register. */
@@ -293,11 +302,11 @@ export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
       }
       const error = receipt.details?.error ?? 'error';
       if (error === GONE && send.token) dead.push(send.token);
-      else this.logger.warn(`Expo push not delivered: ${error}: ${receipt.message ?? 'unknown'}`);
+      else this.logger.warn(`Expo push not delivered: ${error}: ${describe(receipt)}`);
       await this.sends.update(send.id, {
         status: PushSendStatus.FAILED,
         error,
-        message: (receipt.message ?? 'unknown').slice(0, 300),
+        message: describe(receipt),
       });
     }
     if (delivered.length > 0) await this.sends.update({ id: In(delivered) }, { status: PushSendStatus.DELIVERED });
