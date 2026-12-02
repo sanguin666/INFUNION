@@ -4,6 +4,9 @@ import type { Repository } from 'typeorm';
 import { ExpoPushClient, acceptsPushProject } from './expo-push.client.js';
 import { PushSendStatus, type PushSend } from './entities/push-send.entity.js';
 import type { PushToken } from './entities/push-token.entity.js';
+import type { WebPushClient } from './web-push.client.js';
+
+const noWeb = { send: async () => [] } as unknown as WebPushClient;
 
 function pending(id: string, ticketId: string): PushSend {
   return {
@@ -34,6 +37,7 @@ describe('ExpoPushClient receipts', () => {
       new ConfigService({}),
       sends as unknown as Repository<PushSend>,
       tokens as unknown as Repository<PushToken>,
+      noWeb,
     );
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -64,6 +68,7 @@ describe('ExpoPushClient receipts', () => {
       new ConfigService({}),
       sends as unknown as Repository<PushSend>,
       {} as Repository<PushToken>,
+      noWeb,
     );
     const requests: string[][] = [];
     global.fetch = vi.fn(async (_url: string, init: { body: string }) => {
@@ -107,5 +112,42 @@ describe('acceptsPushProject', () => {
     // Older builds send no project at all.
     expect(acceptsPushProject('p-new', undefined)).toBe(false);
     expect(acceptsPushProject(undefined, undefined)).toBe(true);
+  });
+});
+
+describe('ExpoPushClient with the installed web app', () => {
+  const realFetch = global.fetch;
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+
+  it('sends browsers through web push and only phones to Expo', async () => {
+    const webSent: string[] = [];
+    const web = {
+      send: async (messages: { to: string }[]) => {
+        webSent.push(...messages.map((m) => m.to));
+        return ['WebPush[gone]'];
+      },
+    } as unknown as WebPushClient;
+    const sends = { insert: async () => undefined };
+    const client = new ExpoPushClient(
+      new ConfigService({}),
+      sends as unknown as Repository<PushSend>,
+      {} as Repository<PushToken>,
+      web,
+    );
+    const expoSent: string[] = [];
+    global.fetch = vi.fn(async (_url: string, init: { body: string }) => {
+      const to = (JSON.parse(init.body) as { to: string }[]).map((m) => m.to);
+      expoSent.push(...to);
+      return { ok: true, json: async () => ({ data: to.map(() => ({ status: 'ok', id: 't' })) }) };
+    }) as unknown as typeof fetch;
+    const dead = await client.send([
+      { to: 'ExponentPushToken[a]', title: 'T', body: 'B' },
+      { to: 'WebPush[gone]', title: 'T', body: 'B' },
+    ]);
+    expect(expoSent).toEqual(['ExponentPushToken[a]']);
+    expect(webSent).toEqual(['WebPush[gone]']);
+    expect(dead).toEqual(['WebPush[gone]']);
   });
 });

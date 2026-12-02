@@ -1,12 +1,15 @@
 import { IsEnum, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { Language } from '../../common/enums/language.enum.js';
+import { MAX_TOKEN_LENGTH } from '../web-push-token.js';
 
 export class RegisterPushTokenDto {
   // Expo tokens look like ExponentPushToken[xxxxxxxx] (older ones
-  // ExpoPushToken[...]). Anything else is not something Expo can deliver to.
+  // ExpoPushToken[...]); the installed web app sends WebPush[...] (its
+  // browser's subscription, see web-push-token.ts). Nothing else can be
+  // delivered to.
   @IsString()
-  @MaxLength(200)
-  @Matches(/^Expo(nent)?PushToken\[[^\]]+\]$/)
+  @MaxLength(MAX_TOKEN_LENGTH)
+  @Matches(/^(Expo(nent)?PushToken\[[^\]]+\]|WebPush\[[A-Za-z0-9_-]+\])$/)
   token!: string;
 
   @IsOptional()
