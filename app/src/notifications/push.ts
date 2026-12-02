@@ -42,6 +42,8 @@ const supported = web ? webPushSupported : true;
 export const pushSupported = supported;
 // The browser version: a refusal is undone in the browser's settings, not the phone's.
 export const pushOnWeb = web;
+// Brave, whose own settings block push until switched on.
+export const pushOnBrave = onBrave;
 // An iPhone in a Safari tab: notifications need the app on the home screen first.
 export const pushNeedsInstall = webPushNeedsInstall;
 
