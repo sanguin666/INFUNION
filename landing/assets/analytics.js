@@ -12,7 +12,7 @@
 // Nothing runs while GA_ID is empty, or away from infunion.app (staging and
 // the PC never send data to the production property).
 (function () {
-  var GA_ID = ""; // GA4 measurement ID, "G-XXXXXXXXXX"
+  var GA_ID = "G-0XWSRRNXH4"; // GA4 web stream "INFUNION" (property infunion-e93ad)
   var CONSENT_MODE = true;
   var STORAGE_KEY = "infunion-analytics-consent"; // "granted" | "denied"
   var HOSTS = /(^|\.)infunion\.app$/;
