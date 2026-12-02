@@ -555,6 +555,8 @@ export type Translations = {
     loadError: string;
     saveError: string;
     signInFirst: string;
+    installFirst: string;
+    browserBlocked: string;
   };
   intentions: {
     title: string;
@@ -1255,6 +1257,8 @@ const en: Translations = {
     loadError: 'Couldn\'t load your choices. Pull up the app again to retry.',
     saveError: 'Couldn\'t save that change. Please try again.',
     signInFirst: 'Sign in to choose your notifications.',
+    installFirst: "On iPhone, notifications come once infunion is on your home screen: in Safari, tap Share, then “Add to Home Screen”, and open it from there.",
+    browserBlocked: "Notifications are blocked for infunion in this browser. Allow them in the browser’s site settings.",
   },
   intentions: {
     title: 'Mass intentions',
@@ -1955,6 +1959,8 @@ const es: Translations = {
     loadError: 'No se han podido cargar tus opciones. Vuelve a abrir la app para reintentar.',
     saveError: 'No se ha podido guardar el cambio. Inténtalo de nuevo.',
     signInFirst: 'Inicia sesión para elegir tus notificaciones.',
+    installFirst: "En iPhone, las notificaciones llegan cuando infunion está en tu pantalla de inicio: en Safari, toca Compartir y luego «Añadir a pantalla de inicio», y ábrela desde ahí.",
+    browserBlocked: "Las notificaciones de infunion están bloqueadas en este navegador. Permítelas en los ajustes del sitio del navegador.",
   },
   intentions: {
     title: 'Intenciones de misa',
@@ -2655,6 +2661,8 @@ const fr: Translations = {
     loadError: 'Impossible de charger vos choix. Rouvrez l’app pour réessayer.',
     saveError: 'Impossible d’enregistrer ce changement. Veuillez réessayer.',
     signInFirst: 'Connectez-vous pour choisir vos notifications.',
+    installFirst: "Sur iPhone, les notifications arrivent une fois infunion sur votre écran d’accueil : dans Safari, touchez Partager, puis « Sur l’écran d’accueil », et ouvrez-la depuis là.",
+    browserBlocked: "Les notifications d’infunion sont bloquées dans ce navigateur. Autorisez-les dans les réglages du site du navigateur.",
   },
   intentions: {
     title: 'Intentions de messe',
@@ -3355,6 +3363,8 @@ const va: Translations = {
     loadError: 'No s’han pogut carregar les teues opcions. Torna a obrir l’aplicació per a reintentar-ho.',
     saveError: 'No s’ha pogut guardar el canvi. Torna-ho a provar.',
     signInFirst: 'Inicia sessió per a triar les teues notificacions.',
+    installFirst: "A l’iPhone, les notificacions arriben quan infunion està a la pantalla d’inici: a Safari, toca Compartir i després «Afig a la pantalla d’inici», i obri-la des d’allí.",
+    browserBlocked: "Les notificacions d’infunion estan bloquejades en este navegador. Permet-les en la configuració del lloc del navegador.",
   },
   intentions: {
     title: 'Intencions de missa',
@@ -4055,6 +4065,8 @@ const ca: Translations = {
     loadError: 'No s’han pogut carregar les teves opcions. Torna a obrir l’aplicació per reintentar-ho.',
     saveError: 'No s’ha pogut desar el canvi. Torna-ho a provar.',
     signInFirst: 'Inicia sessió per triar les teves notificacions.',
+    installFirst: "A l’iPhone, les notificacions arriben quan infunion és a la pantalla d’inici: a Safari, toca Comparteix i després «Afegeix a la pantalla d’inici», i obre-la des d’allà.",
+    browserBlocked: "Les notificacions d’infunion estan bloquejades en aquest navegador. Permet-les a la configuració del lloc del navegador.",
   },
   intentions: {
     title: 'Intencions de missa',
@@ -4755,6 +4767,8 @@ const gl: Translations = {
     loadError: 'Non se puideron cargar as túas opcións. Volve abrir a app para tentalo de novo.',
     saveError: 'Non se puido gardar o cambio. Téntao de novo.',
     signInFirst: 'Inicia sesión para escoller as túas notificacións.',
+    installFirst: "No iPhone, as notificacións chegan cando infunion está na pantalla de inicio: en Safari, toca Compartir e despois «Engadir á pantalla de inicio», e ábrea desde alí.",
+    browserBlocked: "As notificacións de infunion están bloqueadas neste navegador. Permíteas na configuración do sitio do navegador.",
   },
   intentions: {
     title: 'Intencións de misa',
@@ -5456,6 +5470,8 @@ const pt: Translations = {
     loadError: 'Não foi possível carregar as suas opções. Volte a abrir a app para tentar novamente.',
     saveError: 'Não foi possível guardar a alteração. Tente novamente.',
     signInFirst: 'Inicie sessão para escolher as suas notificações.',
+    installFirst: "No iPhone, as notificações chegam quando o infunion está no ecrã principal: no Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal», e abra-o a partir daí.",
+    browserBlocked: "As notificações do infunion estão bloqueadas neste navegador. Permita-as nas definições do site do navegador.",
   },
   intentions: {
     title: 'Intenções de missa',
