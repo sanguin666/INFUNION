@@ -5,11 +5,11 @@ import { UpdateNotificationPreferencesDto } from './dto/update-notification-pref
 import { SetEventReminderDto } from './dto/set-event-reminder.dto.js';
 import { ReportPushProblemDto } from './dto/report-push-problem.dto.js';
 import { ExpoPushClient } from './expo-push.client.js';
-
-const TOKEN = /^Expo(nent)?PushToken\[[^\]]+\]$/;
+import { WebPushClient } from './web-push.client.js';
+import { isPushToken } from './web-push-token.js';
 
 function phone(token: string | undefined): string {
-  if (!token || token.length > 200 || !TOKEN.test(token)) throw new BadRequestException('A push token is required');
+  if (!token || !isPushToken(token)) throw new BadRequestException('A push token is required');
   return token;
 }
 
@@ -24,7 +24,14 @@ export class DeviceNotificationsController {
   constructor(
     private readonly notificationsService: NotificationsService,
     private readonly expoPush: ExpoPushClient,
+    private readonly webPush: WebPushClient,
   ) {}
+
+  // The key the installed web app subscribes its browser with (PWA).
+  @Get('web-push-key')
+  async webPushKey() {
+    return { publicKey: await this.webPush.publicKey() };
+  }
 
   // The app could not get a push token on this phone: why, for Technical health.
   @Post('push-problems')
