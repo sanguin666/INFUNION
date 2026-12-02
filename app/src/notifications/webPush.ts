@@ -39,6 +39,13 @@ export const webPushSupported =
 export const webPushNeedsInstall =
   isWeb && !webPushSupported && /iPhone|iPad|iPod/.test(navigator.userAgent);
 
+/**
+ * Brave turns web push off for every site until the person switches on
+ * "Use Google services for push messaging" (brave://settings/privacy), and
+ * then answers a subscription with "push service error" (Seb, 2 Dec 2026).
+ */
+export const onBrave = isWeb && !!(navigator as Navigator & { brave?: unknown }).brave;
+
 export function webPermissionState(): WebPermission {
   if (!webPushSupported) return 'unsupported';
   if (Notification.permission === 'granted') return 'granted';

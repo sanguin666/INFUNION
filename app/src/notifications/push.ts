@@ -16,6 +16,7 @@ import {
   webPushNeedsInstall,
   webPushSupported,
   webPushToken,
+  onBrave,
 } from './webPush';
 
 /**
@@ -68,6 +69,11 @@ let lastFailure: string | null = null;
 /** Allowed, but this phone could not sign up for notifications. */
 export function registrationFailed(): boolean {
   return lastFailure !== null;
+}
+
+/** Registration failed because Brave's push setting is off: the app says which one. */
+export function blockedByBrave(): boolean {
+  return onBrave && lastFailure !== null;
 }
 
 /** Whether this phone handed its token to the backend since the app started. */

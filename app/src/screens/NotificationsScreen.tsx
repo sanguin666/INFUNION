@@ -18,6 +18,7 @@ import {
   pushOnWeb,
   pushSupported,
   refreshPush,
+  blockedByBrave,
   registrationFailed,
   type PermissionState,
 } from '../notifications/push';
@@ -140,7 +141,9 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
         </>
       ) : permission === 'granted' && unregistered ? (
         <>
-          <AccessibleText variant="body">{t('notifications.notRegistered')}</AccessibleText>
+          <AccessibleText variant="body">
+            {blockedByBrave() ? t('notifications.braveBlocked') : t('notifications.notRegistered')}
+          </AccessibleText>
           <AccessibleButton label={t('notifications.tryAgain')} onPress={() => void retry()} disabled={retrying} />
         </>
       ) : loadFailed ? (
