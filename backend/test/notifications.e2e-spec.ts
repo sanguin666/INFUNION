@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { client, createPlace, createTestApp, resetDatabase, signInWithId } from './harness.js';
 import { ExpoPushClient, type PushMessage } from '../src/notifications/expo-push.client.js';
 import { NotificationsService } from '../src/notifications/notifications.service.js';
+import { webToken } from '../src/notifications/web-push-token.js';
 
 /**
  * Phones registering for push notifications, members choosing what they
@@ -324,6 +325,37 @@ describe('Notifications (e2e)', () => {
       .expect(201);
     await settle();
     expect(sent).toEqual([]);
+  });
+
+  describe('the installed web app (web push)', () => {
+    const keys = { p256dh: 'BKey', auth: 'secret' };
+    const browser = webToken({ endpoint: 'https://fcm.googleapis.com/fcm/send/guest-browser', keys });
+    const anaBrowser = webToken({ endpoint: 'https://web.push.apple.com/ana-iphone', keys });
+
+    it('gives out the key browsers subscribe with, the same every time', async () => {
+      const first = await client(app).get('/devices/web-push-key').expect(200);
+      const second = await client(app).get('/devices/web-push-key').expect(200);
+      expect(first.body.publicKey).toMatch(/^[A-Za-z0-9_-]{80,}$/);
+      expect(second.body.publicKey).toBe(first.body.publicKey);
+    });
+
+    it('takes browsers with and without an account, and sends to them like phones', async () => {
+      // No Expo project: a browser is never mistaken for an old build.
+      await client(app).post('/devices/push-tokens').send({ token: browser, language: 'es' }).expect(204);
+      await client(app).put(`/devices/pois/${place.id}`).set({ 'X-Push-Token': browser }).expect(204);
+      await client(app).post('/auth/me/push-tokens').set(as(ana.token)).send({ token: anaBrowser }).expect(204);
+
+      await app.get(NotificationsService).notifyPoiMembers(place.id, 'news', { title: 'Fiesta', body: 'Sábado' });
+      expect(sent.map((m) => m.to)).toEqual(expect.arrayContaining([browser, anaBrowser]));
+
+      await client(app).delete(`/auth/me/push-tokens/${encodeURIComponent(anaBrowser)}`).set(as(ana.token)).expect(204);
+      await client(app).delete('/devices/push-tokens').set({ 'X-Push-Token': browser }).expect(204);
+    });
+
+    it('refuses a subscription to anything but a browser push service', async () => {
+      const other = webToken({ endpoint: 'https://internal.example/hook', keys });
+      await client(app).post('/devices/push-tokens').send({ token: other }).expect(400);
+    });
   });
 
   describe('phones without an account', () => {

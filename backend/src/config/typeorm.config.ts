@@ -26,6 +26,7 @@ import { DailyReading } from '../daily-readings/entities/daily-reading.entity.js
 import { PoiBadge } from '../poi-badges/entities/poi-badge.entity.js';
 import { PushToken } from '../notifications/entities/push-token.entity.js';
 import { PushSend } from '../notifications/entities/push-send.entity.js';
+import { WebPushKey } from '../notifications/entities/web-push-key.entity.js';
 import { EventReminder } from '../notifications/entities/event-reminder.entity.js';
 import { DeviceFollow } from '../notifications/entities/device-follow.entity.js';
 import { AuditLog } from '../superadmin/entities/audit-log.entity.js';
@@ -81,6 +82,7 @@ export const ENTITIES = [
   PoiBadge,
   PushToken,
   PushSend,
+  WebPushKey,
   EventReminder,
   DeviceFollow,
   AuditLog,

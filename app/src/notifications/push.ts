@@ -9,14 +9,22 @@ import {
   unfollowFromPhone,
 } from '../api/notifications';
 import { setDeviceToken } from '../api/client';
+import {
+  askWebPermission,
+  onWebNotificationTapped,
+  webPermissionState,
+  webPushNeedsInstall,
+  webPushSupported,
+  webPushToken,
+} from './webPush';
 
 /**
  * Push notifications on this phone: asking permission, handing the
  * phone's Expo push token to the backend, and forgetting it on sign out.
  *
- * Only real phones take part. The web build (the admin's live preview,
- * the browser version) has no push, and every function here quietly does
- * nothing there.
+ * Real phones, and the installed web app through web push (webPush.ts,
+ * 2 Dec 2026). The admin's live preview and browsers without push have
+ * none, and every function here quietly does nothing there.
  */
 
 export type PushTarget = {
@@ -27,13 +35,18 @@ export type PushTarget = {
 
 export type PermissionState = 'granted' | 'undetermined' | 'denied' | 'unsupported';
 
-const supported = Platform.OS !== 'web';
-// Whether this build can receive notifications at all (not the web one).
+const web = Platform.OS === 'web';
+const supported = web ? webPushSupported : true;
+// Whether this device can receive notifications at all.
 export const pushSupported = supported;
+// The browser version: a refusal is undone in the browser's settings, not the phone's.
+export const pushOnWeb = web;
+// An iPhone in a Safari tab: notifications need the app on the home screen first.
+export const pushNeedsInstall = webPushNeedsInstall;
 
 // A notification arriving while the app is open still shows as a banner:
 // otherwise someone looking at the home page would never see it.
-if (supported) {
+if (supported && !web) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -64,6 +77,7 @@ export function isRegistered(): boolean {
 
 export async function getPermissionState(): Promise<PermissionState> {
   if (!supported) return 'unsupported';
+  if (web) return webPermissionState();
   const { status, canAskAgain } = await Notifications.getPermissionsAsync();
   if (status === 'granted') return 'granted';
   return canAskAgain ? 'undetermined' : 'denied';
@@ -77,6 +91,11 @@ export async function getPermissionState(): Promise<PermissionState> {
  */
 export async function enablePush(language: string): Promise<PermissionState> {
   if (!supported) return 'unsupported';
+  if (web) {
+    const state = await askWebPermission();
+    if (state === 'granted') await registerThisPhone(language);
+    return state;
+  }
   if (Platform.OS === 'android') {
     // Android 8+ needs a channel before it shows anything, and 13+ only
     // shows the permission prompt once a channel exists.
@@ -127,16 +146,20 @@ export async function unfollowAsGuest(poiId: string): Promise<void> {
 }
 
 export function openPhoneSettings(): void {
+  if (web) return;
   void Linking.openSettings();
 }
 
 async function registerThisPhone(language: string): Promise<void> {
   let step = 'token';
   try {
-    const projectId =
-      (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId ??
-      Constants.easConfig?.projectId;
-    const { data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+    const projectId = web
+      ? undefined
+      : ((Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId ??
+        Constants.easConfig?.projectId);
+    const token = web
+      ? await webPushToken()
+      : (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data;
     step = 'save';
     setDeviceToken(token);
     await registerPushToken(token, language, Intl.DateTimeFormat().resolvedOptions().timeZone, projectId);
@@ -168,6 +191,7 @@ export function targetOf(response: Notifications.NotificationResponse | null): P
  */
 export function onNotificationTapped(callback: (target: PushTarget) => void): () => void {
   if (!supported) return () => undefined;
+  if (web) return onWebNotificationTapped((target) => callback(target as PushTarget));
   let handled: string | null = null;
   const handle = (response: Notifications.NotificationResponse | null) => {
     const target = targetOf(response);
