@@ -893,6 +893,7 @@
       else li.removeAttribute("aria-current");
     });
     if (n === 3) renderPlans();
+    if (window.infunionTrack) window.infunionTrack("register_step", { step: n });
     if (n === 4) {
       renderSummary();
       if (!value("reg-signedName")) $("reg-signedName").value = [value("reg-firstName"), value("reg-lastName")].join(" ").trim();
@@ -975,6 +976,11 @@
       .then(function () {
         $("reg-thanks").textContent = t("thanks", { first: value("reg-firstName") });
         $("reg-t3d").textContent = t("t3d", { email: state.confirmedEmail });
+        // The main conversion: a community sent its registration.
+        if (window.infunionTrack) {
+          window.infunionTrack("sign_up", { method: "register_form", plan: chosen("plan"), community_type: chosen("type"), billing: chosen("billingInterval") || "yearly" });
+          window.infunionTrack("generate_lead", { plan: chosen("plan"), community_type: chosen("type") });
+        }
         go(5);
       })
       .catch(function (error) {
