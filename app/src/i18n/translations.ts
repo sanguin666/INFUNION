@@ -558,6 +558,7 @@ export type Translations = {
     installFirst: string;
     browserBlocked: string;
     braveBlocked: string;
+    braveDenied: string;
   };
   intentions: {
     title: string;
@@ -1261,6 +1262,7 @@ const en: Translations = {
     installFirst: "On iPhone, notifications come once infunion is on your home screen: in Safari, tap Share, then “Add to Home Screen”, and open it from there.",
     browserBlocked: "Notifications are blocked for infunion in this browser. Allow them in the browser’s site settings.",
     braveBlocked: "Brave keeps notifications off for every site until you allow them: open brave://settings/privacy, switch on “Use Google services for push messaging”, restart Brave, then tap Try again.",
+    braveDenied: "Brave is blocking notifications for infunion. In Brave: Settings › Site settings › Notifications, allow this site; in Settings › Privacy, switch on “Use Google services for push messaging”. Then restart Brave.",
   },
   intentions: {
     title: 'Mass intentions',
@@ -1964,6 +1966,7 @@ const es: Translations = {
     installFirst: "En iPhone, las notificaciones llegan cuando infunion está en tu pantalla de inicio: en Safari, toca Compartir y luego «Añadir a pantalla de inicio», y ábrela desde ahí.",
     browserBlocked: "Las notificaciones de infunion están bloqueadas en este navegador. Permítelas en los ajustes del sitio del navegador.",
     braveBlocked: "Brave desactiva las notificaciones de todos los sitios hasta que las permitas: abre brave://settings/privacy, activa «Usar los servicios de Google para la mensajería push», reinicia Brave y toca Intentar de nuevo.",
+    braveDenied: "Brave está bloqueando las notificaciones de infunion. En Brave: Ajustes › Configuración de sitios › Notificaciones, permite este sitio; en Ajustes › Privacidad, activa «Usar los servicios de Google para la mensajería push». Después reinicia Brave.",
   },
   intentions: {
     title: 'Intenciones de misa',
@@ -2667,6 +2670,7 @@ const fr: Translations = {
     installFirst: "Sur iPhone, les notifications arrivent une fois infunion sur votre écran d’accueil : dans Safari, touchez Partager, puis « Sur l’écran d’accueil », et ouvrez-la depuis là.",
     browserBlocked: "Les notifications d’infunion sont bloquées dans ce navigateur. Autorisez-les dans les réglages du site du navigateur.",
     braveBlocked: "Brave bloque les notifications de tous les sites tant que vous ne les autorisez pas : ouvrez brave://settings/privacy, activez « Utiliser les services Google pour la messagerie push », redémarrez Brave, puis touchez Réessayer.",
+    braveDenied: "Brave bloque les notifications d’infunion. Dans Brave : Paramètres › Paramètres des sites › Notifications, autorisez ce site ; dans Paramètres › Confidentialité, activez « Utiliser les services Google pour la messagerie push ». Puis redémarrez Brave.",
   },
   intentions: {
     title: 'Intentions de messe',
@@ -3370,6 +3374,7 @@ const va: Translations = {
     installFirst: "A l’iPhone, les notificacions arriben quan infunion està a la pantalla d’inici: a Safari, toca Compartir i després «Afig a la pantalla d’inici», i obri-la des d’allí.",
     browserBlocked: "Les notificacions d’infunion estan bloquejades en este navegador. Permet-les en la configuració del lloc del navegador.",
     braveBlocked: "Brave desactiva les notificacions de tots els llocs fins que les permets: obri brave://settings/privacy, activa «Utilitza els serveis de Google per a la missatgeria push», reinicia Brave i toca Torna-ho a provar.",
+    braveDenied: "Brave està bloquejant les notificacions d’infunion. A Brave: Configuració › Configuració de llocs › Notificacions, permet este lloc; a Configuració › Privadesa, activa «Utilitza els serveis de Google per a la missatgeria push». Després reinicia Brave.",
   },
   intentions: {
     title: 'Intencions de missa',
@@ -4073,6 +4078,7 @@ const ca: Translations = {
     installFirst: "A l’iPhone, les notificacions arriben quan infunion és a la pantalla d’inici: a Safari, toca Comparteix i després «Afegeix a la pantalla d’inici», i obre-la des d’allà.",
     browserBlocked: "Les notificacions d’infunion estan bloquejades en aquest navegador. Permet-les a la configuració del lloc del navegador.",
     braveBlocked: "Brave desactiva les notificacions de tots els llocs fins que les permets: obre brave://settings/privacy, activa «Utilitza els serveis de Google per a la missatgeria push», reinicia Brave i toca Torna-ho a provar.",
+    braveDenied: "Brave està bloquejant les notificacions d’infunion. A Brave: Configuració › Configuració de llocs › Notificacions, permet aquest lloc; a Configuració › Privadesa, activa «Utilitza els serveis de Google per a la missatgeria push». Després reinicia Brave.",
   },
   intentions: {
     title: 'Intencions de missa',
@@ -4776,6 +4782,7 @@ const gl: Translations = {
     installFirst: "No iPhone, as notificacións chegan cando infunion está na pantalla de inicio: en Safari, toca Compartir e despois «Engadir á pantalla de inicio», e ábrea desde alí.",
     browserBlocked: "As notificacións de infunion están bloqueadas neste navegador. Permíteas na configuración do sitio do navegador.",
     braveBlocked: "Brave desactiva as notificacións de todos os sitios ata que as permitas: abre brave://settings/privacy, activa «Usar os servizos de Google para a mensaxería push», reinicia Brave e toca Tentar de novo.",
+    braveDenied: "Brave está a bloquear as notificacións de infunion. En Brave: Configuración › Configuración de sitios › Notificacións, permite este sitio; en Configuración › Privacidade, activa «Usar os servizos de Google para a mensaxería push». Despois reinicia Brave.",
   },
   intentions: {
     title: 'Intencións de misa',
@@ -5480,6 +5487,7 @@ const pt: Translations = {
     installFirst: "No iPhone, as notificações chegam quando o infunion está no ecrã principal: no Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal», e abra-o a partir daí.",
     browserBlocked: "As notificações do infunion estão bloqueadas neste navegador. Permita-as nas definições do site do navegador.",
     braveBlocked: "O Brave desativa as notificações de todos os sites até as permitir: abra brave://settings/privacy, ative «Utilizar os serviços Google para mensagens push», reinicie o Brave e toque em Tentar novamente.",
+    braveDenied: "O Brave está a bloquear as notificações do infunion. No Brave: Definições › Definições de sites › Notificações, permita este site; em Definições › Privacidade, ative «Utilizar os serviços Google para mensagens push». Depois reinicie o Brave.",
   },
   intentions: {
     title: 'Intenções de missa',

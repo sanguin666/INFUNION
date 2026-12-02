@@ -15,6 +15,7 @@ import {
   getPermissionState,
   openPhoneSettings,
   pushNeedsInstall,
+  pushOnBrave,
   pushOnWeb,
   pushSupported,
   refreshPush,
@@ -130,7 +131,9 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
       ) : guest && !pushSupported ? (
         <AccessibleText variant="body">{t('notifications.signInFirst')}</AccessibleText>
       ) : pushOnWeb && permission === 'denied' ? (
-        <AccessibleText variant="body">{t('notifications.browserBlocked')}</AccessibleText>
+        <AccessibleText variant="body">
+          {pushOnBrave ? t('notifications.braveDenied') : t('notifications.browserBlocked')}
+        </AccessibleText>
       ) : phoneBlocks ? (
         <>
           <AccessibleText variant="body">{t('notifications.phoneOff')}</AccessibleText>
