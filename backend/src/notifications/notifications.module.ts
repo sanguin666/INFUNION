@@ -12,11 +12,12 @@ import { NotificationsService } from './notifications.service.js';
 import { NotificationsController } from './notifications.controller.js';
 import { DeviceNotificationsController } from './device-notifications.controller.js';
 import { ExpoPushClient } from './expo-push.client.js';
+import { WebPushClient } from './web-push.client.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([PushToken, PushSend, UserPoi, EventReminder, DeviceFollow, Event, Poi]), AuthGuardsModule],
   controllers: [NotificationsController, DeviceNotificationsController],
-  providers: [NotificationsService, ExpoPushClient],
+  providers: [NotificationsService, ExpoPushClient, WebPushClient],
   // ExpoPushClient too: Technical health reads its delivery receipts.
   exports: [NotificationsService, ExpoPushClient],
 })
