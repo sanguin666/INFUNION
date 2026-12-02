@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, LessThanOrEqual, Repository } from 'typeorm';
@@ -11,6 +11,7 @@ import { Poi } from '../pois/entities/poi.entity.js';
 import { sendsNotifications } from '../active-modules/billing-rules.js';
 import { Event } from '../events/entities/event.entity.js';
 import { Language } from '../common/enums/language.enum.js';
+import { isWebToken, readWebToken } from './web-push-token.js';
 import { ExpoPushClient, acceptsPushProject, type PushMessage, type PushRecipient } from './expo-push.client.js';
 import { formatTime, text } from './texts.js';
 import { runExclusive } from '../common/locks/run-exclusive.js';
@@ -238,6 +239,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
    * gets notifications again once they install the current APK.
    */
   private async fromOldBuild(dto: RegisterPushTokenDto): Promise<boolean> {
+    // The installed web app has no Expo project: its browsers are always welcome.
+    if (isWebToken(dto.token)) {
+      if (!readWebToken(dto.token)) throw new BadRequestException('Not a browser push subscription');
+      return false;
+    }
     if (acceptsPushProject(this.expoPush.projectId, dto.projectId)) return false;
     await this.tokenRepository.delete({ token: dto.token });
     return true;

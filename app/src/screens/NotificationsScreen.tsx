@@ -14,6 +14,8 @@ import {
   followAsGuest,
   getPermissionState,
   openPhoneSettings,
+  pushNeedsInstall,
+  pushOnWeb,
   pushSupported,
   refreshPush,
   registrationFailed,
@@ -122,8 +124,12 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
         </AccessibleText>
       </View>
 
-      {guest && !pushSupported ? (
+      {pushNeedsInstall ? (
+        <AccessibleText variant="body">{t('notifications.installFirst')}</AccessibleText>
+      ) : guest && !pushSupported ? (
         <AccessibleText variant="body">{t('notifications.signInFirst')}</AccessibleText>
+      ) : pushOnWeb && permission === 'denied' ? (
+        <AccessibleText variant="body">{t('notifications.browserBlocked')}</AccessibleText>
       ) : phoneBlocks ? (
         <>
           <AccessibleText variant="body">{t('notifications.phoneOff')}</AccessibleText>

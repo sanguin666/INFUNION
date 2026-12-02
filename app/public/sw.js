@@ -9,7 +9,7 @@
  * It never touches requests to other sites: the API, maps and fonts go
  * to the network as before, so nobody's data is ever stored here.
  */
-const SHELL = 'infunion-shell-v1';
+const SHELL = 'infunion-shell-v2';
 const STATIC = 'infunion-static-v1';
 const KEEP = [SHELL, STATIC];
 const MAX_STATIC = 60;
@@ -99,5 +99,47 @@ self.addEventListener('fetch', (event) => {
         return cached || fresh;
       }),
     ),
+  );
+});
+
+// ---- Notifications (web push, 2 Dec 2026) ------------------------------
+// The backend sends { title, body, data: { poiId, screen, id } }. A tap
+// brings the app forward and hands it the target, or opens it with
+// `?push=` when it was closed; the app then opens that screen.
+
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch {
+    message = { body: event.data ? event.data.text() : '' };
+  }
+  const data = message.data || {};
+  event.waitUntil(
+    self.registration.showNotification(message.title || 'infunion', {
+      body: message.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
+      data,
+      // A second notice about the same item replaces the first.
+      tag: data.id ? `${data.screen}-${data.id}` : undefined,
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const target = data.poiId && data.screen && data.id ? { poiId: data.poiId, screen: data.screen, id: data.id } : null;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) {
+        if (target) open.postMessage({ type: 'push-tap', target });
+        return open.focus().catch(() => undefined);
+      }
+      const url = target ? `/?push=${encodeURIComponent(JSON.stringify(target))}` : '/';
+      return self.clients.openWindow(url);
+    }),
   );
 });

@@ -5,6 +5,8 @@ import { In, IsNull, LessThan, MoreThan, Not, Repository } from 'typeorm';
 import { PushSend, PushSendStatus } from './entities/push-send.entity.js';
 import { PushToken } from './entities/push-token.entity.js';
 import { runExclusive } from '../common/locks/run-exclusive.js';
+import { WebPushClient } from './web-push.client.js';
+import { isWebToken } from './web-push-token.js';
 
 export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 export const EXPO_RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts';
@@ -120,6 +122,7 @@ export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
     private readonly configService: ConfigService,
     @InjectRepository(PushSend) private readonly sends: Repository<PushSend>,
     @InjectRepository(PushToken) private readonly tokens: Repository<PushToken>,
+    private readonly webPush: WebPushClient,
   ) {}
 
   /** The Expo project phones must come from, or undefined to take any. */
@@ -162,9 +165,12 @@ export class ExpoPushClient implements OnModuleInit, OnModuleDestroy {
    */
   async send(messages: (PushMessage & PushRecipient)[]): Promise<string[]> {
     if (!this.enabled || messages.length === 0) return [];
-    const dead: string[] = [];
-    for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      await this.sendBatch(messages.slice(i, i + BATCH_SIZE), dead, true);
+    // The installed web app's browsers go straight to their push services.
+    const web = messages.filter((m) => isWebToken(m.to));
+    const phones = messages.filter((m) => !isWebToken(m.to));
+    const dead = await this.webPush.send(web);
+    for (let i = 0; i < phones.length; i += BATCH_SIZE) {
+      await this.sendBatch(phones.slice(i, i + BATCH_SIZE), dead, true);
     }
     return dead;
   }
