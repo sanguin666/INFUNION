@@ -1773,7 +1773,8 @@ a.btn {
 }
 
 .stat-delta-neutral {
-  color: var(--chart-muted);
+  /* Text, not a chart mark: needs 4.5:1 contrast like any small text. */
+  color: var(--color-text-muted);
 }
 
 .sparkline {
@@ -1969,6 +1970,11 @@ a.btn {
   font-size: 32px;
   line-height: 1.15;
   color: var(--color-primary);
+}
+
+/* A deep community colour on the dark card is hard to read: lighten it. */
+:root[data-theme='dark'] .qr-flyer-headline {
+  color: color-mix(in srgb, var(--color-primary) 55%, white);
 }
 
 .qr-flyer-code {
@@ -4860,7 +4866,6 @@ select.chip {
 }
 .site-slug-prefix {
   color: var(--color-text-muted, inherit);
-  opacity: 0.7;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

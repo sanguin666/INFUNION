@@ -200,6 +200,7 @@ export function ReadingsPage() {
           (Seb, 21 Nov 2026). */}
       <TabBar
         idPrefix="readings"
+        withPanels={false}
         label={t('tabs.label')}
         current={tab}
         onChange={setTab}

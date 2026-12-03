@@ -427,6 +427,7 @@ export type Translations = {
   };
   reminders: {
     sectionBell: string;
+    sectionBellOn: string;
     timesTitle: string;
     timesHint: string;
     done: string;
@@ -1131,6 +1132,7 @@ const en: Translations = {
   },
   reminders: {
     sectionBell: 'Reminders for {{title}}',
+    sectionBellOn: 'Reminders for {{title}}, on',
     timesTitle: 'Reminders: {{title}}',
     timesHint: 'An hour before, each time.',
     done: 'Done',
@@ -1835,6 +1837,7 @@ const es: Translations = {
   },
   reminders: {
     sectionBell: 'Recordatorios de {{title}}',
+    sectionBellOn: 'Recordatorios de {{title}}, activados',
     timesTitle: 'Recordatorios: {{title}}',
     timesHint: 'Una hora antes, cada vez.',
     done: 'Listo',
@@ -2539,6 +2542,7 @@ const fr: Translations = {
   },
   reminders: {
     sectionBell: 'Rappels pour {{title}}',
+    sectionBellOn: 'Rappels pour {{title}}, activés',
     timesTitle: 'Rappels : {{title}}',
     timesHint: 'Une heure avant, à chaque fois.',
     done: 'Terminé',
@@ -3243,6 +3247,7 @@ const va: Translations = {
   },
   reminders: {
     sectionBell: 'Recordatoris de {{title}}',
+    sectionBellOn: 'Recordatoris de {{title}}, activats',
     timesTitle: 'Recordatoris: {{title}}',
     timesHint: 'Una hora abans, cada vegada.',
     done: 'Fet',
@@ -3947,6 +3952,7 @@ const ca: Translations = {
   },
   reminders: {
     sectionBell: 'Recordatoris de {{title}}',
+    sectionBellOn: 'Recordatoris de {{title}}, activats',
     timesTitle: 'Recordatoris: {{title}}',
     timesHint: 'Una hora abans, cada vegada.',
     done: 'Fet',
@@ -4651,6 +4657,7 @@ const gl: Translations = {
   },
   reminders: {
     sectionBell: 'Lembranzas de {{title}}',
+    sectionBellOn: 'Lembranzas de {{title}}, activadas',
     timesTitle: 'Lembranzas: {{title}}',
     timesHint: 'Unha hora antes, cada vez.',
     done: 'Feito',
@@ -5356,6 +5363,7 @@ const pt: Translations = {
   },
   reminders: {
     sectionBell: 'Lembretes de {{title}}',
+    sectionBellOn: 'Lembretes de {{title}}, ativados',
     timesTitle: 'Lembretes: {{title}}',
     timesHint: 'Uma hora antes, de cada vez.',
     done: 'Concluído',

@@ -58,7 +58,7 @@ export function LoginPage() {
   // light over the illustration, then one white form, the orange button
   // and the language row — nothing else to read and nothing to get wrong.
   return (
-    <div className={skipIntro ? 'login-page' : 'login-page login-intro'}>
+    <main className={skipIntro ? 'login-page' : 'login-page login-intro'}>
       <form className="login-panel" onSubmit={handleSubmit}>
         <IntroLogoMark height={56} delay={300} skip={skipIntro} />
         <h1 className="login-wordmark">{t('login.heading')}</h1>
@@ -111,6 +111,6 @@ export function LoginPage() {
           onCancel={superadmin.adminPois.length ? () => navigate('/', { replace: true }) : undefined}
         />
       )}
-    </div>
+    </main>
   );
 }

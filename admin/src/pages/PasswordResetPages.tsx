@@ -14,7 +14,7 @@ import { LanguagePicker } from '../components/LanguagePicker';
  */
 function ResetShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-panel">
         <IntroLogoMark height={56} delay={0} skip />
         <h1 className="login-wordmark">{title}</h1>
@@ -23,7 +23,7 @@ function ResetShell({ title, children }: { title: string; children: ReactNode })
           <LanguagePicker />
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

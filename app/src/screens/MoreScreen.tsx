@@ -421,7 +421,7 @@ export function MoreScreen({
               <Pressable
                 key={code}
                 accessibilityRole="button"
-                accessibilityState={{ selected }}
+                aria-selected={selected}
                 accessibilityLabel={LANGUAGE_NAMES[code]}
                 onPress={() => {
                   setLanguage(code);
@@ -454,7 +454,7 @@ export function MoreScreen({
           {translationAvailable(poi, !!me) && (
             <Pressable
               accessibilityRole="switch"
-              accessibilityState={{ checked: autoTranslate }}
+              aria-checked={autoTranslate}
               accessibilityLabel={`${t('translation.autoTitle')}. ${t('translation.autoHint')}`}
               onPress={() => setAutoTranslate(!autoTranslate)}
               style={styles.autoTranslateRow}
@@ -528,7 +528,7 @@ export function MoreScreen({
               <Pressable
                 key={option}
                 accessibilityRole="button"
-                accessibilityState={{ selected }}
+                aria-selected={selected}
                 accessibilityLabel={appearanceLabel(option, t)}
                 // The sheet stays open, so the switch is seen happening
                 // around it and can be taken back at once.

@@ -63,8 +63,9 @@ export function CompactTimetable({ sections, bells }: { sections: TimetableSecti
               {bells && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={t('reminders.sectionBell', { title: name })}
-                  accessibilityState={{ checked: on }}
+                  // It opens the times to pick from, so a button, with whether
+                  // any reminder is on said in its name.
+                  accessibilityLabel={t(on ? 'reminders.sectionBellOn' : 'reminders.sectionBell', { title: name })}
                   onPress={() => bells.onSectionBell(section.category)}
                   hitSlop={8}
                   style={[styles.bellButton, on && styles.bellButtonActive]}

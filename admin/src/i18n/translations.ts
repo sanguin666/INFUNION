@@ -320,6 +320,7 @@ export type Translations = {
     vsLastMonthAverage: string;
     dailyDonationsTitle: string;
     last30Days: string;
+    chartKeys: string;
     viewAsTable: string;
     hideTableView: string;
     dateHeader: string;
@@ -1828,6 +1829,7 @@ const en: Translations = {
     vsLastMonthAverage: "last month's average",
     dailyDonationsTitle: "Daily contributions",
     last30Days: 'Last 30 days',
+    chartKeys: "Daily totals: use the arrow keys to move between days",
     viewAsTable: 'View as table',
     hideTableView: 'Hide table view',
     dateHeader: 'Date',
@@ -3337,6 +3339,7 @@ const es: Translations = {
     vsLastMonthAverage: 'el promedio del mes pasado',
     dailyDonationsTitle: "Aportaciones diarias",
     last30Days: 'Últimos 30 días',
+    chartKeys: "Totales por día: usa las flechas para pasar de un día a otro",
     viewAsTable: 'Ver como tabla',
     hideTableView: 'Ocultar tabla',
     dateHeader: 'Fecha',
@@ -4846,6 +4849,7 @@ const fr: Translations = {
     vsLastMonthAverage: 'la moyenne du mois dernier',
     dailyDonationsTitle: "Contributions quotidiennes",
     last30Days: 'Les 30 derniers jours',
+    chartKeys: "Totaux par jour : utilisez les flèches pour passer d'un jour à l'autre",
     viewAsTable: 'Voir sous forme de tableau',
     hideTableView: 'Masquer le tableau',
     dateHeader: 'Date',
@@ -6355,6 +6359,7 @@ const va: Translations = {
     vsLastMonthAverage: 'la mitjana del mes passat',
     dailyDonationsTitle: "Aportacions diàries",
     last30Days: 'Últims 30 dies',
+    chartKeys: "Totals per dia: usa les fletxes per a passar d'un dia a un altre",
     viewAsTable: 'Veure com a taula',
     hideTableView: 'Amagar la taula',
     dateHeader: 'Data',
@@ -7864,6 +7869,7 @@ const ca: Translations = {
     vsLastMonthAverage: 'la mitjana del mes passat',
     dailyDonationsTitle: "Aportacions diàries",
     last30Days: 'Últims 30 dies',
+    chartKeys: "Totals per dia: fes servir les fletxes per passar d'un dia a un altre",
     viewAsTable: 'Veure com a taula',
     hideTableView: 'Amagar la taula',
     dateHeader: 'Data',
@@ -9373,6 +9379,7 @@ const gl: Translations = {
     vsLastMonthAverage: 'a media do mes pasado',
     dailyDonationsTitle: "Achegas diarias",
     last30Days: 'Últimos 30 días',
+    chartKeys: "Totais por día: usa as frechas para pasar dun día a outro",
     viewAsTable: 'Ver como táboa',
     hideTableView: 'Ocultar a táboa',
     dateHeader: 'Data',
@@ -10882,6 +10889,7 @@ const pt: Translations = {
     vsLastMonthAverage: 'a média do mês passado',
     dailyDonationsTitle: "Contribuições diárias",
     last30Days: 'Últimos 30 dias',
+    chartKeys: "Totais por dia: use as setas para passar de um dia para outro",
     viewAsTable: 'Ver como tabela',
     hideTableView: 'Ocultar a tabela',
     dateHeader: 'Data',

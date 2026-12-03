@@ -318,6 +318,7 @@ export function MassIntentionsPage() {
       <div className="no-print">
         <TabBar
           idPrefix="intentions"
+        withPanels={false}
           label={t('tabs.label')}
           current={tab}
           onChange={(key) => {
@@ -406,7 +407,12 @@ export function MassIntentionsPage() {
                 {groups.map((group) => {
                   const confirmed = group.items.filter((i) => i.status === 'confirmed');
                   return (
-                    <section key={group.key} aria-label={group.celebrationTitle ?? undefined} className="intention-group">
+                    <section
+                      key={group.key}
+                      // The date makes each group's name unique: the same Mass title repeats week after week.
+                      aria-label={[group.celebrationTitle, group.celebrationAt ? formatWhen(group.celebrationAt) : null].filter(Boolean).join(' · ') || undefined}
+                      className="intention-group"
+                    >
                       <div className="intention-group-head">
                         <p className="list-heading" style={{ margin: 0 }}>
                           {group.celebrationAt ? formatWhen(group.celebrationAt) : t('massIntentions.noDateHeading')}

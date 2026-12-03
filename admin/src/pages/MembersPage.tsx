@@ -209,6 +209,7 @@ export function MembersPage() {
         onChange={setTab}
         label={t('members.title')}
         idPrefix="members"
+        withPanels={false}
       />
 
       {tab === 'list' && contacts && (

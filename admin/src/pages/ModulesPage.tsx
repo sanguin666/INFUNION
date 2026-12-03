@@ -402,6 +402,7 @@ export function ModulesPage() {
           (Seb, 21 Nov 2026). */}
       <TabBar
         idPrefix="modules"
+        withPanels={false}
         label={t('tabs.label')}
         current={tab}
         onChange={setTab}
