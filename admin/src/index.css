@@ -5247,3 +5247,30 @@ a.text-action { display: inline-flex; align-items: center; text-decoration: none
   margin: -4px 0 0;
   font-size: 14px;
 }
+
+/* In memory (remembrance) */
+.remembrance-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.remembrance-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.remembrance-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft, #ece8fc);
+  color: var(--color-primary-strong, #5638c7);
+  font-weight: 700;
+}
+.remembrance-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

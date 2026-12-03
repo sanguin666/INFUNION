@@ -12,6 +12,8 @@ export const MODULE_ICON: Record<ModuleType, string> = {
   livestreams: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
   prayer_requests: 'M12 3v6M9 6h6M6 21l3-9h6l3 9',
   daily_readings: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
+  // A flower: In memory.
+  remembrance: 'M12 21v-7M12 14c-3 0-5-2-5-5 2 0 4 1 5 3 1-2 3-3 5-3 0 3-2 5-5 5zM12 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 21h8',
   mass_intentions: 'M12 3v4M10 5h4M7 21V11l5-3 5 3v10M10 21v-5h4v5',
 };
 

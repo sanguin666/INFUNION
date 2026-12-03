@@ -9,6 +9,7 @@ import {
   BackChevronIcon,
   CalendarIcon,
   CandleIcon,
+  FlowerIcon,
   ChaliceIcon,
   ChatBubbleIcon,
   ChevronDownIcon,
@@ -91,6 +92,7 @@ const DEFAULT_MENU_ORDER: ModuleType[] = [
   'messages',
   'mass_intentions',
   'daily_readings',
+  'remembrance',
   'prayer_requests',
   'community',
   'livestreams',
@@ -378,6 +380,8 @@ function describe(tab: HubTab, t: Translate): Described {
       return { icon: (c) => <BookIcon size={24} color={c} />, label: t('hub.readingsLabel') };
     case 'messages':
       return { icon: (c) => <EnvelopeIcon size={24} color={c} />, label: t('hub.messagesLabel') };
+    case 'remembrance':
+      return { icon: (c) => <FlowerIcon size={24} color={c} />, label: t('hub.remembranceLabel') };
     case 'more':
       return { icon: (c) => <MoreDotsIcon size={24} color={c} />, label: t('hub.moreLabel') };
   }

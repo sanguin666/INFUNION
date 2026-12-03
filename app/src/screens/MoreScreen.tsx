@@ -6,6 +6,7 @@ import { AccessibleText } from '../components/AccessibleText';
 import {
   CalendarIcon,
   CandleIcon,
+  FlowerIcon,
   ChaliceIcon,
   BookIcon,
   EnvelopeIcon,
@@ -582,6 +583,8 @@ function moduleLabel(type: ModuleType, t: ReturnType<typeof useI18n>['t']): stri
       return t('readings.title');
     case 'messages':
       return t('messages.title');
+    case 'remembrance':
+      return t('remembrance.title');
   }
 }
 
@@ -607,6 +610,8 @@ function moduleIcon(type: ModuleType): (color: string) => ReactNode {
       return (color) => <BookIcon size={26} color={color} />;
     case 'messages':
       return (color) => <EnvelopeIcon size={26} color={color} />;
+    case 'remembrance':
+      return (color) => <FlowerIcon size={26} color={color} />;
   }
 }
 
