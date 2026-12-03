@@ -121,3 +121,76 @@ export function setThemeColor(color: string): void {
   }
   meta.setAttribute('content', color);
 }
+
+/**
+ * The community the installed app was made for (#374): its home-screen
+ * icon opens `/?community=<id>`. Read once at start-up, then taken out
+ * of the address so a reload or a shared link doesn't keep forcing it.
+ */
+let startCommunity: string | null | undefined;
+export function takeStartCommunity(): string | null {
+  if (startCommunity !== undefined) {
+    const value = startCommunity;
+    startCommunity = null;
+    return value;
+  }
+  startCommunity = null;
+  if (!isWeb || inPreview()) return null;
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('community');
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  params.delete('community');
+  const rest = params.toString();
+  window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+  return id;
+}
+
+const DEFAULT_IDENTITY = {
+  manifest: '/manifest.webmanifest',
+  icon: '/icons/apple-touch-icon.png',
+  title: 'infunion',
+};
+
+function setHead(selector: string, create: () => HTMLElement, attribute: string, value: string): void {
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    element = create();
+    document.head.appendChild(element);
+  }
+  if (element.getAttribute(attribute) !== value) element.setAttribute(attribute, value);
+}
+
+/**
+ * Puts the community open on screen on the home-screen icon and name
+ * (#374): "Install the app" on Android and "Add to Home Screen" on iPhone
+ * then install that community, with its logo, opening straight on it.
+ * Null (outside a community) goes back to infunion's own.
+ */
+export function setHomeScreenIdentity(poi: { id: string; name: string } | null, apiBaseUrl: string): void {
+  if (!isWeb || typeof document === 'undefined' || inPreview()) return;
+  const api = apiBaseUrl.replace(/\/$/, '');
+  const identity = poi
+    ? {
+        manifest: `${api}/pois/${poi.id}/web-manifest?origin=${encodeURIComponent(window.location.origin)}`,
+        icon: `${api}/pois/${poi.id}/app-icon/180.png`,
+        title: poi.name,
+      }
+    : DEFAULT_IDENTITY;
+  const link = (rel: string) => () => {
+    const element = document.createElement('link');
+    element.setAttribute('rel', rel);
+    return element;
+  };
+  setHead('link[rel="manifest"]', link('manifest'), 'href', identity.manifest);
+  setHead('link[rel="apple-touch-icon"]', link('apple-touch-icon'), 'href', identity.icon);
+  setHead(
+    'meta[name="apple-mobile-web-app-title"]',
+    () => {
+      const meta = document.createElement('meta');
+      meta.setAttribute('name', 'apple-mobile-web-app-title');
+      return meta;
+    },
+    'content',
+    identity.title,
+  );
+}
