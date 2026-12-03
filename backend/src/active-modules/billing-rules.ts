@@ -48,6 +48,7 @@ const ADDS: Record<PlanTier, readonly ModuleType[]> = {
     ModuleType.PRAYER_REQUESTS,
     ModuleType.DAILY_READINGS,
     ModuleType.MASS_INTENTIONS,
+    ModuleType.REMEMBRANCE,
   ],
 };
 

@@ -17,6 +17,7 @@ import { MemberRole } from '../common/enums/member-role.enum.js';
 import { CommunityPost } from '../community/entities/community-post.entity.js';
 import { CommunityComment } from '../community/entities/community-comment.entity.js';
 import { PrayerRequest } from '../prayer-requests/entities/prayer-request.entity.js';
+import { RemembranceMessage } from '../remembrance/entities/remembrance-message.entity.js';
 import { MemberConversation } from '../member-messages/entities/member-conversation.entity.js';
 import { MemberMessage } from '../member-messages/entities/member-message.entity.js';
 import { ServiceRequest } from '../service-requests/entities/service-request.entity.js';
@@ -129,6 +130,7 @@ export class PrivacyService implements OnModuleInit, OnModuleDestroy {
       gifts,
       reminders,
       devices,
+      remembranceMessages,
     ] = await Promise.all([
       manager.find(ServiceRequest, {
         where: { requester: { id: userId }, ...inPlace },
@@ -177,6 +179,14 @@ export class PrivacyService implements OnModuleInit, OnModuleDestroy {
       poiId
         ? Promise.resolve([])
         : manager.find(PushToken, { where: { user: { id: userId } } }),
+      manager.find(RemembranceMessage, {
+        where: {
+          author: { id: userId },
+          ...(poiId ? { person: { poi: { id: poiId } } } : {}),
+        },
+        relations: { person: { poi: true } },
+        order: { createdAt: 'ASC' },
+      }),
     ]);
 
     const place = (poi: { name: string } | undefined) => poi?.name ?? null;
@@ -241,6 +251,12 @@ export class PrivacyService implements OnModuleInit, OnModuleDestroy {
         name: p.authorName ?? null,
         message: p.message,
         createdAt: p.createdAt,
+      })),
+      remembranceMessages: remembranceMessages.map((m) => ({
+        place: place(m.person?.poi),
+        about: m.person?.name ?? null,
+        message: m.body,
+        createdAt: m.createdAt,
       })),
       communityPosts: posts.map((p) => ({
         place: place(p.poi),
@@ -415,6 +431,11 @@ export class PrivacyService implements OnModuleInit, OnModuleDestroy {
     }
 
     await manager.delete(PrayerRequest, { author: { id: userId }, ...inPlace });
+    const remembrance = await manager.find(RemembranceMessage, {
+      where: { author: { id: userId }, ...(poiId ? { person: { poi: { id: poiId } } } : {}) },
+      select: { id: true },
+    });
+    if (remembrance.length) await manager.delete(RemembranceMessage, { id: In(remembrance.map((m) => m.id)) });
     await manager.delete(CommunityPost, { author: { id: userId }, ...inPlace });
 
     const comments = await manager.find(CommunityComment, {
