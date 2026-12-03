@@ -927,7 +927,8 @@ function MethodOption({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected, disabled: !!disabled }}
+      aria-checked={selected}
+      aria-disabled={!!disabled}
       accessibilityLabel={`${title}. ${hint}`}
       onPress={onPress}
       disabled={disabled}
@@ -959,7 +960,7 @@ function Choice({ label, selected, onPress }: { label: string; selected: boolean
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       accessibilityLabel={label}
       onPress={onPress}
       style={[styles.choice, selected && styles.choiceSelected]}
@@ -1039,7 +1040,7 @@ function CheckboxRow({ label, checked, onToggle }: { label: string; checked: boo
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={label}
       onPress={onToggle}
       style={styles.checkboxRow}
@@ -1115,6 +1116,7 @@ function Progress({
         <View
           style={[styles.progressTrack, large && styles.progressTrackLarge]}
           accessibilityRole="progressbar"
+          accessibilityLabel={`${campaign.title}: ${text}`}
           accessibilityValue={{ min: 0, max: campaign.goalAmount, now: campaign.raised }}
         >
           <View

@@ -88,7 +88,7 @@ function TickRow({ label, checked, onToggle }: { label: string; checked: boolean
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={label}
       onPress={onToggle}
       style={styles.tickRow}
