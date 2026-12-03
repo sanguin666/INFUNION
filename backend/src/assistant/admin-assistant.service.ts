@@ -25,6 +25,7 @@ const MODULE_PAGE: Record<ModuleType, string> = {
   [ModuleType.PRAYER_REQUESTS]: 'prayer-requests',
   [ModuleType.DAILY_READINGS]: 'readings',
   [ModuleType.MASS_INTENTIONS]: 'mass-intentions',
+  [ModuleType.REMEMBRANCE]: 'remembrance',
 };
 
 export type AdminAssistantStatus = { available: boolean; remaining: number };
