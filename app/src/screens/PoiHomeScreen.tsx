@@ -7,7 +7,7 @@ import { getPoiBadges, getPoiPageBlocks } from '../api/poiPage';
 import { getCampaigns, type Campaign } from '../api/donations';
 import { getEvents } from '../api/events';
 import { BadgeTiles } from '../components/BadgeTiles';
-import { GlobeIcon, PhoneIcon } from '../components/icons';
+import { GlobeIcon, PhoneIcon, PinIcon } from '../components/icons';
 import { siteLabel, telUrl } from '../utils/contact';
 import { badgeTiles } from '../utils/badges';
 import { usePreview } from '../preview/PreviewContext';
@@ -131,7 +131,17 @@ export function PoiHomeScreen({ poi, modules, onSelectTab }: Props) {
     };
   }, [poi.id]);
 
-  const hasContact = !!(poi.phone || poi.website);
+  // How to get there (Seb, 3 Dec 2026): the address opens directions in
+  // Google Maps (the phone's Maps app when it has one).
+  const placeAddress = [poi.address, [poi.postalCode, poi.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const hasCoordinates = poi.latitude != null && poi.longitude != null;
+  const directionsUrl =
+    placeAddress || hasCoordinates
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+          placeAddress || `${poi.latitude},${poi.longitude}`,
+        )}`
+      : null;
+  const hasContact = !!(poi.phone || poi.website || directionsUrl);
   const shown = (blocks ?? []).filter((block) => {
     if (RETIRED_BLOCKS.has(block.type)) return false;
     const required = BLOCK_MODULE[block.type];
@@ -326,6 +336,26 @@ export function PoiHomeScreen({ poi, modules, onSelectTab }: Props) {
                   </AccessibleText>
                 </Pressable>
               )}
+              {!!directionsUrl && (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={t('home.directionsAria', { address: placeAddress || poi.name })}
+                  onPress={() => void Linking.openURL(directionsUrl)}
+                  style={[styles.contactRow, !!(poi.phone || poi.website) && styles.contactDivider]}
+                >
+                  <PinIcon size={20} color={colors.primaryStrong} />
+                  <View style={styles.contactStack}>
+                    {!!placeAddress && (
+                      <AccessibleText variant="body" color={colors.primaryStrong}>
+                        {placeAddress}
+                      </AccessibleText>
+                    )}
+                    <AccessibleText variant="caption" color={colors.textMuted}>
+                      {t('home.directions')}
+                    </AccessibleText>
+                  </View>
+                </Pressable>
+              )}
             </View>
           </View>
         );
@@ -377,6 +407,10 @@ const styles = themedStyles(() => ({
   contactText: {
     flexShrink: 1,
     fontWeight: '700',
+  },
+  contactStack: {
+    flexShrink: 1,
+    gap: 2,
   },
   image: {
     width: '100%',

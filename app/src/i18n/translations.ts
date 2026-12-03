@@ -39,6 +39,8 @@ export type Translations = {
     contactTitle: string;
     callAria: string;
     websiteAria: string;
+    directionsAria: string;
+    directions: string;
   };
   signIn: {
     title: string;
@@ -741,6 +743,8 @@ const en: Translations = {
     contactTitle: "Contact",
     callAria: "Call {{phone}}",
     websiteAria: "Open {{site}}",
+    directionsAria: "Get directions to {{address}}",
+    directions: "Directions in Google Maps",
   },
   signIn: {
     title: 'Sign in',
@@ -1443,6 +1447,8 @@ const es: Translations = {
     contactTitle: "Contacto",
     callAria: "Llamar al {{phone}}",
     websiteAria: "Abrir {{site}}",
+    directionsAria: "Cómo llegar a {{address}}",
+    directions: "Cómo llegar con Google Maps",
   },
   signIn: {
     title: 'Iniciar sesión',
@@ -2145,6 +2151,8 @@ const fr: Translations = {
     contactTitle: "Contact",
     callAria: "Appeler le {{phone}}",
     websiteAria: "Ouvrir {{site}}",
+    directionsAria: "Itinéraire vers {{address}}",
+    directions: "Itinéraire avec Google Maps",
   },
   signIn: {
     title: 'Se connecter',
@@ -2847,6 +2855,8 @@ const va: Translations = {
     contactTitle: "Contacte",
     callAria: "Telefonar al {{phone}}",
     websiteAria: "Obrir {{site}}",
+    directionsAria: "Com arribar a {{address}}",
+    directions: "Com arribar amb Google Maps",
   },
   signIn: {
     title: 'Iniciar sessió',
@@ -3549,6 +3559,8 @@ const ca: Translations = {
     contactTitle: "Contacte",
     callAria: "Trucar al {{phone}}",
     websiteAria: "Obrir {{site}}",
+    directionsAria: "Com arribar a {{address}}",
+    directions: "Com arribar amb Google Maps",
   },
   signIn: {
     title: 'Iniciar sessió',
@@ -4251,6 +4263,8 @@ const gl: Translations = {
     contactTitle: "Contacto",
     callAria: "Chamar ao {{phone}}",
     websiteAria: "Abrir {{site}}",
+    directionsAria: "Como chegar a {{address}}",
+    directions: "Como chegar con Google Maps",
   },
   signIn: {
     title: 'Iniciar sesión',
@@ -4954,6 +4968,8 @@ const pt: Translations = {
     contactTitle: "Contacto",
     callAria: "Ligar para {{phone}}",
     websiteAria: "Abrir {{site}}",
+    directionsAria: "Como chegar a {{address}}",
+    directions: "Como chegar com o Google Maps",
   },
   signIn: {
     title: 'Iniciar sessão',
