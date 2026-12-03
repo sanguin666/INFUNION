@@ -19,6 +19,7 @@ const DEFAULT_MENU_ORDER: ModuleType[] = [
   'messages',
   'mass_intentions',
   'daily_readings',
+  'remembrance',
   'prayer_requests',
   'community',
   'livestreams',
@@ -208,5 +209,7 @@ export function moduleName(type: ModuleType, t: ReturnType<typeof useI18n>['t'])
       return t('moduleNames.readings');
     case 'messages':
       return t('moduleNames.messages');
+    case 'remembrance':
+      return t('moduleNames.remembrance');
   }
 }

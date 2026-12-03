@@ -30,7 +30,7 @@ import {
 
 export type PushTarget = {
   poiId: string;
-  screen: 'announcement' | 'request' | 'event' | 'livestream' | 'readings' | 'messages';
+  screen: 'announcement' | 'request' | 'event' | 'livestream' | 'readings' | 'messages' | 'remembrance';
   id: string;
 };
 

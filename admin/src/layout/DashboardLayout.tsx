@@ -52,6 +52,7 @@ const MODULE_NAV: (NavItem & { module: ModuleType })[] = [
   { to: 'prayer-requests', label: 'layout.navPrayerRequests', module: 'prayer_requests', icon: MODULE_ICON.prayer_requests, count: 'prayerRequests' },
   { to: 'readings', label: 'layout.navReadings', module: 'daily_readings', icon: MODULE_ICON.daily_readings },
   { to: 'livestreams', label: 'layout.navLivestreams', module: 'livestreams', icon: MODULE_ICON.livestreams },
+  { to: 'remembrance', label: 'layout.navRemembrance', module: 'remembrance', icon: MODULE_ICON.remembrance },
   { to: 'community', label: 'layout.navCommunity', module: 'community', icon: MODULE_ICON.community, count: 'community' },
 ];
 

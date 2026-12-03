@@ -123,6 +123,7 @@ export type ModuleType =
   | 'requests'
   | 'mass_intentions'
   | 'daily_readings'
+  | 'remembrance'
   | 'messages';
 
 export type ModuleStatus = 'trial' | 'active' | 'expired' | 'cancelled';
@@ -444,4 +445,24 @@ export type DashboardSummary = {
   prayerRequestsThisWeek: number;
   // Items members reported that the team has not decided on yet.
   reported: { community: number; prayer: number };
+};
+
+export type RememberedPerson = {
+  id: string;
+  name: string;
+  bornOn: string | null;
+  diedOn: string;
+  photoUrl: string | null;
+  text: string | null;
+  messagesOpen: boolean;
+  anniversaryReminder: boolean;
+  messageCount: number;
+};
+
+export type RemembranceMessage = {
+  id: string;
+  authorName: string | null;
+  body: string;
+  createdAt: string;
+  mine: boolean;
 };
