@@ -40,7 +40,8 @@ import { getGuestChoice, setGuestChoice } from './src/storage/session';
 import { applyColorScheme, colors } from './src/theme/theme';
 import { poiAccent } from './src/theme/poiThemes';
 import { installDesktopFrame } from './src/web/desktopFrame';
-import { installPwa } from './src/web/pwa';
+import { installPwa, setHomeScreenIdentity, takeStartCommunity } from './src/web/pwa';
+import { API_BASE_URL } from './src/api/client';
 import { AppearanceProvider, useAppearance } from './src/theme/AppearanceContext';
 import type { Poi } from './src/api/types';
 import type { MapPlace, Origin } from './src/api/placesMap';
@@ -103,6 +104,13 @@ function AppRoutes() {
   const currentPoiId = current?.name === 'hub' ? current.poi.id : null;
   const currentPoiRef = useRef<string | null>(null);
   currentPoiRef.current = currentPoiId;
+
+  // The browser version: the community on screen is the one "Install the
+  // app" puts on the home screen, with its own icon and name.
+  const currentPoiName = current?.name === 'hub' ? current.poi.name : null;
+  useEffect(() => {
+    setHomeScreenIdentity(currentPoiId && currentPoiName ? { id: currentPoiId, name: currentPoiName } : null, API_BASE_URL);
+  }, [currentPoiId, currentPoiName]);
 
   // Notifications follow the signed-in person: ask the first time, and
   // register again on every launch and language change so the backend
@@ -206,8 +214,10 @@ function AppRoutes() {
       // Without an account: the community last opened on this device,
       // or the screen to find one.
       setLandedAs('guest');
+      // Opened from a community's own home-screen icon: that community.
+      const start = takeStartCommunity();
       getSavedPlaces()
-        .then(async ([last]) => (last ? getPoi(last.id) : null))
+        .then(async ([last]) => (start ? getPoi(start).catch(() => (last ? getPoi(last.id) : null)) : last ? getPoi(last.id) : null))
         .catch(() => null)
         .then((poi) => setStack(poi ? [{ name: 'hub', poi }] : [{ name: 'addPlace' }]));
       return;
@@ -216,6 +226,18 @@ function AppRoutes() {
     if (landedAs === me.id || me.consentRequired) return;
 
     setLandedAs(me.id);
+    // Opened from a community's own home-screen icon: that community,
+    // joined like any community opened from the app.
+    const start = takeStartCommunity();
+    if (start && start !== landingPoi(me)?.id) {
+      getPoi(start)
+        .then(openPoi)
+        .catch(() => {
+          const fallback = landingPoi(me);
+          setStack(fallback ? [{ name: 'hub', poi: fallback }] : [{ name: 'addPlace' }]);
+        });
+      return;
+    }
     const poi = landingPoi(me);
     // Signed up while looking at a community as a guest: back into it,
     // now joining it.

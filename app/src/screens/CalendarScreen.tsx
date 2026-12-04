@@ -140,7 +140,7 @@ export function CalendarScreen({ poi }: Props) {
             <Pressable
               key={date.toISOString()}
               accessibilityRole="tab"
-              accessibilityState={{ selected }}
+              aria-selected={selected}
               accessibilityLabel={`${long}, ${
                 dayItems.length ? t('calendar.itemsOnDay', { n: dayItems.length }) : t('calendar.nothing')
               }`}

@@ -148,7 +148,7 @@ export function ContentMenu({ poiId, kind, targetId, authorName, onReported, onH
                     <Pressable
                       key={item.reason}
                       accessibilityRole="radio"
-                      accessibilityState={{ checked: selected }}
+                      aria-checked={selected}
                       accessibilityLabel={t(`moderation.${item.key}`)}
                       onPress={() => setReason(item.reason)}
                       style={[styles.row, index > 0 && styles.rowDivider]}

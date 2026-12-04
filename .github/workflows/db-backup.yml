@@ -2,6 +2,9 @@ name: Database backup
 
 # A full copy of the production database every night, kept 30 days outside
 # Railway, so a lost or broken database can be restored from elsewhere too.
+# The uploaded files (page images, avatars, voice messages, request
+# documents) are copied the same night, encrypted the same way, while they
+# still live on the Railway volume (see "Files" below).
 # Two places, picked by which secrets are set:
 #   - no BACKUP_S3_* secrets: an encrypted file attached to the workflow run
 #     (Actions > Database backup > a run > Artifacts). Free, no other account.
@@ -22,6 +25,16 @@ name: Database backup
 #   BACKUP_S3_BUCKET          e.g. infunion-backups (not the uploads bucket)
 #   BACKUP_S3_ACCESS_KEY_ID / BACKUP_S3_SECRET_ACCESS_KEY
 #                             an R2 API token limited to that bucket
+#
+# Files: set the same long random value (at least 32 characters, e.g.
+# `openssl rand -hex 32`) in two places:
+#   Railway > infunion-api > Variables > BACKUP_TOKEN
+#   GitHub repository secret BACKUP_FILES_TOKEN
+# Restore: gpg --decrypt the .tar.gz.gpg file, then
+#   tar -xzf infunion-files-….tar.gz    -> public/ and private/
+# and copy public/ into UPLOADS_DIR and private/ into PRIVATE_UPLOADS_DIR.
+# Until both are set the files step only warns. Once files are in a bucket
+# (S3_BUCKET on the API) the API answers 409 and the step is skipped.
 
 on:
   schedule:
@@ -49,6 +62,8 @@ jobs:
       ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
       BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
       KEEP_DAYS: 30
+      FILES_TOKEN: ${{ secrets.BACKUP_FILES_TOKEN }}
+      API_URL: ${{ vars.PRODUCTION_API_URL || 'https://api.infunion.app' }}
 
     steps:
       - name: Check the secrets are set
@@ -100,6 +115,48 @@ jobs:
       - name: Upload to R2
         if: steps.secrets.outputs.target == 'r2'
         run: aws s3 cp "${{ steps.dump.outputs.file }}" "s3://$BUCKET/production/${{ steps.dump.outputs.file }}" --endpoint-url "$ENDPOINT" --only-show-errors
+
+      - name: Fetch and encrypt the uploaded files
+        id: files
+        run: |
+          set -euo pipefail
+          if [ -z "$FILES_TOKEN" ]; then
+            echo "::warning::Uploaded files not backed up: set BACKUP_TOKEN on infunion-api and the BACKUP_FILES_TOKEN repository secret (see the top of this file)."
+            echo "Files: not backed up (no BACKUP_FILES_TOKEN)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          file="infunion-files-$(date -u +%Y-%m-%dT%H%M%SZ).tar.gz"
+          status=$(curl -sS --retry 3 --max-time 1500 -o "$file" -w '%{http_code}' \
+            -H "Authorization: Bearer $FILES_TOKEN" "$API_URL/backup/files.tar.gz")
+          if [ "$status" = "409" ]; then
+            echo "Files: kept in the bucket, nothing to copy" >> "$GITHUB_STEP_SUMMARY"
+            rm -f "$file"; exit 0
+          fi
+          if [ "$status" != "200" ]; then
+            echo "::error::Files backup failed: the API answered $status (401: BACKUP_TOKEN and BACKUP_FILES_TOKEN differ; 404: BACKUP_TOKEN not set on infunion-api)."
+            exit 1
+          fi
+          # An archive that can't be listed can't be restored: fail loudly now.
+          count=$(tar -tzf "$file" | wc -l)
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            --output "$file.gpg" "$file" 3<<<"$PASSPHRASE"
+          rm "$file"
+          echo "file=$file.gpg" >> "$GITHUB_OUTPUT"
+          echo "Files: $count file(s), $(du -h "$file.gpg" | cut -f1) as $file.gpg" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the files on GitHub
+        if: steps.secrets.outputs.target == 'github' && steps.files.outputs.file != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.files.outputs.file }}
+          path: ${{ steps.files.outputs.file }}
+          retention-days: ${{ env.KEEP_DAYS }}
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload the files to R2
+        if: steps.secrets.outputs.target == 'r2' && steps.files.outputs.file != ''
+        run: aws s3 cp "${{ steps.files.outputs.file }}" "s3://$BUCKET/production/${{ steps.files.outputs.file }}" --endpoint-url "$ENDPOINT" --only-show-errors
 
       - name: Remove R2 backups older than ${{ env.KEEP_DAYS }} days
         if: steps.secrets.outputs.target == 'r2'

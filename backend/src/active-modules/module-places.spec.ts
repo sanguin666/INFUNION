@@ -27,6 +27,7 @@ describe('module places', () => {
       ModuleType.COMMUNITY,
       ModuleType.REQUESTS,
       ModuleType.MESSAGES,
+      ModuleType.REMEMBRANCE,
     ]);
     expect(modulesForPlace(PoiType.CHURCH)).toEqual(Object.values(ModuleType));
   });

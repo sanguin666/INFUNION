@@ -11,6 +11,7 @@ import type { DonationProject } from '../api/donations';
 import { EventsScreen } from './EventsScreen';
 import { CalendarScreen } from './CalendarScreen';
 import { LivestreamScreen } from './LivestreamScreen';
+import { RemembranceScreen, RememberedPersonScreen } from './RemembranceScreen';
 import { MassIntentionsScreen } from './MassIntentionsScreen';
 import { MoreScreen } from './MoreScreen';
 import { ReadingsScreen } from './ReadingsScreen';
@@ -58,7 +59,8 @@ type Drilldown =
   | { kind: 'calendar' }
   | { kind: 'notifications' }
   | { kind: 'assistant' }
-  | { kind: 'project'; project: DonationProject };
+  | { kind: 'project'; project: DonationProject }
+  | { kind: 'remembered'; id: string };
 
 /**
  * Everything under one POI. The banner and the bottom menu live in
@@ -202,6 +204,10 @@ export function PoiHubScreen({ poi, onOpenPlaces, onAddPlace, onLeavePlace, onSi
         break;
       case 'messages':
         selectTab('messages');
+        break;
+      case 'remembrance':
+        setTab('remembrance');
+        setDrilldown({ kind: 'remembered', id: pushTarget.id });
         break;
       case 'announcement':
         // The news list first, so there is something on screen at once;
@@ -388,6 +394,13 @@ export function PoiHubScreen({ poi, onOpenPlaces, onAddPlace, onLeavePlace, onSi
       {tab === 'prayer_requests' && <PrayerRequestsScreen poi={poi} onSignIn={onSignIn} />}
 
       {tab === 'livestreams' && <LivestreamScreen poi={poi} />}
+
+      {tab === 'remembrance' &&
+        (drilldown.kind === 'remembered' ? (
+          <RememberedPersonScreen key={drilldown.id} poi={poi} id={drilldown.id} onSignIn={onSignIn} />
+        ) : (
+          <RemembranceScreen poi={poi} onOpen={(id) => setDrilldown({ kind: 'remembered', id })} />
+        ))}
 
       {tab === 'community' &&
         (drilldown.kind === 'community-thread' ? (

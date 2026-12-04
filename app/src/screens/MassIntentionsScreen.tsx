@@ -263,7 +263,7 @@ export function MassIntentionsScreen({ poi }: Props) {
               <Pressable
                 key={value}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
+                aria-checked={selected}
                 accessibilityLabel={label}
                 onPress={() => setOffering(value)}
                 style={[styles.amountCell, selected && styles.amountCellSelected]}
@@ -345,7 +345,7 @@ function ChoiceRow({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
       onPress={onPress}
       style={[styles.choiceRow, divider && styles.divider, selected && styles.choiceRowSelected]}
