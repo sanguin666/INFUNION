@@ -163,6 +163,27 @@ describe('Email or phone login (e2e)', () => {
     return { channel: requested.body.channel, token: verified.body.accessToken as string };
   }
 
+  it('gives the store reviewers\' address its fixed code, once, and nobody else', async () => {
+    process.env.REVIEW_ACCOUNT_EMAIL = 'Review@Infunion.app';
+    process.env.REVIEW_ACCOUNT_CODE = '246810';
+    try {
+      await client(app).post('/auth/code/request').send({ login: 'review@infunion.app' }).expect(201);
+      const ok = await client(app)
+        .post('/auth/code/verify')
+        .send({ login: 'review@infunion.app', code: '246810' })
+        .expect(201);
+      expect(ok.body.accessToken).toBeTruthy();
+      // Used once: the same code needs a new request.
+      await client(app).post('/auth/code/verify').send({ login: 'review@infunion.app', code: '246810' }).expect(401);
+      // Anyone else still gets a random code.
+      const other = await client(app).post('/auth/code/request').send({ login: 'someone@example.com' }).expect(201);
+      expect(other.body.devCode).not.toBe('246810');
+    } finally {
+      delete process.env.REVIEW_ACCOUNT_EMAIL;
+      delete process.env.REVIEW_ACCOUNT_CODE;
+    }
+  });
+
   it('creates an account the first time an email verifies', async () => {
     const { channel, token } = await signInWith('Lucia@Example.com', 'Lucía');
     expect(channel).toBe('email');
