@@ -16,6 +16,7 @@ const MODULE_KEYS: Record<string, keyof Translations['moduleNames']> = {
   prayer_requests: 'prayerRequests',
   community: 'community',
   messages: 'messages',
+  remembrance: 'remembrance',
 };
 
 type Params = Record<string, string | number>;

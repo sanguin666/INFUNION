@@ -28,6 +28,7 @@ const MODULE_NAME_KEYS: Record<ModuleType, `moduleNames.${keyof Translations['mo
   requests: 'moduleNames.requests',
   mass_intentions: 'moduleNames.massIntentions',
   daily_readings: 'moduleNames.readings',
+  remembrance: 'moduleNames.remembrance',
   messages: 'moduleNames.messages',
 };
 

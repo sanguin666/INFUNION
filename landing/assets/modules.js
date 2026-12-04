@@ -14,5 +14,5 @@ window.INFUNION_MODULES = /* BEGIN MODULES */ {
     "ngo": ["association"]
   },
   "notOnGeneralPage": ["mass_intentions"],
-  "noCard": ["messages"]
+  "noCard": ["messages", "remembrance"]
 } /* END MODULES */;

@@ -41,7 +41,8 @@ import { getGuestChoice, setGuestChoice } from './src/storage/session';
 import { applyColorScheme, colors } from './src/theme/theme';
 import { poiAccent } from './src/theme/poiThemes';
 import { installDesktopFrame } from './src/web/desktopFrame';
-import { installPwa } from './src/web/pwa';
+import { installPwa, setHomeScreenIdentity, takeStartCommunity } from './src/web/pwa';
+import { API_BASE_URL } from './src/api/client';
 import { AppearanceProvider, useAppearance } from './src/theme/AppearanceContext';
 import type { Poi } from './src/api/types';
 import type { MapPlace, Origin } from './src/api/placesMap';
@@ -108,6 +109,13 @@ function AppRoutes() {
   const currentPoiId = current?.name === 'hub' ? current.poi.id : null;
   const currentPoiRef = useRef<string | null>(null);
   currentPoiRef.current = currentPoiId;
+
+  // The browser version: the community on screen is the one "Install the
+  // app" puts on the home screen, with its own icon and name.
+  const currentPoiName = current?.name === 'hub' ? current.poi.name : null;
+  useEffect(() => {
+    setHomeScreenIdentity(currentPoiId && currentPoiName ? { id: currentPoiId, name: currentPoiName } : null, API_BASE_URL);
+  }, [currentPoiId, currentPoiName]);
 
   // Notifications follow the signed-in person: ask the first time, and
   // register again on every launch and language change so the backend
@@ -219,6 +227,8 @@ function AppRoutes() {
       // or the screen to find one.
       setLandedAs('guest');
       const token = takeLinkToken();
+      // Opened from a community's own home-screen icon: that community.
+      const start = takeStartCommunity();
       (token ? getPoiByQrCode(token).catch(() => null) : Promise.resolve(null))
         .then((linked) => {
           if (linked) {
@@ -227,7 +237,7 @@ function AppRoutes() {
             return;
           }
           return getSavedPlaces()
-            .then(async ([last]) => (last ? getPoi(last.id) : null))
+            .then(async ([last]) => (start ? getPoi(start).catch(() => (last ? getPoi(last.id) : null)) : last ? getPoi(last.id) : null))
             .catch(() => null)
             .then((poi) => setStack(poi ? [{ name: 'hub', poi }] : [{ name: 'addPlace' }]));
         })
@@ -238,17 +248,23 @@ function AppRoutes() {
     if (landedAs === me.id || me.consentRequired) return;
 
     setLandedAs(me.id);
+    const fallback = () => {
+      const poi = landingPoi(me);
+      setStack(poi ? [{ name: 'hub', poi }] : [{ name: 'addPlace' }]);
+    };
     // Signed in already and arriving from a community's link: into it,
-    // joining it (a church asks first, as everywhere).
+    // joining it (a church asks first, as everywhere). A code that is no
+    // longer valid: wherever the app would open.
     const token = takeLinkToken();
+    // Opened from a community's own home-screen icon: that community,
+    // joined like any community opened from the app.
+    const start = takeStartCommunity();
     if (token) {
-      getPoiByQrCode(token)
-        .then(openPoi)
-        .catch(() => {
-          // A code that is no longer valid: wherever the app would open.
-          const fallback = landingPoi(me);
-          setStack(fallback ? [{ name: 'hub', poi: fallback }] : [{ name: 'addPlace' }]);
-        });
+      getPoiByQrCode(token).then(openPoi).catch(fallback);
+      return;
+    }
+    if (start && start !== landingPoi(me)?.id) {
+      getPoi(start).then(openPoi).catch(fallback);
       return;
     }
     const poi = landingPoi(me);

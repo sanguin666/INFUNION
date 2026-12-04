@@ -73,7 +73,7 @@ export function NewRequestScreen({ poi, onCreated }: Props) {
             <Pressable
               key={option}
               accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
               accessibilityLabel={t(requestTypeKey(option, poi.type))}
               onPress={() => setType(option)}
               style={[styles.typeRow, index > 0 && styles.typeRowDivider, selected && styles.typeRowSelected]}

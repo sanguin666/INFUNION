@@ -40,6 +40,8 @@ import { RegistrationsModule } from './registrations/registrations.module.js';
 import { ModerationModule } from './moderation/moderation.module.js';
 import { TranslationsModule } from './translations/translations.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
+import { BackupModule } from './backup/backup.module.js';
+import { RemembranceModule } from './remembrance/remembrance.module.js';
 
 @Module({
   imports: [
@@ -85,6 +87,8 @@ import { AssistantModule } from './assistant/assistant.module.js';
     ModerationModule,
     TranslationsModule,
     AssistantModule,
+    BackupModule,
+    RemembranceModule,
   ],
   controllers: [AppController],
   providers: [AppService],

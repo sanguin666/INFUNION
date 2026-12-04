@@ -163,7 +163,7 @@ export function NotificationsScreen({ poi }: { poi: Poi }) {
                   target on its own for the people this app is for. */}
               <Pressable
                 accessibilityRole="switch"
-                accessibilityState={{ checked: preferences[kind] }}
+                aria-checked={preferences[kind]}
                 accessibilityLabel={`${t(`notifications.${label}`)}. ${t(`notifications.${hint}`)}`}
                 onPress={() => void toggle(kind, !preferences[kind])}
                 style={styles.option}

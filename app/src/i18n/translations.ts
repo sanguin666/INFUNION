@@ -95,6 +95,7 @@ export type Translations = {
     massIntentionsLabel: string;
     readingsLabel: string;
     messagesLabel: string;
+    remembranceLabel: string;
     newMessages: string;
     somethingNew: string;
     newCount: string;
@@ -376,6 +377,24 @@ export type Translations = {
     prayButton: string;
     prayAria: string;
   };
+  remembrance: {
+    title: string;
+    intro: string;
+    thisMonth: string;
+    everyone: string;
+    loading: string;
+    error: string;
+    empty: string;
+    messagesCount: string;
+    messagesTitle: string;
+    leaveMessage: string;
+    send: string;
+    sending: string;
+    sendError: string;
+    noMessages: string;
+    closed: string;
+    deleteMine: string;
+  };
   livestream: {
     title: string;
     error: string;
@@ -429,6 +448,7 @@ export type Translations = {
   };
   reminders: {
     sectionBell: string;
+    sectionBellOn: string;
     timesTitle: string;
     timesHint: string;
     done: string;
@@ -801,6 +821,7 @@ const en: Translations = {
     massIntentionsLabel: 'Intentions',
     readingsLabel: 'Readings',
     messagesLabel: 'Messages',
+    remembranceLabel: 'In memory',
     newMessages: 'New message',
     somethingNew: 'Something new',
     newCount: '{{count}} new',
@@ -1082,6 +1103,24 @@ const en: Translations = {
     prayButton: 'Pray',
     prayAria: "I'm praying for this",
   },
+  remembrance: {
+    title: 'In memory',
+    intro: 'The people our community remembers.',
+    thisMonth: 'This month',
+    everyone: 'Everyone',
+    loading: 'Loading…',
+    error: 'Couldn\'t load the book of remembrance. Try again in a moment.',
+    empty: 'No one has been added yet.',
+    messagesCount: 'Messages: {{count}}',
+    messagesTitle: 'Messages',
+    leaveMessage: 'Leave a message',
+    send: 'Send',
+    sending: 'Sending…',
+    sendError: 'Couldn\'t send your message. Try again.',
+    noMessages: 'No messages yet. You can leave the first one.',
+    closed: 'Messages are closed for this person.',
+    deleteMine: 'Delete',
+  },
   livestream: {
     title: 'Livestream',
     error: "Couldn't load livestreams. Pull up the app again to retry.",
@@ -1135,6 +1174,7 @@ const en: Translations = {
   },
   reminders: {
     sectionBell: 'Reminders for {{title}}',
+    sectionBellOn: 'Reminders for {{title}}, on',
     timesTitle: 'Reminders: {{title}}',
     timesHint: 'An hour before, each time.',
     done: 'Done',
@@ -1507,6 +1547,7 @@ const es: Translations = {
     massIntentionsLabel: 'Intenciones',
     readingsLabel: 'Lecturas',
     messagesLabel: 'Mensajes',
+    remembranceLabel: 'En memoria',
     newMessages: 'Mensaje nuevo',
     somethingNew: 'Novedades',
     newCount: '{{count}} novedades',
@@ -1788,6 +1829,24 @@ const es: Translations = {
     prayButton: 'Orar',
     prayAria: 'Estoy orando por esto',
   },
+  remembrance: {
+    title: 'En memoria',
+    intro: 'Las personas que nuestra comunidad recuerda.',
+    thisMonth: 'Este mes',
+    everyone: 'Todos',
+    loading: 'Cargando…',
+    error: 'No se ha podido cargar el libro del recuerdo. Inténtalo de nuevo en un momento.',
+    empty: 'Todavía no se ha añadido a nadie.',
+    messagesCount: 'Mensajes: {{count}}',
+    messagesTitle: 'Mensajes',
+    leaveMessage: 'Deja un mensaje',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    sendError: 'No se ha podido enviar tu mensaje. Inténtalo de nuevo.',
+    noMessages: 'Todavía no hay mensajes. Puedes dejar el primero.',
+    closed: 'Los mensajes están cerrados para esta persona.',
+    deleteMine: 'Borrar',
+  },
   livestream: {
     title: 'Transmisión en vivo',
     error: 'No se pudieron cargar las transmisiones. Vuelve a abrir la app para reintentar.',
@@ -1841,6 +1900,7 @@ const es: Translations = {
   },
   reminders: {
     sectionBell: 'Recordatorios de {{title}}',
+    sectionBellOn: 'Recordatorios de {{title}}, activados',
     timesTitle: 'Recordatorios: {{title}}',
     timesHint: 'Una hora antes, cada vez.',
     done: 'Listo',
@@ -2213,6 +2273,7 @@ const fr: Translations = {
     massIntentionsLabel: 'Intentions',
     readingsLabel: 'Lectures',
     messagesLabel: 'Messages',
+    remembranceLabel: 'En mémoire',
     newMessages: 'Nouveau message',
     somethingNew: 'Du nouveau',
     newCount: '{{count}} nouveautés',
@@ -2494,6 +2555,24 @@ const fr: Translations = {
     prayButton: 'Prier',
     prayAria: 'Je prie pour cette intention',
   },
+  remembrance: {
+    title: 'En mémoire',
+    intro: 'Les personnes dont notre communauté se souvient.',
+    thisMonth: 'Ce mois-ci',
+    everyone: 'Tout le monde',
+    loading: 'Chargement…',
+    error: 'Impossible de charger le livre du souvenir. Réessaie dans un instant.',
+    empty: 'Personne n\'a encore été ajouté.',
+    messagesCount: 'Messages : {{count}}',
+    messagesTitle: 'Messages',
+    leaveMessage: 'Laisser un message',
+    send: 'Envoyer',
+    sending: 'Envoi…',
+    sendError: 'Impossible d\'envoyer ton message. Réessaie.',
+    noMessages: 'Aucun message pour l’instant. Tu peux laisser le premier.',
+    closed: 'Les messages sont fermés pour cette personne.',
+    deleteMine: 'Supprimer',
+  },
   livestream: {
     title: 'Diffusion en direct',
     error: "Impossible de charger les diffusions. Rouvrez l'app pour réessayer.",
@@ -2547,6 +2626,7 @@ const fr: Translations = {
   },
   reminders: {
     sectionBell: 'Rappels pour {{title}}',
+    sectionBellOn: 'Rappels pour {{title}}, activés',
     timesTitle: 'Rappels : {{title}}',
     timesHint: 'Une heure avant, à chaque fois.',
     done: 'Terminé',
@@ -2919,6 +2999,7 @@ const va: Translations = {
     massIntentionsLabel: 'Intencions',
     readingsLabel: 'Lectures',
     messagesLabel: 'Missatges',
+    remembranceLabel: 'En record',
     newMessages: 'Missatge nou',
     somethingNew: 'Novetats',
     newCount: '{{count}} novetats',
@@ -3200,6 +3281,24 @@ const va: Translations = {
     prayButton: 'Resar',
     prayAria: 'Estic resant per açò',
   },
+  remembrance: {
+    title: 'En record',
+    intro: 'Les persones que la nostra comunitat recorda.',
+    thisMonth: 'Este mes',
+    everyone: 'Tots',
+    loading: 'Carregant…',
+    error: 'No s\'ha pogut carregar el llibre del record. Torna-ho a provar d\'ací a un moment.',
+    empty: 'Encara no s\'hi ha afegit ningú.',
+    messagesCount: 'Missatges: {{count}}',
+    messagesTitle: 'Missatges',
+    leaveMessage: 'Deixa un missatge',
+    send: 'Envia',
+    sending: 'Enviant…',
+    sendError: 'No s\'ha pogut enviar el missatge. Torna-ho a provar.',
+    noMessages: 'Encara no hi ha missatges. Pots deixar el primer.',
+    closed: 'Els missatges estan tancats per a esta persona.',
+    deleteMine: 'Esborra',
+  },
   livestream: {
     title: 'Retransmissió en directe',
     error: 'No s’han pogut carregar les retransmissions. Torna a obrir l’aplicació per a reintentar-ho.',
@@ -3253,6 +3352,7 @@ const va: Translations = {
   },
   reminders: {
     sectionBell: 'Recordatoris de {{title}}',
+    sectionBellOn: 'Recordatoris de {{title}}, activats',
     timesTitle: 'Recordatoris: {{title}}',
     timesHint: 'Una hora abans, cada vegada.',
     done: 'Fet',
@@ -3625,6 +3725,7 @@ const ca: Translations = {
     massIntentionsLabel: 'Intencions',
     readingsLabel: 'Lectures',
     messagesLabel: 'Missatges',
+    remembranceLabel: 'En record',
     newMessages: 'Missatge nou',
     somethingNew: 'Novetats',
     newCount: '{{count}} novetats',
@@ -3906,6 +4007,24 @@ const ca: Translations = {
     prayButton: 'Resar',
     prayAria: 'Estic resant per això',
   },
+  remembrance: {
+    title: 'En record',
+    intro: 'Les persones que la nostra comunitat recorda.',
+    thisMonth: 'Aquest mes',
+    everyone: 'Tothom',
+    loading: 'Carregant…',
+    error: 'No s\'ha pogut carregar el llibre del record. Torna-ho a provar d\'aquí a un moment.',
+    empty: 'Encara no s\'hi ha afegit ningú.',
+    messagesCount: 'Missatges: {{count}}',
+    messagesTitle: 'Missatges',
+    leaveMessage: 'Deixa un missatge',
+    send: 'Envia',
+    sending: 'Enviant…',
+    sendError: 'No s\'ha pogut enviar el missatge. Torna-ho a provar.',
+    noMessages: 'Encara no hi ha missatges. Pots deixar el primer.',
+    closed: 'Els missatges estan tancats per a aquesta persona.',
+    deleteMine: 'Esborra',
+  },
   livestream: {
     title: 'Retransmissió en directe',
     error: 'No s’han pogut carregar les retransmissions. Torna a obrir l’aplicació per reintentar-ho.',
@@ -3959,6 +4078,7 @@ const ca: Translations = {
   },
   reminders: {
     sectionBell: 'Recordatoris de {{title}}',
+    sectionBellOn: 'Recordatoris de {{title}}, activats',
     timesTitle: 'Recordatoris: {{title}}',
     timesHint: 'Una hora abans, cada vegada.',
     done: 'Fet',
@@ -4331,6 +4451,7 @@ const gl: Translations = {
     massIntentionsLabel: 'Intencións',
     readingsLabel: 'Lecturas',
     messagesLabel: 'Mensaxes',
+    remembranceLabel: 'Na memoria',
     newMessages: 'Mensaxe nova',
     somethingNew: 'Novidades',
     newCount: '{{count}} novidades',
@@ -4612,6 +4733,24 @@ const gl: Translations = {
     prayButton: 'Rezar',
     prayAria: 'Estou rezando por isto',
   },
+  remembrance: {
+    title: 'Na memoria',
+    intro: 'As persoas que a nosa comunidade lembra.',
+    thisMonth: 'Este mes',
+    everyone: 'Todos',
+    loading: 'Cargando…',
+    error: 'Non se puido cargar o libro da lembranza. Téntao de novo nun momento.',
+    empty: 'Aínda non se engadiu ninguén.',
+    messagesCount: 'Mensaxes: {{count}}',
+    messagesTitle: 'Mensaxes',
+    leaveMessage: 'Deixa unha mensaxe',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    sendError: 'Non se puido enviar a túa mensaxe. Téntao de novo.',
+    noMessages: 'Aínda non hai mensaxes. Podes deixar a primeira.',
+    closed: 'As mensaxes están pechadas para esta persoa.',
+    deleteMine: 'Borrar',
+  },
   livestream: {
     title: 'Emisión en directo',
     error: 'Non se puideron cargar as emisións. Volve abrir a app para tentalo de novo.',
@@ -4665,6 +4804,7 @@ const gl: Translations = {
   },
   reminders: {
     sectionBell: 'Lembranzas de {{title}}',
+    sectionBellOn: 'Lembranzas de {{title}}, activadas',
     timesTitle: 'Lembranzas: {{title}}',
     timesHint: 'Unha hora antes, cada vez.',
     done: 'Feito',
@@ -5038,6 +5178,7 @@ const pt: Translations = {
     massIntentionsLabel: 'Intenções',
     readingsLabel: 'Leituras',
     messagesLabel: 'Mensagens',
+    remembranceLabel: 'Em memória',
     newMessages: 'Nova mensagem',
     somethingNew: 'Novidades',
     newCount: '{{count}} novidades',
@@ -5319,6 +5460,24 @@ const pt: Translations = {
     prayButton: 'Rezar',
     prayAria: 'Estou a rezar por isto',
   },
+  remembrance: {
+    title: 'Em memória',
+    intro: 'As pessoas que a nossa comunidade recorda.',
+    thisMonth: 'Este mês',
+    everyone: 'Todos',
+    loading: 'A carregar…',
+    error: 'Não foi possível carregar o livro da memória. Tenta novamente daqui a pouco.',
+    empty: 'Ainda não foi adicionado ninguém.',
+    messagesCount: 'Mensagens: {{count}}',
+    messagesTitle: 'Mensagens',
+    leaveMessage: 'Deixa uma mensagem',
+    send: 'Enviar',
+    sending: 'A enviar…',
+    sendError: 'Não foi possível enviar a tua mensagem. Tenta novamente.',
+    noMessages: 'Ainda não há mensagens. Podes deixar a primeira.',
+    closed: 'As mensagens estão fechadas para esta pessoa.',
+    deleteMine: 'Apagar',
+  },
   livestream: {
     title: 'Transmissão em direto',
     error: 'Não foi possível carregar as transmissões. Volte a abrir a app para tentar novamente.',
@@ -5372,6 +5531,7 @@ const pt: Translations = {
   },
   reminders: {
     sectionBell: 'Lembretes de {{title}}',
+    sectionBellOn: 'Lembretes de {{title}}, ativados',
     timesTitle: 'Lembretes: {{title}}',
     timesHint: 'Uma hora antes, de cada vez.',
     done: 'Concluído',

@@ -216,6 +216,7 @@ export type Translations = {
     tip_website: string;
   };
   layout: {
+    navRemembrance: string;
     managing: string;
     language: string;
     chooseLanguage: string;
@@ -320,6 +321,7 @@ export type Translations = {
     vsLastMonthAverage: string;
     dailyDonationsTitle: string;
     last30Days: string;
+    chartKeys: string;
     viewAsTable: string;
     hideTableView: string;
     dateHeader: string;
@@ -550,6 +552,7 @@ export type Translations = {
     languageSaveError: string;
   };
   billing: {
+    descRemembrance: string;
     title: string;
     subtitle: string;
     subtitleOffered: string;
@@ -619,6 +622,9 @@ export type Translations = {
     descMessages: string;
   };
   plans: {
+    rmI: string;
+    rmM: string;
+    rmT: string;
     tabModules: string;
     tabPlan: string;
     showLabel: string;
@@ -719,7 +725,40 @@ export type Translations = {
     miM: string;
     miT: string;
   };
+  remembrance: {
+    close: string;
+    title: string;
+    subtitle: string;
+    newButton: string;
+    addTitle: string;
+    editTitle: string;
+    name: string;
+    bornOn: string;
+    diedOn: string;
+    text: string;
+    photo: string;
+    choosePhoto: string;
+    removePhoto: string;
+    messagesOpen: string;
+    anniversary: string;
+    save: string;
+    add: string;
+    saving: string;
+    loading: string;
+    empty: string;
+    loadError: string;
+    saveError: string;
+    deleteError: string;
+    remove: string;
+    edit: string;
+    messagesCount: string;
+    messagesTitle: string;
+    noMessages: string;
+    removeMessage: string;
+    closedMessages: string;
+  };
   moduleNames: {
+    remembrance: string;
     donations: string;
     events: string;
     announcements: string;
@@ -1724,6 +1763,7 @@ const en: Translations = {
     tip_website: "Your community's public page. Switch it on, then share the link: visitors see your news and timetable and are invited to join you in the app.",
   },
   layout: {
+    navRemembrance: "In memory",
     managing: 'Managing',
     language: 'Language',
     chooseLanguage: 'Choose a language',
@@ -1828,6 +1868,7 @@ const en: Translations = {
     vsLastMonthAverage: "last month's average",
     dailyDonationsTitle: "Daily contributions",
     last30Days: 'Last 30 days',
+    chartKeys: "Daily totals: use the arrow keys to move between days",
     viewAsTable: 'View as table',
     hideTableView: 'Hide table view',
     dateHeader: 'Date',
@@ -2058,6 +2099,7 @@ const en: Translations = {
     languageSaveError: 'Could not update the content language.',
   },
   billing: {
+    descRemembrance: "The people your community remembers, with members' messages and the anniversary.",
     title: "Modules",
     subtitle: "Choose what your community offers. Events and Donations are free; every other module can be tried free for a month.",
     subtitleOffered: "Choose what your community offers.",
@@ -2127,6 +2169,9 @@ const en: Translations = {
     descMessages: "Write to one member in particular; they get a notification and can answer.",
   },
   plans: {
+    rmI: "A page for the people your community has lost: a photo, a few words, and the messages members leave them.",
+    rmM: "Read about them, leave a message, and be reminded on the anniversary.",
+    rmT: "Add someone in a minute; remove any message that doesn't belong.",
     tabModules: "Modules",
     tabPlan: "Plan and billing",
     showLabel: "Show {{name}} in the app",
@@ -2227,7 +2272,40 @@ const en: Translations = {
     miM: "Ask for a Mass for someone, with the offering.",
     miT: "A printable register for the celebrant.",
   },
+  remembrance: {
+    close: "Close",
+    title: "In memory",
+    subtitle: "People of your community who have died. Members can read about them and leave a few words.",
+    newButton: "+ Add someone",
+    addTitle: "Add someone to remember",
+    editTitle: "Edit",
+    name: "Name",
+    bornOn: "Born (optional)",
+    diedOn: "Died",
+    text: "A few words (optional)",
+    photo: "Photo (optional)",
+    choosePhoto: "Choose a picture…",
+    removePhoto: "Remove the photo",
+    messagesOpen: "Members can leave messages (you can remove any message)",
+    anniversary: "Tell members on the anniversary",
+    save: "Save",
+    add: "Add",
+    saving: "Saving…",
+    loading: "Loading…",
+    empty: "No one yet.",
+    loadError: "Could not load the list.",
+    saveError: "Could not save. Try again.",
+    deleteError: "Could not remove it.",
+    remove: "Remove",
+    edit: "Edit",
+    messagesCount: "Messages: {{count}}",
+    messagesTitle: "Messages",
+    noMessages: "No messages yet.",
+    removeMessage: "Remove this message",
+    closedMessages: "Messages closed",
+  },
   moduleNames: {
+    remembrance: "In memory",
     donations: "Donate",
     events: 'Events',
     announcements: 'Announcements',
@@ -3233,6 +3311,7 @@ const es: Translations = {
     tip_website: "La página pública de tu comunidad. Actívala y comparte el enlace: quien la visita ve tus noticias y horarios y se le invita a unirse en la app.",
   },
   layout: {
+    navRemembrance: "In memoriam",
     managing: 'Administrando',
     language: 'Idioma',
     chooseLanguage: 'Elige un idioma',
@@ -3337,6 +3416,7 @@ const es: Translations = {
     vsLastMonthAverage: 'el promedio del mes pasado',
     dailyDonationsTitle: "Aportaciones diarias",
     last30Days: 'Últimos 30 días',
+    chartKeys: "Totales por día: usa las flechas para pasar de un día a otro",
     viewAsTable: 'Ver como tabla',
     hideTableView: 'Ocultar tabla',
     dateHeader: 'Fecha',
@@ -3567,6 +3647,7 @@ const es: Translations = {
     languageSaveError: 'No se pudo actualizar el idioma del contenido.',
   },
   billing: {
+    descRemembrance: "Las personas que tu comunidad recuerda, con los mensajes de los miembros y el aniversario.",
     title: "Módulos",
     subtitle: "Elige lo que ofrece tu comunidad. Eventos y Donaciones son gratuitos; cada uno de los demás módulos se puede probar gratis durante un mes.",
     subtitleOffered: "Elige lo que ofrece tu comunidad.",
@@ -3636,6 +3717,9 @@ const es: Translations = {
     descMessages: "Escribe a un miembro en concreto; recibe una notificación y puede responder.",
   },
   plans: {
+    rmI: "Una página para las personas que tu comunidad ha perdido: una foto, unas palabras y los mensajes que les dejan los miembros.",
+    rmM: "Leer sobre ellas, dejar un mensaje y recibir un aviso en el aniversario.",
+    rmT: "Añade a alguien en un minuto; quita cualquier mensaje que no corresponda.",
     tabModules: "Módulos",
     tabPlan: "Plan y facturación",
     showLabel: "Mostrar {{name}} en la app",
@@ -3736,7 +3820,40 @@ const es: Translations = {
     miM: "Pedir una misa por alguien, con el estipendio.",
     miT: "Un registro imprimible para el celebrante.",
   },
+  remembrance: {
+    close: "Cerrar",
+    title: "In memoriam",
+    subtitle: "Personas de tu comunidad que han fallecido. Los miembros pueden leer sobre ellas y dejarles unas palabras.",
+    newButton: "+ Añadir a alguien",
+    addTitle: "Añadir a alguien a recordar",
+    editTitle: "Editar",
+    name: "Nombre",
+    bornOn: "Nacimiento (opcional)",
+    diedOn: "Fallecimiento",
+    text: "Unas palabras (opcional)",
+    photo: "Foto (opcional)",
+    choosePhoto: "Elegir una imagen…",
+    removePhoto: "Quitar la foto",
+    messagesOpen: "Los miembros pueden dejar mensajes (puedes quitar cualquiera)",
+    anniversary: "Avisar a los miembros en el aniversario",
+    save: "Guardar",
+    add: "Añadir",
+    saving: "Guardando…",
+    loading: "Cargando…",
+    empty: "Todavía nadie.",
+    loadError: "No se ha podido cargar la lista.",
+    saveError: "No se ha podido guardar. Inténtalo de nuevo.",
+    deleteError: "No se ha podido quitar.",
+    remove: "Quitar",
+    edit: "Editar",
+    messagesCount: "Mensajes: {{count}}",
+    messagesTitle: "Mensajes",
+    noMessages: "Todavía no hay mensajes.",
+    removeMessage: "Quitar este mensaje",
+    closedMessages: "Mensajes cerrados",
+  },
   moduleNames: {
+    remembrance: "In memoriam",
     donations: "Donar",
     events: 'Eventos',
     announcements: 'Anuncios',
@@ -4742,6 +4859,7 @@ const fr: Translations = {
     tip_website: "La page publique de votre communauté. Activez-la puis partagez le lien : les visiteurs voient vos actualités et horaires et sont invités à vous rejoindre dans l’app.",
   },
   layout: {
+    navRemembrance: "En mémoire",
     managing: 'Gestion de',
     language: 'Langue',
     chooseLanguage: 'Choisissez une langue',
@@ -4846,6 +4964,7 @@ const fr: Translations = {
     vsLastMonthAverage: 'la moyenne du mois dernier',
     dailyDonationsTitle: "Contributions quotidiennes",
     last30Days: 'Les 30 derniers jours',
+    chartKeys: "Totaux par jour : utilisez les flèches pour passer d'un jour à l'autre",
     viewAsTable: 'Voir sous forme de tableau',
     hideTableView: 'Masquer le tableau',
     dateHeader: 'Date',
@@ -5076,6 +5195,7 @@ const fr: Translations = {
     languageSaveError: 'Impossible de mettre à jour la langue du contenu.',
   },
   billing: {
+    descRemembrance: "Les personnes dont votre communauté garde le souvenir, avec les messages des membres et l'anniversaire.",
     title: "Modules",
     subtitle: "Choisissez ce que votre communauté propose. Événements et Dons sont gratuits ; chaque autre module s’essaie gratuitement pendant un mois.",
     subtitleOffered: "Choisissez ce que votre communauté propose.",
@@ -5145,6 +5265,9 @@ const fr: Translations = {
     descMessages: "Écrivez à un membre en particulier ; il reçoit une notification et peut répondre.",
   },
   plans: {
+    rmI: "Une page pour les personnes que votre communauté a perdues : une photo, quelques mots et les messages que les membres leur laissent.",
+    rmM: "Lire leur histoire, laisser un message et recevoir un rappel à l'anniversaire.",
+    rmT: "Ajoutez quelqu'un en une minute ; retirez tout message déplacé.",
     tabModules: "Modules",
     tabPlan: "Offre et facturation",
     showLabel: "Afficher {{name}} dans l'app",
@@ -5245,7 +5368,40 @@ const fr: Translations = {
     miM: "Demander une messe pour quelqu’un, avec l’offrande.",
     miT: "Un registre imprimable pour le célébrant.",
   },
+  remembrance: {
+    close: "Fermer",
+    title: "En mémoire",
+    subtitle: "Les personnes de votre communauté qui nous ont quittés. Les membres peuvent lire leur histoire et leur laisser quelques mots.",
+    newButton: "+ Ajouter quelqu’un",
+    addTitle: "Ajouter une personne",
+    editTitle: "Modifier",
+    name: "Nom",
+    bornOn: "Naissance (facultatif)",
+    diedOn: "Décès",
+    text: "Quelques mots (facultatif)",
+    photo: "Photo (facultatif)",
+    choosePhoto: "Choisir une image…",
+    removePhoto: "Retirer la photo",
+    messagesOpen: "Les membres peuvent laisser des messages (vous pouvez en retirer)",
+    anniversary: "Prévenir les membres à l’anniversaire",
+    save: "Enregistrer",
+    add: "Ajouter",
+    saving: "Enregistrement…",
+    loading: "Chargement…",
+    empty: "Personne pour l’instant.",
+    loadError: "Impossible de charger la liste.",
+    saveError: "Enregistrement impossible. Réessayez.",
+    deleteError: "Suppression impossible.",
+    remove: "Retirer",
+    edit: "Modifier",
+    messagesCount: "Messages: {{count}}",
+    messagesTitle: "Messages",
+    noMessages: "Aucun message pour l’instant.",
+    removeMessage: "Retirer ce message",
+    closedMessages: "Messages fermés",
+  },
   moduleNames: {
+    remembrance: "En mémoire",
     donations: "Faire un don",
     events: 'Événements',
     announcements: 'Annonces',
@@ -6251,6 +6407,7 @@ const va: Translations = {
     tip_website: "La pàgina pública de la teua comunitat. Activa-la i comparteix l’enllaç: qui la visita veu les notícies i horaris i se’l convida a unir-se en l’app.",
   },
   layout: {
+    navRemembrance: "En memòria",
     managing: 'Administrant',
     language: 'Idioma',
     chooseLanguage: 'Tria un idioma',
@@ -6355,6 +6512,7 @@ const va: Translations = {
     vsLastMonthAverage: 'la mitjana del mes passat',
     dailyDonationsTitle: "Aportacions diàries",
     last30Days: 'Últims 30 dies',
+    chartKeys: "Totals per dia: usa les fletxes per a passar d'un dia a un altre",
     viewAsTable: 'Veure com a taula',
     hideTableView: 'Amagar la taula',
     dateHeader: 'Data',
@@ -6585,6 +6743,7 @@ const va: Translations = {
     languageSaveError: 'No s’ha pogut actualitzar l’idioma del contingut.',
   },
   billing: {
+    descRemembrance: "Les persones que la teua comunitat recorda, amb els missatges dels membres i l'aniversari.",
     title: "Mòduls",
     subtitle: "Tria el que oferix la teua comunitat. Esdeveniments i Donatius són gratuïts; cada un dels altres mòduls es pot provar gratis durant un mes.",
     subtitleOffered: "Tria el que oferix la teua comunitat.",
@@ -6654,6 +6813,9 @@ const va: Translations = {
     descMessages: "Escriu a un membre en concret; rep una notificació i pot respondre.",
   },
   plans: {
+    rmI: "Una pàgina per a les persones que la teua comunitat ha perdut: una foto, unes paraules i els missatges que els deixen els membres.",
+    rmM: "Llegir sobre elles, deixar un missatge i rebre un avís en l'aniversari.",
+    rmT: "Afig algú en un minut; lleva qualsevol missatge que no corresponga.",
     tabModules: "Mòduls",
     tabPlan: "Pla i facturació",
     showLabel: "Mostrar {{name}} a l'app",
@@ -6754,7 +6916,40 @@ const va: Translations = {
     miM: "Demanar una missa per algú, amb l’estipendi.",
     miT: "Un registre imprimible per al celebrant.",
   },
+  remembrance: {
+    close: "Tancar",
+    title: "En memòria",
+    subtitle: "Persones de la teua comunitat que han mort. Els membres poden llegir sobre elles i deixar-los unes paraules.",
+    newButton: "+ Afegir algú",
+    addTitle: "Afegir algú a recordar",
+    editTitle: "Editar",
+    name: "Nom",
+    bornOn: "Naixement (opcional)",
+    diedOn: "Defunció",
+    text: "Unes paraules (opcional)",
+    photo: "Foto (opcional)",
+    choosePhoto: "Triar una imatge…",
+    removePhoto: "Llevar la foto",
+    messagesOpen: "Els membres poden deixar missatges (pots llevar-ne qualsevol)",
+    anniversary: "Avisar els membres en l’aniversari",
+    save: "Guardar",
+    add: "Afegir",
+    saving: "Guardant…",
+    loading: "Carregant…",
+    empty: "Encara ningú.",
+    loadError: "No s’ha pogut carregar la llista.",
+    saveError: "No s’ha pogut guardar. Torna-ho a provar.",
+    deleteError: "No s’ha pogut llevar.",
+    remove: "Llevar",
+    edit: "Editar",
+    messagesCount: "Missatges: {{count}}",
+    messagesTitle: "Missatges",
+    noMessages: "Encara no hi ha missatges.",
+    removeMessage: "Llevar aquest missatge",
+    closedMessages: "Missatges tancats",
+  },
   moduleNames: {
+    remembrance: "En memòria",
     donations: "Donar",
     events: 'Esdeveniments',
     announcements: 'Anuncis',
@@ -7760,6 +7955,7 @@ const ca: Translations = {
     tip_website: "La pàgina pública de la teva comunitat. Activa-la i comparteix l’enllaç: qui la visita veu les notícies i horaris i se’l convida a unir-se a l’app.",
   },
   layout: {
+    navRemembrance: "En memòria",
     managing: 'Administrant',
     language: 'Idioma',
     chooseLanguage: 'Tria un idioma',
@@ -7864,6 +8060,7 @@ const ca: Translations = {
     vsLastMonthAverage: 'la mitjana del mes passat',
     dailyDonationsTitle: "Aportacions diàries",
     last30Days: 'Últims 30 dies',
+    chartKeys: "Totals per dia: fes servir les fletxes per passar d'un dia a un altre",
     viewAsTable: 'Veure com a taula',
     hideTableView: 'Amagar la taula',
     dateHeader: 'Data',
@@ -8094,6 +8291,7 @@ const ca: Translations = {
     languageSaveError: 'No s’ha pogut actualitzar l’idioma del contingut.',
   },
   billing: {
+    descRemembrance: "Les persones que la teva comunitat recorda, amb els missatges dels membres i l'aniversari.",
     title: "Mòduls",
     subtitle: "Tria el que ofereix la teva comunitat. Esdeveniments i Donatius són gratuïts; cada un dels altres mòduls es pot provar gratis durant un mes.",
     subtitleOffered: "Tria el que ofereix la teva comunitat.",
@@ -8163,6 +8361,9 @@ const ca: Translations = {
     descMessages: "Escriu a un membre en concret; rep una notificació i pot respondre.",
   },
   plans: {
+    rmI: "Una pàgina per a les persones que la teva comunitat ha perdut: una foto, unes paraules i els missatges que els deixen els membres.",
+    rmM: "Llegir sobre elles, deixar un missatge i rebre un avís a l'aniversari.",
+    rmT: "Afegeix algú en un minut; treu qualsevol missatge que no correspongui.",
     tabModules: "Mòduls",
     tabPlan: "Pla i facturació",
     showLabel: "Mostra {{name}} a l'app",
@@ -8263,7 +8464,40 @@ const ca: Translations = {
     miM: "Demanar una missa per algú, amb l’estipendi.",
     miT: "Un registre imprimible per al celebrant.",
   },
+  remembrance: {
+    close: "Tancar",
+    title: "En memòria",
+    subtitle: "Persones de la teva comunitat que han mort. Els membres poden llegir sobre elles i deixar-los unes paraules.",
+    newButton: "+ Afegir algú",
+    addTitle: "Afegir algú a recordar",
+    editTitle: "Editar",
+    name: "Nom",
+    bornOn: "Naixement (opcional)",
+    diedOn: "Defunció",
+    text: "Unes paraules (opcional)",
+    photo: "Foto (opcional)",
+    choosePhoto: "Triar una imatge…",
+    removePhoto: "Treure la foto",
+    messagesOpen: "Els membres poden deixar missatges (pots treure’n qualsevol)",
+    anniversary: "Avisar els membres a l’aniversari",
+    save: "Desar",
+    add: "Afegir",
+    saving: "Desant…",
+    loading: "Carregant…",
+    empty: "Encara ningú.",
+    loadError: "No s’ha pogut carregar la llista.",
+    saveError: "No s’ha pogut desar. Torna-ho a provar.",
+    deleteError: "No s’ha pogut treure.",
+    remove: "Treure",
+    edit: "Editar",
+    messagesCount: "Missatges: {{count}}",
+    messagesTitle: "Missatges",
+    noMessages: "Encara no hi ha missatges.",
+    removeMessage: "Treure aquest missatge",
+    closedMessages: "Missatges tancats",
+  },
   moduleNames: {
+    remembrance: "En memòria",
     donations: "Donar",
     events: 'Esdeveniments',
     announcements: 'Anuncis',
@@ -9269,6 +9503,7 @@ const gl: Translations = {
     tip_website: "A páxina pública da túa comunidade. Actívaa e comparte a ligazón: quen a visita ve as novas e horarios e convídaselle a unirse na app.",
   },
   layout: {
+    navRemembrance: "En memoria",
     managing: 'Administrando',
     language: 'Idioma',
     chooseLanguage: 'Escolle un idioma',
@@ -9373,6 +9608,7 @@ const gl: Translations = {
     vsLastMonthAverage: 'a media do mes pasado',
     dailyDonationsTitle: "Achegas diarias",
     last30Days: 'Últimos 30 días',
+    chartKeys: "Totais por día: usa as frechas para pasar dun día a outro",
     viewAsTable: 'Ver como táboa',
     hideTableView: 'Ocultar a táboa',
     dateHeader: 'Data',
@@ -9603,6 +9839,7 @@ const gl: Translations = {
     languageSaveError: 'Non se puido actualizar o idioma do contido.',
   },
   billing: {
+    descRemembrance: "As persoas que a túa comunidade lembra, coas mensaxes dos membros e o aniversario.",
     title: "Módulos",
     subtitle: "Escolle o que ofrece a túa comunidade. Eventos e Doazóns son gratuítos; cada un dos demais módulos pódese probar gratis durante un mes.",
     subtitleOffered: "Escolle o que ofrece a túa comunidade.",
@@ -9672,6 +9909,9 @@ const gl: Translations = {
     descMessages: "Escribe a un membro en concreto; recibe unha notificación e pode responder.",
   },
   plans: {
+    rmI: "Unha páxina para as persoas que a túa comunidade perdeu: unha foto, unhas palabras e as mensaxes que lles deixan os membros.",
+    rmM: "Ler sobre elas, deixar unha mensaxe e recibir un aviso no aniversario.",
+    rmT: "Engade a alguén nun minuto; quita calquera mensaxe que non corresponda.",
     tabModules: "Módulos",
     tabPlan: "Plan e facturación",
     showLabel: "Mostrar {{name}} na app",
@@ -9772,7 +10012,40 @@ const gl: Translations = {
     miM: "Pedir unha misa por alguén, coa ofrenda.",
     miT: "Un rexistro imprimible para o celebrante.",
   },
+  remembrance: {
+    close: "Pechar",
+    title: "En memoria",
+    subtitle: "Persoas da túa comunidade que morreron. Os membros poden ler sobre elas e deixarlles unhas palabras.",
+    newButton: "+ Engadir a alguén",
+    addTitle: "Engadir a alguén para lembrar",
+    editTitle: "Editar",
+    name: "Nome",
+    bornOn: "Nacemento (opcional)",
+    diedOn: "Falecemento",
+    text: "Unhas palabras (opcional)",
+    photo: "Foto (opcional)",
+    choosePhoto: "Escoller unha imaxe…",
+    removePhoto: "Quitar a foto",
+    messagesOpen: "Os membros poden deixar mensaxes (podes quitar calquera)",
+    anniversary: "Avisar os membros no aniversario",
+    save: "Gardar",
+    add: "Engadir",
+    saving: "Gardando…",
+    loading: "Cargando…",
+    empty: "Aínda ninguén.",
+    loadError: "Non se puido cargar a lista.",
+    saveError: "Non se puido gardar. Téntao de novo.",
+    deleteError: "Non se puido quitar.",
+    remove: "Quitar",
+    edit: "Editar",
+    messagesCount: "Mensaxes: {{count}}",
+    messagesTitle: "Mensaxes",
+    noMessages: "Aínda non hai mensaxes.",
+    removeMessage: "Quitar esta mensaxe",
+    closedMessages: "Mensaxes pechadas",
+  },
   moduleNames: {
+    remembrance: "En memoria",
     donations: "Doar",
     events: 'Eventos',
     announcements: 'Anuncios',
@@ -10778,6 +11051,7 @@ const pt: Translations = {
     tip_website: "A página pública da sua comunidade. Ative-a e partilhe a ligação: quem a visita vê as notícias e horários e é convidado a juntar-se na app.",
   },
   layout: {
+    navRemembrance: "Em memória",
     managing: 'A gerir',
     language: 'Idioma',
     chooseLanguage: 'Escolha um idioma',
@@ -10882,6 +11156,7 @@ const pt: Translations = {
     vsLastMonthAverage: 'a média do mês passado',
     dailyDonationsTitle: "Contribuições diárias",
     last30Days: 'Últimos 30 dias',
+    chartKeys: "Totais por dia: use as setas para passar de um dia para outro",
     viewAsTable: 'Ver como tabela',
     hideTableView: 'Ocultar a tabela',
     dateHeader: 'Data',
@@ -11112,6 +11387,7 @@ const pt: Translations = {
     languageSaveError: 'Não foi possível atualizar o idioma do conteúdo.',
   },
   billing: {
+    descRemembrance: "As pessoas que a sua comunidade recorda, com as mensagens dos membros e o aniversário.",
     title: "Módulos",
     subtitle: "Escolha o que a sua comunidade oferece. Eventos e Donativos são gratuitos; cada um dos restantes módulos pode ser experimentado gratuitamente durante um mês.",
     subtitleOffered: "Escolha o que a sua comunidade oferece.",
@@ -11181,6 +11457,9 @@ const pt: Translations = {
     descMessages: "Escreva a um membro em particular; recebe uma notificação e pode responder.",
   },
   plans: {
+    rmI: "Uma página para as pessoas que a sua comunidade perdeu: uma foto, algumas palavras e as mensagens que os membros lhes deixam.",
+    rmM: "Ler sobre elas, deixar uma mensagem e receber um aviso no aniversário.",
+    rmT: "Adicione alguém num minuto; retire qualquer mensagem que não seja apropriada.",
     tabModules: "Módulos",
     tabPlan: "Plano e faturação",
     showLabel: "Mostrar {{name}} na app",
@@ -11281,7 +11560,40 @@ const pt: Translations = {
     miM: "Pedir uma missa por alguém, com a oferta.",
     miT: "Um registo imprimível para o celebrante.",
   },
+  remembrance: {
+    close: "Fechar",
+    title: "Em memória",
+    subtitle: "Pessoas da sua comunidade que faleceram. Os membros podem ler sobre elas e deixar-lhes algumas palavras.",
+    newButton: "+ Adicionar alguém",
+    addTitle: "Adicionar alguém para recordar",
+    editTitle: "Editar",
+    name: "Nome",
+    bornOn: "Nascimento (opcional)",
+    diedOn: "Falecimento",
+    text: "Algumas palavras (opcional)",
+    photo: "Foto (opcional)",
+    choosePhoto: "Escolher uma imagem…",
+    removePhoto: "Retirar a foto",
+    messagesOpen: "Os membros podem deixar mensagens (pode retirar qualquer uma)",
+    anniversary: "Avisar os membros no aniversário",
+    save: "Guardar",
+    add: "Adicionar",
+    saving: "A guardar…",
+    loading: "A carregar…",
+    empty: "Ainda ninguém.",
+    loadError: "Não foi possível carregar a lista.",
+    saveError: "Não foi possível guardar. Tente de novo.",
+    deleteError: "Não foi possível retirar.",
+    remove: "Retirar",
+    edit: "Editar",
+    messagesCount: "Mensagens: {{count}}",
+    messagesTitle: "Mensagens",
+    noMessages: "Ainda não há mensagens.",
+    removeMessage: "Retirar esta mensagem",
+    closedMessages: "Mensagens fechadas",
+  },
   moduleNames: {
+    remembrance: "Em memória",
     donations: "Doar",
     events: 'Eventos',
     announcements: 'Anúncios',
