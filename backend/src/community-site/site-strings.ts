@@ -7,6 +7,10 @@ export type SiteStrings = {
   joinBody: string;
   openApp: string;
   openAppNote: string;
+  /** Until the store apps are out: the phone note under "Open in the app". */
+  openWebNote: string;
+  /** Until the store apps are out: the computer link in place of the store badges. */
+  openWebDesk: string;
   appStore: string;
   googlePlay: string;
   timetable: string;
@@ -43,6 +47,8 @@ const en: SiteStrings = {
   joinBody: 'Scan with your phone: news, timetable, requests and contributions in one place. Free.',
   openApp: 'Open in the app',
   openAppNote: 'Free on iPhone and Android, it takes you straight to {name}.',
+  openWebNote: 'Free, nothing to install: it opens {name} in your browser.',
+  openWebDesk: 'Or open it in this browser',
   appStore: 'Download on the',
   googlePlay: 'Get it on',
   timetable: 'Weekly timetable',
@@ -79,6 +85,8 @@ const es: SiteStrings = {
   joinBody: 'Escanea con tu móvil: noticias, horarios, solicitudes y aportaciones en un solo lugar. Gratis.',
   openApp: 'Abrir en la app',
   openAppNote: 'Gratis en iPhone y Android, te lleva directamente a {name}.',
+  openWebNote: 'Gratis y sin instalar nada: abre {name} en tu navegador.',
+  openWebDesk: 'O ábrela en este navegador',
   appStore: 'Descárgala en',
   googlePlay: 'Disponible en',
   timetable: 'Horario semanal',
@@ -115,6 +123,8 @@ const fr: SiteStrings = {
   joinBody: 'Scannez avec votre téléphone : actualités, horaires, demandes et contributions au même endroit. Gratuit.',
   openApp: 'Ouvrir dans l’app',
   openAppNote: 'Gratuite sur iPhone et Android, elle vous mène directement à {name}.',
+  openWebNote: 'Gratuite, rien à installer : elle ouvre {name} dans votre navigateur.',
+  openWebDesk: 'Ou ouvrez-la dans ce navigateur',
   appStore: 'Télécharger dans',
   googlePlay: 'Disponible sur',
   timetable: 'Horaires de la semaine',
@@ -151,6 +161,8 @@ const va: SiteStrings = {
   joinBody: 'Escaneja amb el mòbil: notícies, horaris, sol·licituds i aportacions en un sol lloc. Gratis.',
   openApp: 'Obri en l’app',
   openAppNote: 'Gratis en iPhone i Android, et porta directament a {name}.',
+  openWebNote: 'Gratis i sense instal·lar res: obri {name} en el teu navegador.',
+  openWebDesk: 'O obri-la en este navegador',
   appStore: 'Descarrega-la en',
   googlePlay: 'Disponible en',
   timetable: 'Horari setmanal',
@@ -185,6 +197,8 @@ const ca: SiteStrings = {
   ...va,
   openApp: 'Obre a l’app',
   openAppNote: 'Gratis a iPhone i Android, et porta directament a {name}.',
+  openWebNote: 'Gratis i sense instal·lar res: obre {name} al teu navegador.',
+  openWebDesk: 'O obre-la en aquest navegador',
   join: 'Uneix-te a l’app',
   opens: 'obre {when}',
   today: 'Avui',
@@ -205,6 +219,8 @@ const gl: SiteStrings = {
   joinBody: 'Escanea co teu móbil: novas, horarios, solicitudes e achegas nun só lugar. De balde.',
   openApp: 'Abrir na app',
   openAppNote: 'De balde en iPhone e Android, lévate directamente a {name}.',
+  openWebNote: 'De balde e sen instalar nada: abre {name} no teu navegador.',
+  openWebDesk: 'Ou ábrea neste navegador',
   appStore: 'Descárgaa en',
   googlePlay: 'Dispoñible en',
   timetable: 'Horario semanal',
@@ -241,6 +257,8 @@ const pt: SiteStrings = {
   joinBody: 'Leia com o telemóvel: notícias, horários, pedidos e contribuições num só lugar. Grátis.',
   openApp: 'Abrir na app',
   openAppNote: 'Grátis em iPhone e Android, leva-o diretamente a {name}.',
+  openWebNote: 'Grátis e sem instalar nada: abre {name} no seu navegador.',
+  openWebDesk: 'Ou abra-a neste navegador',
   appStore: 'Descarregar na',
   googlePlay: 'Disponível no',
   timetable: 'Horário semanal',

@@ -2010,3 +2010,6 @@ html[data-for="worship"] .not-worship { display: none; }
   padding: 10px 22px;
   font-size: 15px;
 }
+
+/* The join section shows either the store apps or the web app (STORE_APPS_LIVE in main.js). */
+#join [hidden] { display: none !important; }

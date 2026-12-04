@@ -63,9 +63,25 @@ function initialsIcon(text: string, colour: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-/** The join address the QR flyer uses: the landing reveals the community code. */
+/**
+ * Whether the phone apps are out on the App Store and Google Play (Seb, 4 Dec
+ * 2026). Until they are (not before January 2027), "Join" and "Open in the app"
+ * open the web app straight on the community, and the store badges stay hidden.
+ * Switch to true the day both stores list the app: see BACKLOG.md.
+ */
+export const STORE_APPS_LIVE = false;
+
+/** The member app in the browser; it reads `?token=` and opens that community. */
+export const WEB_APP_URL = 'https://web.infunion.app';
+
+/**
+ * Where "Join" leads, and what the QR code holds. With the store apps out, the
+ * landing (which reveals the community code next to the store links); until
+ * then, the web app on the community itself.
+ */
 export function joinUrl(code: string): string {
-  return `https://infunion.app/?token=${encodeURIComponent(code)}#join`;
+  const token = encodeURIComponent(code);
+  return STORE_APPS_LIVE ? `https://infunion.app/?token=${token}#join` : `${WEB_APP_URL}/?token=${token}`;
 }
 
 export async function renderSite(data: SiteData, siteUrl: string): Promise<string> {
@@ -291,6 +307,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 20px 40px}
 .stores{display:flex;gap:8px;flex-wrap:wrap}
 .store{background:var(--ink);color:#fff;text-decoration:none;border-radius:9px;padding:6px 12px;font-size:11px;line-height:1.15}
 .store b{font-size:14px;display:block}
+.join a.web{color:var(--c);font-weight:700;text-decoration:none}
 .phone-only{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
 .grid + .grid{margin-top:18px}
@@ -363,7 +380,13 @@ ${timetable}
 }
 
 function joinBox(s: SiteStrings, join: string, qr: string, name: string): string {
-  return `<div class="join"><div class="qr" aria-hidden="true">${qr}</div><div><b>${esc(s.joinTitle)}</b><p class="desk">${esc(s.joinBody)}</p><a class="btn phone-only" href="${esc(join)}">${esc(s.openApp)}</a><p class="phone-only">${esc(fill(s.openAppNote, { name }))}</p><div class="stores desk"><a class="store" href="${esc(join)}">${esc(s.appStore)}<b>App Store</b></a><a class="store" href="${esc(join)}">${esc(s.googlePlay)}<b>Google Play</b></a></div></div></div>`;
+  // Until the store apps are out, the badges give way to a link that opens the
+  // web app here, and the phone note says it opens in the browser.
+  const below = STORE_APPS_LIVE
+    ? `<div class="stores desk"><a class="store" href="${esc(join)}">${esc(s.appStore)}<b>App Store</b></a><a class="store" href="${esc(join)}">${esc(s.googlePlay)}<b>Google Play</b></a></div>`
+    : `<p class="desk"><a class="web" href="${esc(join)}">${esc(s.openWebDesk)} ›</a></p>`;
+  const note = STORE_APPS_LIVE ? s.openAppNote : s.openWebNote;
+  return `<div class="join"><div class="qr" aria-hidden="true">${qr}</div><div><b>${esc(s.joinTitle)}</b><p class="desk">${esc(s.joinBody)}</p><a class="btn phone-only" href="${esc(join)}">${esc(s.openApp)}</a><p class="phone-only">${esc(fill(note, { name }))}</p>${below}</div></div>`;
 }
 
 export function renderNotFound(language: string | null | undefined): string {
@@ -394,6 +417,6 @@ p{color:#5b5770;margin:0 0 28px}
 </head>
 <body><aside class="brand">${INFUNION_LOGO_ON_PURPLE}<p class="claim">${esc(s.claim)}</p><a href="https://infunion.app">infunion.app</a></aside>
 <main><h1>${esc(s.notFoundTitle)}</h1><p>${esc(s.notFoundBody)}</p>
-<div class="row"><a class="btn p" href="https://infunion.app/#join">${esc(s.getApp)}</a><a class="btn g" href="https://infunion.app">${esc(s.discover)}</a></div></main></body>
+<div class="row"><a class="btn p" href="${STORE_APPS_LIVE ? 'https://infunion.app/#join' : WEB_APP_URL}">${esc(s.getApp)}</a><a class="btn g" href="https://infunion.app">${esc(s.discover)}</a></div></main></body>
 </html>`;
 }

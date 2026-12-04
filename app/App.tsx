@@ -33,7 +33,8 @@ import {
   needsReligiousConsent,
   setLastActivePoi,
 } from './src/api/auth';
-import { getPoi } from './src/api/pois';
+import { getPoi, getPoiByQrCode } from './src/api/pois';
+import { hasLinkToken, takeLinkToken } from './src/web/linkToken';
 import { forgetPlace, getSavedPlaces, rememberPlace, toSaved, type SavedPlace } from './src/storage/savedPlaces';
 import { landingPoi } from './src/landing';
 import { getGuestChoice, setGuestChoice } from './src/storage/session';
@@ -90,6 +91,10 @@ function AppRoutes() {
   // The community a guest was looking at, so that signing up from inside
   // it lands them back in it as a member rather than on "add a community".
   const guestPoiRef = useRef<Poi | null>(null);
+  // Whether that community came from a link (a community's website, the
+  // landing): signing up from it then lands in it, even with other
+  // communities already on the account.
+  const linkedPoiRef = useRef(false);
   const current = stack[stack.length - 1];
   // Inside a place, its own accent; everywhere else infunion's purple.
   applyColorScheme(scheme, current?.name === 'hub' ? poiAccent(current.poi) : 'purple');
@@ -197,6 +202,13 @@ function AppRoutes() {
     if (!loaded) return;
 
     if (!me) {
+      // Arriving from a community's link (web app, until the store apps are
+      // out): straight into that community, without an account first. The
+      // community's own screens offer to sign up.
+      if (!guest && hasLinkToken()) {
+        continueAsGuest();
+        return;
+      }
       if (!guest) {
         setStack([]);
         setLandedAs(null);
@@ -206,22 +218,47 @@ function AppRoutes() {
       // Without an account: the community last opened on this device,
       // or the screen to find one.
       setLandedAs('guest');
-      getSavedPlaces()
-        .then(async ([last]) => (last ? getPoi(last.id) : null))
-        .catch(() => null)
-        .then((poi) => setStack(poi ? [{ name: 'hub', poi }] : [{ name: 'addPlace' }]));
+      const token = takeLinkToken();
+      (token ? getPoiByQrCode(token).catch(() => null) : Promise.resolve(null))
+        .then((linked) => {
+          if (linked) {
+            linkedPoiRef.current = true;
+            openPoi(linked);
+            return;
+          }
+          return getSavedPlaces()
+            .then(async ([last]) => (last ? getPoi(last.id) : null))
+            .catch(() => null)
+            .then((poi) => setStack(poi ? [{ name: 'hub', poi }] : [{ name: 'addPlace' }]));
+        })
+        .catch(() => setStack([{ name: 'addPlace' }]));
       return;
     }
     // Landing waits for the terms, so the church question below comes after.
     if (landedAs === me.id || me.consentRequired) return;
 
     setLandedAs(me.id);
+    // Signed in already and arriving from a community's link: into it,
+    // joining it (a church asks first, as everywhere).
+    const token = takeLinkToken();
+    if (token) {
+      getPoiByQrCode(token)
+        .then(openPoi)
+        .catch(() => {
+          // A code that is no longer valid: wherever the app would open.
+          const fallback = landingPoi(me);
+          setStack(fallback ? [{ name: 'hub', poi: fallback }] : [{ name: 'addPlace' }]);
+        });
+      return;
+    }
     const poi = landingPoi(me);
     // Signed up while looking at a community as a guest: back into it,
-    // now joining it.
+    // now joining it. One reached by a link wins over the account's own.
     const browsed = guestPoiRef.current;
+    const linked = linkedPoiRef.current;
     guestPoiRef.current = null;
-    if (!poi && browsed) {
+    linkedPoiRef.current = false;
+    if (browsed && (!poi || linked)) {
       openPoi(browsed);
       return;
     }
