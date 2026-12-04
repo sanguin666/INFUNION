@@ -33,6 +33,8 @@ infunion is the app for communities: churches and other places of worship, assoc
 - [Domains and email](#domains-and-email)
 - [Landing page and registration](#landing-page-and-registration)
 
+Decided work waiting on something outside the code (such as turning the store links back on once the apps are published) is in [BACKLOG.md](BACKLOG.md).
+
 ## What the product does
 
 **Member app** (`app/`, Expo / React Native, Android and web):
