@@ -283,7 +283,7 @@ export function PoiShell({
   const footer = (
     <View>
       <AutoTranslateOffer />
-      <View style={styles.tabBar}>
+      <View style={styles.tabBar} accessibilityRole="tablist">
         {tabs.map((tab) => {
           const { icon, label } = describe(tab, t);
           return (
@@ -409,7 +409,7 @@ function TabBarItem({
   return (
     <Pressable
       accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
+      aria-selected={active}
       accessibilityLabel={alert ? `${label}. ${alertType ? alertWord(alertType, t, alert) : typeof alert === 'number' ? t('hub.newCount', { count: alert }) : t('hub.somethingNew')}` : label}
       onPress={onPress}
       style={styles.tabBarItem}

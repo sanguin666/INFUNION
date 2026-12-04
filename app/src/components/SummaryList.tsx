@@ -84,25 +84,31 @@ export function SummaryRow({ lead, title, detail, above, imageUrl, onPress, acce
         )}
       </View>
       {!!imageUrl && <Image source={{ uri: uploadUri(imageUrl) }} style={styles.thumb} resizeMode="cover" />}
-      {accessory ?? (onPress ? <ChevronRightIcon size={20} color={colors.textMuted} /> : null)}
+      {!accessory && onPress ? <ChevronRightIcon size={20} color={colors.textMuted} /> : null}
     </>
   );
-  if (!onPress) {
-    return (
-      <View style={styles.row} accessible accessibilityLabel={accessibilityLabel}>
-        {content}
-      </View>
-    );
-  }
-  return (
+  const main = !onPress ? (
+    <View style={[styles.row, accessory ? styles.grow : null]} accessible accessibilityLabel={accessibilityLabel}>
+      {content}
+    </View>
+  ) : (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       onPress={onPress}
-      style={styles.row}
+      style={[styles.row, accessory ? styles.grow : null]}
     >
       {content}
     </Pressable>
+  );
+  if (!accessory) return main;
+  // The accessory (a bell, say) is a button of its own: it sits beside the
+  // row, never inside it, so screen readers can reach both.
+  return (
+    <View style={styles.row}>
+      {main}
+      {accessory}
+    </View>
   );
 }
 
@@ -135,6 +141,9 @@ const styles = themedStyles(() => ({
     minWidth: 48,
     fontWeight: '800',
     alignSelf: 'flex-start',
+  },
+  grow: {
+    flex: 1,
   },
   text: {
     flex: 1,

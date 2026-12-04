@@ -86,7 +86,7 @@ export function TimesReminderSheet({
               <Pressable
                 key={event.id}
                 accessibilityRole="switch"
-                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 accessibilityLabel={label}
                 onPress={() => onToggle(event.id, !on)}
                 style={[styles.option, index > 0 && styles.optionDivider]}

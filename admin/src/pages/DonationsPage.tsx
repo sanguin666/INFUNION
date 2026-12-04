@@ -194,7 +194,7 @@ function DonationChart({ data }: { data: DailyTotal[] }) {
         <svg
           className="chart-svg"
           viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-          role="img"
+          role="group"
           aria-label={`${t('donations.dailyDonationsTitle')} — ${t('donations.last30Days')}`}
         >
           {ticks.map((t) => (
@@ -230,7 +230,8 @@ function DonationChart({ data }: { data: DailyTotal[] }) {
             height={CHART_H}
             fill="transparent"
             tabIndex={0}
-            aria-label="Chart data — use arrow keys to move between days"
+            role="img"
+            aria-label={t('donations.chartKeys')}
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoverIndex(null)}
             onKeyDown={handleKeyDown}
@@ -239,8 +240,12 @@ function DonationChart({ data }: { data: DailyTotal[] }) {
           />
         </svg>
 
+        {/* What the tooltip shows, read out as the arrow keys move. */}
+        <div className="visually-hidden" aria-live="polite">
+          {hovered ? `${formatDateLong(hovered.date)}: ${formatCurrency(hovered.total)}` : ''}
+        </div>
         {hovered && (
-          <div className="chart-tooltip" style={{ left: `${tooltipLeftPct}%`, top: `${tooltipTopPct}%` }}>
+          <div aria-hidden="true" className="chart-tooltip" style={{ left: `${tooltipLeftPct}%`, top: `${tooltipTopPct}%` }}>
             <div className="chart-tooltip-value">{formatCurrency(hovered.total)}</div>
             <div className="chart-tooltip-label">
               {formatDateLong(hovered.date)} · {hovered.count} {t('donations.giftWord')}
