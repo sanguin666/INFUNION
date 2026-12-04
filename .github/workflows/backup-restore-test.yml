@@ -1,0 +1,134 @@
+name: Backup restore test
+
+# A backup is only proven by a restore. Every Sunday (and on demand) this
+# takes the latest successful "Database backup" run, decrypts its dump into
+# a throwaway Postgres, checks the main tables have rows, and checks the
+# files archive (when there is one) opens. Nothing touches production.
+#
+# Uses the same BACKUP_PASSPHRASE secret as db-backup.yml, and the
+# BACKUP_S3_* secrets when the backups are kept in R2.
+
+on:
+  schedule:
+    - cron: '30 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restore:
+    name: Restore the latest backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: restore
+          POSTGRES_PASSWORD: restore
+          POSTGRES_DB: restore
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U restore"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+      BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      RESTORE_URL: postgresql://restore:restore@127.0.0.1:5432/restore
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Find the latest backup
+        id: find
+        run: |
+          set -euo pipefail
+          if [ -z "$PASSPHRASE" ]; then
+            echo "::error::BACKUP_PASSPHRASE is not set, so there is nothing to restore."
+            exit 1
+          fi
+          if [ -n "$ENDPOINT" ] && [ -n "$BUCKET" ] && [ -n "$AWS_ACCESS_KEY_ID" ]; then
+            echo "source=r2" >> "$GITHUB_OUTPUT"
+          else
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/db-backup.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+            if [ -z "$run" ]; then
+              echo "::error::No successful Database backup run to restore from."
+              exit 1
+            fi
+            echo "source=github" >> "$GITHUB_OUTPUT"
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download from the backup run
+        if: steps.find.outputs.source == 'github'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.find.outputs.run }}
+          github-token: ${{ github.token }}
+          pattern: infunion-*
+          merge-multiple: true
+          path: backup
+
+      - name: Download from R2
+        if: steps.find.outputs.source == 'r2'
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          list=$(aws s3 ls "s3://$BUCKET/production/" --endpoint-url "$ENDPOINT" | awk '{print $4}' | sort)
+          dump=$(echo "$list" | grep '\.dump\.gpg$' | tail -1)
+          files=$(echo "$list" | grep '\.tar\.gz\.gpg$' | tail -1 || true)
+          for name in $dump $files; do
+            aws s3 cp "s3://$BUCKET/production/$name" "backup/$name" --endpoint-url "$ENDPOINT" --only-show-errors
+          done
+
+      - name: Install the Postgres 18 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18
+
+      - name: Restore the database and count rows
+        run: |
+          set -euo pipefail
+          dump=$(ls backup/*.dump.gpg | sort | tail -1)
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --decrypt --output backup.dump "$dump" 3<<<"$PASSPHRASE"
+          /usr/lib/postgresql/18/bin/pg_restore --no-owner --no-acl --exit-on-error -d "$RESTORE_URL" backup.dump
+          psql="/usr/lib/postgresql/18/bin/psql $RESTORE_URL -tA -v ON_ERROR_STOP=1"
+          {
+            echo "### Restored $(basename "$dump")"
+            echo "| Table | Rows |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for table in pois users user_pois announcements events; do
+            rows=$($psql -c "SELECT count(*) FROM \"$table\"")
+            echo "| $table | $rows |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$table" = pois ] || [ "$table" = users ]; then
+              [ "$rows" -gt 0 ] || { echo "::error::Restored database has no rows in $table."; exit 1; }
+            fi
+          done
+          migrations=$($psql -c "SELECT count(*) FROM migrations")
+          echo "| migrations | $migrations |" >> "$GITHUB_STEP_SUMMARY"
+          rm backup.dump
+
+      - name: Open the files archive
+        run: |
+          set -euo pipefail
+          files=$(ls backup/*.tar.gz.gpg 2>/dev/null | sort | tail -1 || true)
+          if [ -z "$files" ]; then
+            echo "Files: no archive in this backup (BACKUP_FILES_TOKEN not set yet, or files are in a bucket)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --decrypt --output files.tar.gz "$files" 3<<<"$PASSPHRASE"
+          count=$(tar -tzf files.tar.gz | wc -l)
+          echo "Files: $(basename "$files") opens, $count file(s)" >> "$GITHUB_STEP_SUMMARY"
+          rm files.tar.gz
