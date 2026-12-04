@@ -321,7 +321,19 @@ figcaption{padding:12px 16px;color:var(--muted)}
 footer{max-width:1080px;margin:0 auto;padding:18px 20px 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
 footer a{color:var(--muted)}
 @media (max-width:860px){
-  .hero,.grid,.extra{grid-template-columns:1fr}
+  .hero,.hero.has-photo,.grid,.extra{grid-template-columns:1fr}
+  .top .in{padding:12px 16px;gap:10px}
+  .logo{width:40px;height:40px}
+  .name{font-size:16px;min-width:0}
+  main{padding:20px 16px 32px}
+  /* One column on phones (Seb, 4 Dec 2026): the text, then the picture, then the join box. */
+  .hero{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-bottom:18px}
+  .hero > div{display:contents}
+  .hero .intro{margin-bottom:16px}
+  .photo{order:1;max-height:420px;margin:0 0 18px}
+  .join{order:2}
+  .grid,.extra{gap:14px}
+  .grid + .grid,#timetable{margin-top:14px}
   .nav a.link{display:none}
   .join .qr,.join .desk{display:none}
   .phone-only{display:block}
