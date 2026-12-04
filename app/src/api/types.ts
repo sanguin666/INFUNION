@@ -57,7 +57,8 @@ export type ModuleType =
   | 'requests'
   | 'mass_intentions'
   | 'daily_readings'
-  | 'messages';
+  | 'messages'
+  | 'remembrance';
 
 export type ActiveModule = {
   id: string;
@@ -206,3 +207,23 @@ export function sendsNotifications(poi: Pick<Poi, 'plan' | 'billingComped'>): bo
   // An older API sends no plan: notifications as before.
   return !poi.plan || poi.plan !== 'basic' || !!poi.billingComped;
 }
+
+/** Someone the community remembers (Seb, 3 Dec 2026). Dates are YYYY-MM-DD. */
+export type RememberedPerson = {
+  id: string;
+  name: string;
+  bornOn: string | null;
+  diedOn: string;
+  photoUrl: string | null;
+  text: string | null;
+  messagesOpen: boolean;
+  messageCount: number;
+};
+
+export type RemembranceMessage = {
+  id: string;
+  authorName: string | null;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+};
