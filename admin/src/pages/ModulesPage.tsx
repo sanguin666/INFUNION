@@ -43,6 +43,7 @@ const MODULES: ModuleInfo[] = [
   { type: 'prayer_requests', name: 'moduleNames.prayerRequests', description: 'billing.descPrayerRequests', intro: 'plans.prI', members: 'plans.prM', team: 'plans.prT', hue: 'prayer', icon: MODULE_ICON.prayer_requests },
   { type: 'daily_readings', name: 'moduleNames.readings', description: 'billing.descReadings', intro: 'plans.rdI', members: 'plans.rdM', team: 'plans.rdT', hue: 'readings', icon: MODULE_ICON.daily_readings },
   { type: 'mass_intentions', name: 'moduleNames.massIntentions', description: 'billing.descMassIntentions', intro: 'plans.miI', members: 'plans.miM', team: 'plans.miT', hue: 'mass', icon: MODULE_ICON.mass_intentions },
+  { type: 'remembrance', name: 'moduleNames.remembrance', description: 'billing.descRemembrance', intro: 'plans.rmI', members: 'plans.rmM', team: 'plans.rmT', hue: 'readings', icon: MODULE_ICON.remembrance },
 ];
 
 const PLAN_ORDER: PlanTier[] = ['basic', 'essentials', 'complete'];
@@ -402,6 +403,7 @@ export function ModulesPage() {
           (Seb, 21 Nov 2026). */}
       <TabBar
         idPrefix="modules"
+        withPanels={false}
         label={t('tabs.label')}
         current={tab}
         onChange={setTab}

@@ -75,7 +75,7 @@ export function PlaceSwitcher({
               <Pressable
                 key={place.id}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isCurrent }}
+                aria-selected={isCurrent}
                 accessibilityLabel={place.name}
                 onPress={() => (isCurrent ? onClose() : onSelect(place))}
                 style={[styles.row, isCurrent && styles.rowCurrent]}

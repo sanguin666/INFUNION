@@ -5,7 +5,7 @@ import type { SiteData, SiteSlot } from './community-site.service.js';
 import { fill, siteLocale, siteStrings, type SiteStrings } from './site-strings.js';
 
 /** The community's colour, as in the app (app/src/theme/theme.ts). */
-const ACCENTS: Record<string, { primary: string; strong: string; soft: string }> = {
+export const ACCENTS: Record<string, { primary: string; strong: string; soft: string }> = {
   purple: { primary: '#6C4FD9', strong: '#5638C7', soft: '#ECE8FC' },
   ocean: { primary: '#1F6FD1', strong: '#1557A8', soft: '#E3EEFB' },
   forest: { primary: '#2E8B57', strong: '#1E6B41', soft: '#E2F3E9' },
@@ -33,7 +33,7 @@ function paragraphs(text: string | null | undefined): string {
     .join('');
 }
 
-function initials(name: string): string {
+export function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => w.length > 2 || /^[A-ZÁÉÍÓÚ]/.test(w));
   return (words.length ? words : name.split(/\s+/))
     .slice(0, 3)

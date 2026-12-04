@@ -9,6 +9,8 @@ import { ServiceRequestStatus, ServiceRequestType } from '../service-requests/en
  */
 const TEXTS = {
   en: {
+    anniversaryYears: '{name} died {years} years ago today. We remember them.',
+    anniversaryOne: 'One year ago today, {name} died. We remember them.',
     live: 'Live now: {title}',
     readingsReady: 'Today’s readings are here.',
     inOneHour: 'In 1 hour: {title}',
@@ -25,6 +27,8 @@ const TEXTS = {
     bizumReceived: 'The team received your Bizum of {amount}. Thank you!',
   },
   es: {
+    anniversaryYears: 'Hoy hace {years} años que nos dejó {name}. Su recuerdo sigue con nosotros.',
+    anniversaryOne: 'Hoy hace un año que nos dejó {name}. Su recuerdo sigue con nosotros.',
     live: 'En directo: {title}',
     readingsReady: 'Ya están las lecturas de hoy.',
     inOneHour: 'Dentro de 1 hora: {title}',
@@ -41,6 +45,8 @@ const TEXTS = {
     bizumReceived: 'El equipo ha recibido tu Bizum de {amount}. ¡Gracias!',
   },
   fr: {
+    anniversaryYears: 'Il y a {years} ans aujourd’hui, {name} nous quittait. Nous gardons son souvenir.',
+    anniversaryOne: 'Il y a un an aujourd’hui, {name} nous quittait. Nous gardons son souvenir.',
     live: 'En direct : {title}',
     readingsReady: 'Les lectures du jour sont disponibles.',
     inOneHour: 'Dans 1 heure : {title}',
@@ -57,6 +63,8 @@ const TEXTS = {
     bizumReceived: 'L’équipe a bien reçu votre Bizum de {amount}. Merci !',
   },
   va: {
+    anniversaryYears: 'Hui fa {years} anys que ens va deixar {name}. El seu record continua amb nosaltres.',
+    anniversaryOne: 'Hui fa un any que ens va deixar {name}. El seu record continua amb nosaltres.',
     live: 'En directe: {title}',
     readingsReady: 'Ja estan les lectures de hui.',
     inOneHour: 'D’ací a 1 hora: {title}',
@@ -73,6 +81,8 @@ const TEXTS = {
     bizumReceived: 'L’equip ha rebut el teu Bizum de {amount}. Gràcies!',
   },
   ca: {
+    anniversaryYears: 'Avui fa {years} anys que ens va deixar {name}. El seu record continua amb nosaltres.',
+    anniversaryOne: 'Avui fa un any que ens va deixar {name}. El seu record continua amb nosaltres.',
     live: 'En directe: {title}',
     readingsReady: 'Ja estan les lectures de avui.',
     inOneHour: 'D’aquí a 1 hora: {title}',
@@ -89,6 +99,8 @@ const TEXTS = {
     bizumReceived: 'L’equip ha rebut el teu Bizum de {amount}. Gràcies!',
   },
   gl: {
+    anniversaryYears: 'Hoxe fai {years} anos que nos deixou {name}. O seu recordo segue connosco.',
+    anniversaryOne: 'Hoxe fai un ano que nos deixou {name}. O seu recordo segue connosco.',
     live: 'En directo: {title}',
     readingsReady: 'Xa están as lecturas de hoxe.',
     inOneHour: 'Dentro de 1 hora: {title}',
@@ -105,6 +117,8 @@ const TEXTS = {
     bizumReceived: 'O equipo recibiu o teu Bizum de {amount}. Grazas!',
   },
   pt: {
+    anniversaryYears: 'Faz hoje {years} anos que {name} nos deixou. A sua memória continua connosco.',
+    anniversaryOne: 'Faz hoje um ano que {name} nos deixou. A sua memória continua connosco.',
     live: 'Em direto: {title}',
     readingsReady: 'As leituras de hoje já estão disponíveis.',
     inOneHour: 'Daqui a 1 hora: {title}',

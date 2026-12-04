@@ -21,4 +21,7 @@ export enum ModuleType {
   // Messages: the office writes to one member in particular, who gets a
   // notification and can answer in the place's Messages section.
   MESSAGES = 'messages',
+  // In memory (Seb, 3 Dec 2026): the community remembers people who have
+  // died; members leave them a few words, and are told on the anniversary.
+  REMEMBRANCE = 'remembrance',
 }

@@ -222,7 +222,7 @@ export class PhoneAuthService {
       { consumedAt: now },
     );
 
-    const code = String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, '0');
+    const code = this.reviewerCode(target) ?? String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, '0');
     await this.codesRepository.save(
       this.codesRepository.create({
         ...target,
@@ -231,6 +231,22 @@ export class PhoneAuthService {
       }),
     );
     return code;
+  }
+
+  /**
+   * The app store reviewers' sign-in (launch checklist item 29). Apple and
+   * Google need a login that works without access to an inbox or phone, and
+   * the demo sign-in is off in production. REVIEW_ACCOUNT_EMAIL and
+   * REVIEW_ACCOUNT_CODE (6 digits) make that one address always get that
+   * one code; every other rule stays (one use, expiry, throttling). Off
+   * unless both are set. Any other address gets a random code as usual.
+   */
+  private reviewerCode(target: CodeTarget): string | null {
+    const email = this.configService.get<string>('REVIEW_ACCOUNT_EMAIL')?.trim();
+    const code = this.configService.get<string>('REVIEW_ACCOUNT_CODE')?.trim();
+    if (!email || !code || !('email' in target)) return null;
+    if (!new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code)) return null;
+    return normalizeEmail(email) === target.email ? code : null;
   }
 
   /** Accepts `code` for `target` exactly once, or throws. */

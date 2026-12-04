@@ -8,6 +8,7 @@ import { lastPlace } from './layout/placeSwitcher';
 import { DashboardLayout } from './layout/DashboardLayout';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { EventsPage } from './pages/EventsPage';
+import { RemembrancePage } from './pages/RemembrancePage';
 import { LivestreamsPage } from './pages/LivestreamsPage';
 import { PrayerRequestsPage } from './pages/PrayerRequestsPage';
 import { CommunityPage } from './pages/CommunityPage';
@@ -118,6 +119,7 @@ function AppRoutes() {
         <Route path="readings" element={<ReadingsPage />} />
         <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="livestreams" element={<LivestreamsPage />} />
+        <Route path="remembrance" element={<RemembrancePage />} />
         <Route path="prayer-requests" element={<PrayerRequestsPage />} />
         <Route path="community" element={<CommunityPage />} />
         <Route path="members" element={<MembersPage />} />

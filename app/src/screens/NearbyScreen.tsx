@@ -143,7 +143,7 @@ export function NearbyScreen({ origin, query, onOpenPlace, onFindNearby, onBack 
             <Pressable
               key={option}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              aria-selected={on}
               onPress={() => setMode(option)}
               style={[styles.segmentItem, on && styles.segmentItemOn]}
             >
@@ -163,7 +163,7 @@ export function NearbyScreen({ origin, query, onOpenPlace, onFindNearby, onBack 
               <Pressable
                 key={type ?? 'all'}
                 accessibilityRole="button"
-                accessibilityState={{ selected: on }}
+                aria-selected={on}
                 onPress={() => setKind(type)}
                 style={[styles.chip, on && styles.chipOn]}
               >

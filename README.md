@@ -382,7 +382,7 @@ The API can run as several copies behind Railway's load balancer:
 - `GET /health` answers 200 only when the copy reaches its database.
 - Copies × `DB_POOL_SIZE` (default 10) must stay under Postgres's `max_connections`.
 
-**Backups**: `.github/workflows/db-backup.yml` dumps the production database every night to a separate R2 bucket and keeps 30 days; secrets and restore steps are at the top of the file.
+**Backups**: `.github/workflows/db-backup.yml` dumps the production database every night to a separate R2 bucket and keeps 30 days; secrets and restore steps are at the top of the file. While files are still on the Railway volume, the same run downloads them from `GET /backup/files.tar.gz` (locked by `BACKUP_TOKEN` on the API, `BACKUP_FILES_TOKEN` on GitHub) and keeps them encrypted next to the dump. `.github/workflows/backup-restore-test.yml` restores the latest backup into a throwaway Postgres every Sunday and checks the tables have rows and the files archive opens.
 
 **Privacy**: a daily sweep deletes member accounts unused for 24 months, old codes and old journal entries (`backend/src/privacy/`).
 

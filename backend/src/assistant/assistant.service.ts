@@ -174,6 +174,7 @@ export class AssistantService {
         'mass_intentions',
         `Mass intentions: ask for a Mass to be offered for someone${poi.massIntentionOffering ? ` (suggested offering ${poi.massIntentionOffering} €)` : ''}`,
       ],
+      [ModuleType.REMEMBRANCE, 'remembrance', 'In memory: people of the community who have died, where members can leave a few words'],
     ];
     return Object.fromEntries(all.filter(([type]) => !type || live.has(type)).map(([, key, text]) => [key, text]));
   }

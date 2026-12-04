@@ -121,6 +121,14 @@ export function HeartIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
   );
 }
 
+export function FlowerIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M12 21v-7M12 14c-3 0-5-2-5-5 2 0 4 1 5 3 1-2 3-3 5-3 0 3-2 5-5 5zM12 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 21h8" />
+    </Svg>
+  );
+}
+
 export function CandleIcon({ size = 24, color = '#FFFFFF' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

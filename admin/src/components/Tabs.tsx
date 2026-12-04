@@ -37,12 +37,19 @@ export function TabBar<K extends string>({
   onChange,
   label,
   idPrefix,
+  withPanels = true,
 }: {
   tabs: TabItem<K>[];
   current: K;
   onChange: (key: K) => void;
   label: string;
   idPrefix: string;
+  /**
+   * False on a page that draws its content itself instead of in TabPanels:
+   * then no tab points at a panel that doesn't exist (screen readers would
+   * announce a broken link).
+   */
+  withPanels?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -71,7 +78,7 @@ export function TabBar<K extends string>({
             type="button"
             role="tab"
             id={`${idPrefix}-tab-${tab.key}`}
-            aria-controls={`${idPrefix}-panel-${tab.key}`}
+            aria-controls={withPanels ? `${idPrefix}-panel-${tab.key}` : undefined}
             aria-selected={selected}
             tabIndex={selected ? 0 : -1}
             className={`tab ${selected ? 'tab-selected' : ''}`}
