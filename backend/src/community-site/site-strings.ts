@@ -7,6 +7,10 @@ export type SiteStrings = {
   joinBody: string;
   openApp: string;
   openAppNote: string;
+  /** Until the store apps are out: the phone note under "Open in the app". */
+  openWebNote: string;
+  /** Until the store apps are out: the computer link in place of the store badges. */
+  openWebDesk: string;
   appStore: string;
   googlePlay: string;
   timetable: string;
@@ -43,6 +47,8 @@ const en: SiteStrings = {
   joinBody: 'Scan with your phone: news, timetable, requests and contributions in one place. Free.',
   openApp: 'Open in the app',
   openAppNote: 'Free on iPhone and Android, it takes you straight to {name}.',
+  openWebNote: 'Free, nothing to install: for now it opens {name} in your browser, until the app reaches the App Store and Google Play.',
+  openWebDesk: 'For now, open it in this browser (App Store and Google Play coming soon)',
   appStore: 'Download on the',
   googlePlay: 'Get it on',
   timetable: 'Weekly timetable',
@@ -79,6 +85,8 @@ const es: SiteStrings = {
   joinBody: 'Escanea con tu móvil: noticias, horarios, solicitudes y aportaciones en un solo lugar. Gratis.',
   openApp: 'Abrir en la app',
   openAppNote: 'Gratis en iPhone y Android, te lleva directamente a {name}.',
+  openWebNote: 'Gratis y sin instalar nada: por ahora abre {name} en tu navegador, hasta que la app llegue a App Store y Google Play.',
+  openWebDesk: 'Por ahora, ábrela en este navegador (pronto en App Store y Google Play)',
   appStore: 'Descárgala en',
   googlePlay: 'Disponible en',
   timetable: 'Horario semanal',
@@ -115,6 +123,8 @@ const fr: SiteStrings = {
   joinBody: 'Scannez avec votre téléphone : actualités, horaires, demandes et contributions au même endroit. Gratuit.',
   openApp: 'Ouvrir dans l’app',
   openAppNote: 'Gratuite sur iPhone et Android, elle vous mène directement à {name}.',
+  openWebNote: 'Gratuite, rien à installer : pour l’instant elle ouvre {name} dans votre navigateur, en attendant l’App Store et Google Play.',
+  openWebDesk: 'Pour l’instant, ouvrez-la dans ce navigateur (bientôt sur l’App Store et Google Play)',
   appStore: 'Télécharger dans',
   googlePlay: 'Disponible sur',
   timetable: 'Horaires de la semaine',
@@ -151,6 +161,8 @@ const va: SiteStrings = {
   joinBody: 'Escaneja amb el mòbil: notícies, horaris, sol·licituds i aportacions en un sol lloc. Gratis.',
   openApp: 'Obri en l’app',
   openAppNote: 'Gratis en iPhone i Android, et porta directament a {name}.',
+  openWebNote: 'Gratis i sense instal·lar res: de moment obri {name} en el teu navegador, fins que l’app arribe a l’App Store i a Google Play.',
+  openWebDesk: 'De moment, obri-la en este navegador (prompte a l’App Store i a Google Play)',
   appStore: 'Descarrega-la en',
   googlePlay: 'Disponible en',
   timetable: 'Horari setmanal',
@@ -185,6 +197,8 @@ const ca: SiteStrings = {
   ...va,
   openApp: 'Obre a l’app',
   openAppNote: 'Gratis a iPhone i Android, et porta directament a {name}.',
+  openWebNote: 'Gratis i sense instal·lar res: de moment obre {name} al teu navegador, fins que l’app arribi a l’App Store i a Google Play.',
+  openWebDesk: 'De moment, obre-la en aquest navegador (aviat a l’App Store i a Google Play)',
   join: 'Uneix-te a l’app',
   opens: 'obre {when}',
   today: 'Avui',
@@ -205,6 +219,8 @@ const gl: SiteStrings = {
   joinBody: 'Escanea co teu móbil: novas, horarios, solicitudes e achegas nun só lugar. De balde.',
   openApp: 'Abrir na app',
   openAppNote: 'De balde en iPhone e Android, lévate directamente a {name}.',
+  openWebNote: 'De balde e sen instalar nada: polo de agora abre {name} no teu navegador, ata que a app chegue á App Store e a Google Play.',
+  openWebDesk: 'Polo de agora, ábrea neste navegador (proximamente na App Store e en Google Play)',
   appStore: 'Descárgaa en',
   googlePlay: 'Dispoñible en',
   timetable: 'Horario semanal',
@@ -241,6 +257,8 @@ const pt: SiteStrings = {
   joinBody: 'Leia com o telemóvel: notícias, horários, pedidos e contribuições num só lugar. Grátis.',
   openApp: 'Abrir na app',
   openAppNote: 'Grátis em iPhone e Android, leva-o diretamente a {name}.',
+  openWebNote: 'Grátis e sem instalar nada: por agora abre {name} no seu navegador, até a app chegar à App Store e ao Google Play.',
+  openWebDesk: 'Por agora, abra-a neste navegador (brevemente na App Store e no Google Play)',
   appStore: 'Descarregar na',
   googlePlay: 'Disponível no',
   timetable: 'Horário semanal',
