@@ -364,6 +364,7 @@ export class SuperadminService {
         suspendedAt: poi.suspendedAt ?? null,
         closesAt: poi.closesAt ?? null,
         closedAt: poi.closedAt ?? null,
+        awaitingApproval: poi.awaitingApproval,
         billing,
         members: row?.members ?? 0,
         admins: row?.admins ?? 0,
@@ -404,6 +405,10 @@ export class SuperadminService {
         closingReason: poi.closingReason ?? null,
         closesAt: poi.closesAt ?? null,
         closedAt: poi.closedAt ?? null,
+        // Express sign-up (Seb, 5 Dec 2026): hidden until approved; and
+        // whether its team went through the first sign-in setup steps.
+        awaitingApproval: poi.awaitingApproval,
+        setupDoneAt: poi.setupDoneAt ?? null,
       },
       memberCount,
       admins: admins.map((m) => ({
@@ -440,6 +445,16 @@ export class SuperadminService {
     Object.assign(poi, dto);
     await this.pois.save(poi);
     await this.log(actor, 'poi.update', poi, { fields: changed });
+    return this.community(poiId);
+  }
+
+  // "Run setup again" (Seb, 5 Dec 2026): its admin opens on the setup
+  // steps at their next visit, e.g. a community made before they existed.
+  async setupAgain(actor: Actor, poiId: string) {
+    const poi = await this.findPoi(poiId);
+    poi.setupDoneAt = null;
+    await this.pois.save(poi);
+    await this.log(actor, 'poi.setupAgain', poi);
     return this.community(poiId);
   }
 
@@ -498,6 +513,26 @@ export class SuperadminService {
     if (!r.documentCheckedAt) throw new BadRequestException('document_not_checked');
     let poi: Poi;
     let admin: { userId: string; email: string; temporaryPassword: string | null };
+    // Express sign-up (Seb, 5 Dec 2026): the community and its admin exist
+    // since the sign-up; approving shows it to everyone.
+    if (r.poiId && !r.existingPoiId) {
+      poi = await this.findPoi(r.poiId);
+      if (dto.type) poi.type = dto.type;
+      poi.awaitingApproval = false;
+      poi.legalName = r.legalName || poi.legalName;
+      poi.legalTaxId = r.taxId || poi.legalTaxId;
+      if (!poi.legalAddress && poi.address) poi.legalAddress = [poi.address, [poi.postalCode, poi.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      await this.pois.save(poi);
+      const paid = RegistrationsService.paidPlan(r);
+      if (dto.offerPlan && paid) await this.billing.offerPlan(poi.id, paid);
+      await this.registrations.markApproved(r, poi.id, actor.identity.email, null, true);
+      await this.log(actor, 'registration.approve', poi, { email: r.email, plan: r.plan, express: true });
+      return {
+        registration: await this.registrations.detail(id),
+        admin: { userId: '', email: r.email, temporaryPassword: null },
+        emailsDelivered: this.registrations.emailsDelivered,
+      };
+    }
     if (r.existingPoiId) {
       poi = await this.findPoi(r.existingPoiId);
       admin = await this.grantAdmin(poi, r.email, r.firstName);

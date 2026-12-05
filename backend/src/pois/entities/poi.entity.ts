@@ -317,6 +317,19 @@ export class Poi {
   @Column('varchar', { name: 'membership_period', length: 10, nullable: true })
   membershipPeriod?: MembershipPeriod | null;
 
+  // Express sign-up (Seb, 5 Dec 2026): a community made from the landing's
+  // one-screen form opens its admin at once but stays out of sight (no
+  // map, search, sitemap, public page, join or pay page) until the
+  // superadmin has checked its documents and approved it.
+  @Column({ name: 'awaiting_approval', default: false })
+  awaitingApproval!: boolean;
+
+  // When its team finished (or skipped) the first sign-in setup steps.
+  // null: the admin opens on the setup steps. Every community older than
+  // the setup steps was marked done by the migration.
+  @Column({ name: 'setup_done_at', type: 'timestamptz', nullable: true })
+  setupDoneAt?: Date | null;
+
   @OneToMany(() => UserPoi, (membership) => membership.poi)
   members!: Relation<UserPoi>[];
 

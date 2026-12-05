@@ -4,7 +4,8 @@ import { listRegistrations, type RegistrationFilter, type RegistrationRow } from
 import { useI18n } from '../i18n/I18nContext';
 import { useSa } from './format';
 
-const FILTERS: RegistrationFilter[] = ['open', 'approved', 'declined', 'withdrawn', 'all'];
+// "Not finished": express sign-ups whose documents have not come yet (Seb, 5 Dec 2026).
+const FILTERS: RegistrationFilter[] = ['open', 'started', 'approved', 'declined', 'withdrawn', 'all'];
 
 /** Places that registered from the landing (Seb, 30 Oct 2026), oldest waiting first. */
 export function SuperadminRegistrationsPage() {
@@ -26,6 +27,9 @@ export function SuperadminRegistrationsPage() {
     if (row.status === 'declined') return { text: s('registrations.declined'), level: 'warn' };
     if (row.status === 'withdrawn') return { text: s('registrations.withdrawn'), level: row.poiId ? 'warn' : 'ok' };
     if (row.status === 'question') return { text: s('registrations.question'), level: 'warn' };
+    if (row.status === 'started') {
+      return { text: row.remindersSent ? s('registrations.reminded', { n: row.remindersSent }) : s('registrations.notSent'), level: 'warn' };
+    }
     return row.warnings ? { text: s('registrations.warnings', { n: row.warnings }), level: 'warn' } : { text: s('registrations.allClear'), level: 'ok' };
   }
 
@@ -78,7 +82,7 @@ export function SuperadminRegistrationsPage() {
                           <Link to={row.id} className="sa-row-link">
                             {row.placeName}
                           </Link>
-                          <span className="sa-sub">{row.claim ? s('registrations.claim') : row.city}</span>
+                          <span className="sa-sub">{row.claim ? s('registrations.claim') : row.city}{row.express ? ` · ${s('registrations.expressTag')}` : ''}</span>
                         </td>
                         <td>{t(`location.kind_${row.type}`)}</td>
                         <td>{planLabel(row.plan)}</td>
