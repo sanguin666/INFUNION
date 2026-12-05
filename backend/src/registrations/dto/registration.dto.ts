@@ -174,6 +174,99 @@ export class CreateRegistrationDto {
   signedName!: string;
 }
 
+/**
+ * The landing's one-screen sign-up (Seb, 5 Dec 2026): as few questions as
+ * possible, so as many people as possible get in. The legal name, tax ID
+ * and document come later, from the admin ("Go live").
+ */
+export class ExpressRegistrationDto {
+  @IsString()
+  @IsNotEmpty()
+  emailToken!: string;
+
+  @IsOptional()
+  @IsString()
+  homepage?: string;
+
+  @trimmed()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  placeName!: string;
+
+  @IsEnum(PoiType)
+  type!: PoiType;
+
+  @trimmed()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  city!: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z]{2}$/)
+  country?: string;
+
+  @IsEnum(Language)
+  language!: Language;
+
+  @trimmed()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  firstName!: string;
+
+  // Required for a new account; an existing one keeps its own.
+  @IsOptional()
+  @IsString()
+  @Length(8, 200)
+  password?: string;
+
+  // The plan card clicked on the landing, if any.
+  @IsOptional()
+  @IsEnum(PlanTier)
+  plan?: PlanTier;
+
+  @IsOptional()
+  @IsEnum(BillingInterval)
+  billingInterval?: BillingInterval;
+
+  // One box (Seb, 5 Dec 2026): terms, data processing agreement, privacy,
+  // being allowed to register it, and, for a place of worship, the
+  // religious data consent.
+  @yes()
+  @IsBoolean()
+  @Equals(true)
+  acceptAll!: boolean;
+}
+
+// "Go live" in the admin: what the superadmin checks before the community appears.
+export class SubmitDocumentsDto {
+  @trimmed()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(160)
+  legalName!: string;
+
+  @trimmed()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(30)
+  taxId!: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() ? value.trim().toUpperCase() : undefined))
+  @Matches(/^[A-Z]{2}$/)
+  country?: string;
+
+  @IsOptional()
+  @optional()
+  @IsString()
+  @MaxLength(80)
+  lastName?: string;
+}
+
 // The 14-day withdrawal: the email the request was sent with, its code.
 export class WithdrawDto {
   @trimmed()
@@ -228,6 +321,6 @@ export class DeclineRegistrationDto {
 
 export class RegistrationListQuery {
   @IsOptional()
-  @IsIn(['open', 'approved', 'declined', 'withdrawn', 'all'])
-  status?: 'open' | 'approved' | 'declined' | 'withdrawn' | 'all';
+  @IsIn(['open', 'started', 'approved', 'declined', 'withdrawn', 'all'])
+  status?: 'open' | 'started' | 'approved' | 'declined' | 'withdrawn' | 'all';
 }

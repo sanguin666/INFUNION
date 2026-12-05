@@ -1,3 +1,4 @@
+import { IsBoolean } from 'class-validator';
 import {
   BadRequestException,
   Body,
@@ -32,6 +33,11 @@ import { PoiAdminGuard } from '../auth/guards/poi-admin.guard.js';
 // PoisModule can't import AuthModule without a circular dependency
 // (AuthModule -> UserPoisModule -> PoisModule already), so any
 // admin-gated mutation on a POI's own fields lives out here instead.
+class UpdateSetupDto {
+  @IsBoolean()
+  done!: boolean;
+}
+
 @Controller('pois/:poiId')
 export class PoiSettingsController {
   constructor(private readonly poisService: PoisService) {}
@@ -57,6 +63,14 @@ export class PoiSettingsController {
   @UseGuards(JwtAuthGuard, PoiAdminGuard)
   updateMenuOrder(@Param('poiId') poiId: string, @Body() dto: UpdateMenuOrderDto) {
     return this.poisService.update(poiId, dto);
+  }
+
+  // The first sign-in setup steps (Seb, 5 Dec 2026): finished or skipped
+  // ({ done: true }), or to be shown again ({ done: false }).
+  @Patch('setup')
+  @UseGuards(JwtAuthGuard, PoiAdminGuard)
+  updateSetup(@Param('poiId') poiId: string, @Body() dto: UpdateSetupDto) {
+    return this.poisService.update(poiId, { setupDoneAt: dto.done ? new Date() : null });
   }
 
   // Who the place's tax receipts are issued by — see Poi.legalName.

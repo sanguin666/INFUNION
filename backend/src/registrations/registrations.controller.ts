@@ -2,7 +2,7 @@ import { Body, Controller, HttpCode, Post, Req, UploadedFile, UseInterceptors } 
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { documentUploadOptions } from '../common/upload/private-storage.js';
-import { CreateRegistrationDto, RegistrationCodeDto, RegistrationVerifyDto, WithdrawDto } from './dto/registration.dto.js';
+import { CreateRegistrationDto, ExpressRegistrationDto, RegistrationCodeDto, RegistrationVerifyDto, WithdrawDto } from './dto/registration.dto.js';
 import { RegistrationsService } from './registrations.service.js';
 
 /**
@@ -36,6 +36,13 @@ export class RegistrationsController {
   @HttpCode(200)
   withdraw(@Body() dto: WithdrawDto) {
     return this.registrations.withdraw(dto.email, dto.code, dto.reason);
+  }
+
+  // The one-screen sign-up (Seb, 5 Dec 2026): the community and its admin
+  // exist at once; the answer signs the admin in.
+  @Post('express')
+  express(@Body() dto: ExpressRegistrationDto, @Req() request: Request) {
+    return this.registrations.express(dto, request.ip ?? null, request.get('user-agent') ?? null);
   }
 
   // Multipart: the form's fields plus `document` (a PDF or a photo).

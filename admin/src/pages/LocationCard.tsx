@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type MutableRefObject } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { geocode, updatePoiLocation, type GeocodeResult } from '../api/placesMap';
 import { dotSvg } from '../placeKinds';
@@ -10,6 +10,8 @@ const PinMap = lazy(() => import('../components/PinMap'));
 type Props = {
   poi: Poi;
   onSaved: (poi: Poi) => void;
+  /** In the setup steps: their Continue saves the card, which has no button of its own. */
+  saveRef?: MutableRefObject<(() => Promise<boolean>) | null>;
 };
 
 /**
@@ -20,7 +22,7 @@ type Props = {
  * dragged onto the entrance. The kind of place only shows here: it is
  * set when the community is created, and only the superadmin changes it.
  */
-export function LocationCard({ poi, onSaved }: Props) {
+export function LocationCard({ poi, onSaved, saveRef }: Props) {
   const { t, language } = useI18n();
   const type = poi.type;
   const [address, setAddress] = useState(poi.address ?? '');
@@ -72,7 +74,7 @@ export function LocationCard({ poi, onSaved }: Props) {
     setSaved(false);
   }
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setSaving(true);
     setSaveError(null);
     setSaved(false);
@@ -87,12 +89,15 @@ export function LocationCard({ poi, onSaved }: Props) {
       });
       onSaved(updated);
       setSaved(true);
+      return true;
     } catch {
       setSaveError(t('location.saveError'));
+      return false;
     } finally {
       setSaving(false);
     }
   }
+  if (saveRef) saveRef.current = save;
 
   return (
     <div className="card">
@@ -179,9 +184,11 @@ export function LocationCard({ poi, onSaved }: Props) {
         {latitude === null ? t('location.noPin') : t('location.mapHelp')}
       </p>
       <div className="card-actions">
-        <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void save()}>
-          {saving ? t('location.saving') : t('location.save')}
-        </button>
+        {!saveRef && (
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void save()}>
+            {saving ? t('location.saving') : t('location.save')}
+          </button>
+        )}
         {latitude !== null && (
           <button
             type="button"

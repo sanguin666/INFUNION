@@ -11,8 +11,16 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { InjectRepository } from '@nestjs/typeorm';
-import { In, LessThan, MoreThan, Not, Repository } from 'typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import * as bcrypt from 'bcryptjs';
+import { DataSource, In, IsNull, LessThan, MoreThan, Not, Repository } from 'typeorm';
+import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { runExclusive } from '../common/locks/run-exclusive.js';
+import { MemberRole } from '../common/enums/member-role.enum.js';
+import { BillingInterval } from '../common/enums/billing-interval.enum.js';
+import { UserPoi } from '../user-pois/entities/user-poi.entity.js';
+import { ModuleBillingService } from '../active-modules/module-billing.service.js';
 import { PhoneAuthService, normalizeEmail } from '../auth/phone-auth.service.js';
 import { EmailSender, type EmailMessage } from '../auth/email/email-sender.js';
 import { SignedUrlService } from '../common/signed-url/signed-url.service.js';
@@ -26,7 +34,7 @@ import { User } from '../users/entities/user.entity.js';
 import { signedPrivateFileUrl } from '../private-files/private-files.controller.js';
 import { PlaceRegistration } from './entities/place-registration.entity.js';
 import { RegistrationBlock } from './entities/registration-block.entity.js';
-import type { CreateRegistrationDto } from './dto/registration.dto.js';
+import type { CreateRegistrationDto, ExpressRegistrationDto, SubmitDocumentsDto } from './dto/registration.dto.js';
 import {
   BlockKind,
   MAX_REQUESTS_PER_IP_PER_DAY,
@@ -45,6 +53,9 @@ import {
 import {
   declinedEmail,
   newRequestEmail,
+  newSignUpEmail,
+  reminderEmail,
+  welcomeEmail,
   questionEmail,
   readyEmail,
   receivedEmail,
@@ -55,6 +66,10 @@ import {
 const EMAIL_TOKEN_AUDIENCE = 'infunion-registration';
 const WORSHIP = [PoiType.CHURCH, PoiType.MOSQUE, PoiType.SYNAGOGUE, PoiType.OTHER_WORSHIP];
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+// Reminders while the documents are missing (Seb, 5 Dec 2026): a day after
+// the sign-up, then a week after it. Never more.
+export const REMINDER_AFTER_DAYS = [1, 7];
 
 export type UploadedDocument = { filename: string; originalname: string };
 
@@ -85,8 +100,9 @@ export type RegistrationCheck = {
  * creates places.
  */
 @Injectable()
-export class RegistrationsService {
+export class RegistrationsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('Registrations');
+  private reminderTimer?: NodeJS.Timeout;
 
   constructor(
     @InjectRepository(PlaceRegistration) private readonly registrations: Repository<PlaceRegistration>,
@@ -99,7 +115,23 @@ export class RegistrationsService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly signedUrls: SignedUrlService,
+    @InjectRepository(UserPoi) private readonly memberships: Repository<UserPoi>,
+    private readonly billing: ModuleBillingService,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
+
+  onModuleInit(): void {
+    if (this.config.get<string>('NODE_ENV') === 'test') return;
+    this.reminderTimer = setInterval(() => {
+      runExclusive(this.dataSource, 'registration-reminders', () => this.sendReminders()).catch((error: Error) =>
+        this.logger.error(`Registration reminders failed: ${error.message}`),
+      );
+    }, HOUR_MS);
+  }
+
+  onModuleDestroy(): void {
+    if (this.reminderTimer) clearInterval(this.reminderTimer);
+  }
 
   // ------------------------------------------------------------------ public
 
@@ -240,6 +272,253 @@ export class RegistrationsService {
     await fileStore().remove('private', `registrations/${document.filename}`).catch(() => undefined);
   }
 
+  // ------------------------------------------------------------------ express sign-up
+
+  /**
+   * The landing's one-screen sign-up (Seb, 5 Dec 2026): the community and
+   * its admin account exist at once, the admin is signed in, and the
+   * community stays hidden (awaitingApproval) until its documents are
+   * checked. The plan clicked on the landing starts its free month now.
+   */
+  async express(dto: ExpressRegistrationDto, ip: string | null, userAgent: string | null) {
+    if (dto.homepage) return { ok: true };
+    const email = await this.emailFromToken(dto.emailToken);
+    await this.assertEmailAllowed(email);
+    if (ip) {
+      const today = await this.registrations.count({ where: { ip, createdAt: MoreThan(new Date(Date.now() - DAY_MS)) } });
+      if (today >= MAX_REQUESTS_PER_IP_PER_DAY) throw new HttpException('too_many_requests', HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    let user = await this.users
+      .createQueryBuilder('u')
+      .addSelect('u.passwordHash')
+      .where('lower(u.email) = :email', { email })
+      .getOne();
+    if (user?.isSuperadmin) throw new BadRequestException('superadmin_cannot_be_admin');
+    if (!user || !user.passwordHash) {
+      if (!dto.password) throw new BadRequestException('password_required');
+      const passwordHash = await bcrypt.hash(dto.password, 12);
+      if (user) {
+        await this.users.update(user.id, { passwordHash });
+      } else {
+        user = await this.users.save(this.users.create({ email, firstName: dto.firstName, passwordHash, language: dto.language }));
+      }
+    }
+
+    const worship = WORSHIP.includes(dto.type);
+    const poi = await this.pois.save(
+      this.pois.create({
+        name: dto.placeName.trim(),
+        type: dto.type,
+        language: dto.language,
+        city: dto.city,
+        qrCodeToken: randomUUID(),
+        awaitingApproval: true,
+        setupDoneAt: null,
+        billingInterval: dto.billingInterval ?? BillingInterval.YEARLY,
+      }),
+    );
+    await this.memberships.save(this.memberships.create({ user: { id: user.id }, poi: { id: poi.id }, role: MemberRole.ADMIN }));
+    await this.billing.switchOnPlanModules(poi.id);
+    const plan = dto.plan ?? PlanTier.ESSENTIALS;
+    if (plan !== PlanTier.BASIC) {
+      await this.billing.startTrial(poi.id, plan).catch((error: Error) => this.logger.warn(`No free month for ${poi.name}: ${error.message}`));
+    }
+
+    const now = new Date();
+    const saved = await this.registrations.save(
+      this.registrations.create({
+        status: RegistrationStatus.STARTED,
+        placeName: poi.name,
+        type: dto.type,
+        address: '',
+        postalCode: '',
+        city: dto.city,
+        country: dto.country ?? 'ES',
+        language: dto.language,
+        website: null,
+        legalName: '',
+        taxId: '',
+        documentPath: null,
+        documentName: null,
+        firstName: dto.firstName,
+        lastName: user.lastName ?? '',
+        role: '',
+        email,
+        phone: null,
+        plan,
+        billingInterval: poi.billingInterval,
+        termsVersion: PLACE_TERMS_VERSION,
+        dpaVersion: PLACE_DPA_VERSION,
+        religiousDataAgreed: worship,
+        signedName: dto.firstName,
+        signedAt: now,
+        ip,
+        userAgent: userAgent?.slice(0, 300) ?? null,
+        poiId: poi.id,
+      }),
+    );
+
+    await this.send(
+      welcomeEmail({
+        email,
+        firstName: dto.firstName,
+        placeName: poi.name,
+        language: dto.language,
+        date: now.toISOString().slice(0, 10),
+        terms: PLACE_TERMS_VERSION,
+        dpa: PLACE_DPA_VERSION,
+        dashboardUrl: this.dashboardUrl(),
+        withdrawUrl: this.withdrawUrl(),
+      }),
+    );
+    const superadmin = this.notifyEmail();
+    if (superadmin) {
+      await this.send(
+        newSignUpEmail(superadmin, {
+          placeName: poi.name,
+          city: dto.city,
+          type: dto.type,
+          plan,
+          email,
+          reviewUrl: `${this.dashboardUrl()}/superadmin/registrations/${saved.id}`,
+        }),
+      );
+    }
+    const accessToken = await this.jwt.signAsync({ sub: user.id });
+    return { ok: true, poiId: poi.id, accessToken, dashboardUrl: this.dashboardUrl() };
+  }
+
+  /** The express sign-up behind a community, if it came from one. */
+  private async forPoi(poiId: string): Promise<PlaceRegistration | null> {
+    return this.registrations.findOne({ where: { poiId, existingPoiId: IsNull() }, order: { createdAt: 'DESC' } });
+  }
+
+  /** What the admin's "Go live" and its banner show. */
+  async verification(poiId: string) {
+    const poi = await this.pois.findOne({ where: { id: poiId } });
+    if (!poi) throw new NotFoundException('Unknown community');
+    const r = await this.forPoi(poiId);
+    const status: 'live' | 'not_sent' | 'checking' | 'question' | 'declined' = !poi.awaitingApproval
+      ? 'live'
+      : !r || r.status === RegistrationStatus.STARTED || r.status === RegistrationStatus.WITHDRAWN
+        ? 'not_sent'
+        : r.status === RegistrationStatus.QUESTION
+          ? 'question'
+          : r.status === RegistrationStatus.DECLINED
+            ? 'declined'
+            : 'checking';
+    return {
+      status,
+      question: status === 'question' ? (r?.question ?? null) : null,
+      declineReason: status === 'declined' ? (r?.declineReason ?? null) : null,
+      legalName: r?.legalName || poi.legalName || '',
+      taxId: r?.taxId || poi.legalTaxId || '',
+      country: r?.country ?? 'ES',
+      documentName: r?.documentName ?? null,
+      documentsSentAt: r?.documentsSentAt?.toISOString() ?? null,
+    };
+  }
+
+  /**
+   * "Go live": the legal name, tax ID and document the superadmin checks.
+   * Sent again after a question, it replaces the earlier ones.
+   */
+  async submitDocuments(poiId: string, dto: SubmitDocumentsDto, document: UploadedDocument | undefined) {
+    try {
+      return await this.submitChecked(poiId, dto, document);
+    } catch (error) {
+      await this.discard(document);
+      throw error;
+    }
+  }
+
+  private async submitChecked(poiId: string, dto: SubmitDocumentsDto, document: UploadedDocument | undefined) {
+    const poi = await this.pois.findOne({ where: { id: poiId } });
+    if (!poi) throw new NotFoundException('Unknown community');
+    if (!poi.awaitingApproval) throw new ConflictException('already_live');
+    const r = await this.forPoi(poiId);
+    if (!r || ![RegistrationStatus.STARTED, RegistrationStatus.QUESTION, RegistrationStatus.PENDING].includes(r.status)) {
+      throw new ConflictException('nothing_to_send');
+    }
+    if (!document && !r.documentPath) throw new BadRequestException('document_required');
+    const country = dto.country ?? r.country ?? 'ES';
+    const taxId = normalizeTaxId(dto.taxId);
+    if (!isPlausibleTaxId(taxId, country)) throw new BadRequestException('tax_id_invalid');
+    if (await this.blocks.exists({ where: { kind: BlockKind.TAX_ID, value: taxId } })) throw new ForbiddenException('blocked');
+
+    if (document) {
+      if (r.documentPath) await fileStore().remove('private', r.documentPath).catch(() => undefined);
+      r.documentPath = `registrations/${document.filename}`;
+      r.documentName = document.originalname.slice(0, 200);
+      r.documentCheckedAt = null;
+    }
+    r.legalName = dto.legalName;
+    r.taxId = taxId;
+    r.country = country;
+    if (dto.lastName) r.lastName = dto.lastName;
+    // Where the community is, as set up in the admin since the sign-up.
+    r.placeName = poi.name;
+    r.type = poi.type;
+    r.address = poi.address ?? '';
+    r.postalCode = poi.postalCode ?? '';
+    r.city = poi.city ?? r.city;
+    r.website = poi.website ?? null;
+    r.phone = poi.phone ?? r.phone ?? null;
+    r.status = RegistrationStatus.PENDING;
+    r.documentsSentAt = new Date();
+    await this.registrations.save(r);
+
+    await this.send(
+      receivedEmail({
+        email: r.email,
+        firstName: r.firstName,
+        placeName: r.placeName,
+        language: r.language,
+        signedName: r.signedName,
+        date: r.signedAt.toISOString().slice(0, 10),
+        terms: r.termsVersion,
+        dpa: r.dpaVersion,
+        withdrawUrl: this.withdrawUrl(),
+      }),
+    );
+    const superadmin = this.notifyEmail();
+    if (superadmin) {
+      await this.send(
+        newRequestEmail(superadmin, {
+          placeName: r.placeName,
+          city: r.city,
+          plan: r.plan,
+          email: r.email,
+          document: r.documentName ?? null,
+          reviewUrl: `${this.dashboardUrl()}/superadmin/registrations/${r.id}`,
+        }),
+      );
+    }
+    return this.verification(poiId);
+  }
+
+  /**
+   * Reminders while the documents are missing (Seb, 5 Dec 2026): one a day
+   * after the sign-up, one a week after it. A community already live
+   * (approved some other way) or gone gets none.
+   */
+  async sendReminders(now = new Date()): Promise<number> {
+    const started = await this.registrations.find({ where: { status: RegistrationStatus.STARTED } });
+    let sent = 0;
+    for (const r of started) {
+      const due = REMINDER_AFTER_DAYS[r.remindersSent];
+      if (due === undefined || now.getTime() - r.createdAt.getTime() < due * DAY_MS) continue;
+      const poi = r.poiId ? await this.pois.findOne({ where: { id: r.poiId } }) : null;
+      if (!poi || !poi.awaitingApproval || poi.closedAt || poi.closingRequestedAt) continue;
+      r.remindersSent += 1;
+      await this.registrations.save(r);
+      await this.send(reminderEmail({ ...this.mailFields(r), placeName: poi.name, dashboardUrl: this.dashboardUrl() }));
+      sent += 1;
+    }
+    return sent;
+  }
+
   // ------------------------------------------------------------------ withdrawal
 
   /**
@@ -250,7 +529,7 @@ export class RegistrationsService {
     const since = new Date(now.getTime() - WITHDRAWAL_DAYS * DAY_MS);
     return this.registrations.findOne({
       where: [
-        { email, status: In(OPEN_STATUSES) },
+        { email, status: In([...OPEN_STATUSES, RegistrationStatus.STARTED]) },
         { email, status: RegistrationStatus.APPROVED, decidedAt: MoreThan(since) },
       ],
       order: { createdAt: 'DESC' },
@@ -297,12 +576,14 @@ export class RegistrationsService {
 
   // ------------------------------------------------------------------ superadmin
 
-  async list(status: 'open' | 'approved' | 'declined' | 'withdrawn' | 'all' = 'open') {
+  async list(status: 'open' | 'started' | 'approved' | 'declined' | 'withdrawn' | 'all' = 'open') {
     await this.sweep();
     const where =
       status === 'open'
         ? { status: In(OPEN_STATUSES) }
-        : status === 'approved'
+        : status === 'started'
+          ? { status: RegistrationStatus.STARTED }
+          : status === 'approved'
           ? { status: RegistrationStatus.APPROVED }
           : status === 'declined'
             ? { status: RegistrationStatus.DECLINED }
@@ -310,6 +591,11 @@ export class RegistrationsService {
               ? { status: RegistrationStatus.WITHDRAWN }
               : {};
     const rows = await this.registrations.find({ where, order: { createdAt: status === 'open' ? 'ASC' : 'DESC' }, take: 200 });
+    // Not finished: what the superadmin needs is who, when, and whether
+    // they were reminded; the checks are about documents not sent yet.
+    if (status === 'started') {
+      return rows.map((r) => ({ ...this.summary(r), warnings: 0 }));
+    }
     return Promise.all(
       rows.map(async (r) => {
         const checks = await this.checks(r);
@@ -323,6 +609,10 @@ export class RegistrationsService {
 
   async openCount(): Promise<number> {
     return this.registrations.count({ where: { status: In(OPEN_STATUSES) } });
+  }
+
+  async startedCount(): Promise<number> {
+    return this.registrations.count({ where: { status: RegistrationStatus.STARTED } });
   }
 
   async detail(id: string) {
@@ -375,6 +665,10 @@ export class RegistrationsService {
       claim: !!r.existingPoiId,
       poiId: r.poiId ?? null,
       createdAt: r.createdAt.toISOString(),
+      // Express sign-up: the community was made at sign-up; these are its documents.
+      express: r.status === RegistrationStatus.STARTED || !!r.documentsSentAt,
+      documentsSentAt: r.documentsSentAt?.toISOString() ?? null,
+      remindersSent: r.remindersSent,
     };
   }
 
@@ -465,7 +759,9 @@ export class RegistrationsService {
   }
 
   async decline(id: string, reason: string, block: boolean, decidedBy: string) {
-    const r = await this.findOpen(id);
+    // A sign-up that never sent its documents can be declined too (spam).
+    const r = await this.find(id);
+    if (![...OPEN_STATUSES, RegistrationStatus.STARTED].includes(r.status)) throw new ConflictException('already_decided');
     r.status = RegistrationStatus.DECLINED;
     r.declineReason = reason;
     r.decidedAt = new Date();
@@ -476,6 +772,7 @@ export class RegistrationsService {
         [BlockKind.EMAIL, r.email],
         [BlockKind.TAX_ID, r.taxId],
       ] as const) {
+        if (!value) continue;
         if (!(await this.blocks.exists({ where: { kind, value } }))) {
           await this.blocks.save(this.blocks.create({ kind, value, registrationId: r.id }));
         }
@@ -486,13 +783,15 @@ export class RegistrationsService {
   }
 
   /** Called by SuperadminService once the place exists and its admin is linked. */
-  async markApproved(r: PlaceRegistration, poiId: string, decidedBy: string, temporaryPassword: string | null) {
+  async markApproved(r: PlaceRegistration, poiId: string, decidedBy: string, temporaryPassword: string | null, express = false) {
     r.status = RegistrationStatus.APPROVED;
     r.poiId = poiId;
     r.decidedAt = new Date();
     r.decidedBy = decidedBy;
     await this.registrations.save(r);
-    await this.send(readyEmail({ ...this.mailFields(r), dashboardUrl: this.dashboardUrl(), temporaryPassword, withdrawUrl: this.withdrawUrl() }));
+    await this.send(
+      readyEmail({ ...this.mailFields(r), dashboardUrl: this.dashboardUrl(), temporaryPassword, withdrawUrl: this.withdrawUrl(), express }),
+    );
   }
 
   private mailFields(r: PlaceRegistration) {

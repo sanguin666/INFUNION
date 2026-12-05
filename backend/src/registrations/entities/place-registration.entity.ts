@@ -153,4 +153,12 @@ export class PlaceRegistration {
 
   @Column('text', { name: 'withdraw_reason', nullable: true })
   withdrawReason?: string | null;
+
+  // Express sign-up (Seb, 5 Dec 2026): reminders sent while the documents
+  // are missing (after a day, then a week), and when they came in.
+  @Column({ name: 'reminders_sent', default: 0 })
+  remindersSent!: number;
+
+  @Column({ name: 'documents_sent_at', type: 'timestamptz', nullable: true })
+  documentsSentAt?: Date | null;
 }

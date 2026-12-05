@@ -81,7 +81,9 @@ export function SuperadminRegistrationPage() {
       const result = await approveRegistration(data.id, { type: kind, offerPlan: offerPlan || undefined });
       show(result.registration);
       const place = result.registration.placeName;
-      if (result.admin.temporaryPassword) {
+      if (data.express) {
+        setNotice(s('registrations.expressApproved', { place, email: data.email }));
+      } else if (result.admin.temporaryPassword) {
         setNotice(result.emailsDelivered ? s('registrations.approvedNotice', { place, email: data.email }) : s('registrations.approvedNoEmail', { place }));
         if (!result.emailsDelivered) setReveal({ email: result.admin.email, password: result.admin.temporaryPassword });
       } else {
@@ -126,6 +128,21 @@ export function SuperadminRegistrationPage() {
 
       {error && <p className="error-text" role="alert">{error}</p>}
       {notice && <p className="sa-notice" role="status">{notice}</p>}
+      {data.express && data.status !== 'approved' && (
+        <div className="card card-list sa-gap" role="status">
+          <div className="card-row">
+            <span>
+              {data.status === 'started' ? s('registrations.expressStarted') : s('registrations.expressSent')}
+              {data.status === 'started' && (
+                <span className="sa-sub">
+                  {data.remindersSent ? s('registrations.reminded', { n: data.remindersSent }) : s('registrations.notReminded')}
+                </span>
+              )}
+            </span>
+            {data.poiId && <Link className="btn" to={`/superadmin/communities/${data.poiId}`}>{s('registrations.openPlace')}</Link>}
+          </div>
+        </div>
+      )}
       {reveal && <PasswordReveal email={reveal.email} password={reveal.password} onClose={() => setReveal(null)} />}
 
       <h3>{s('registrations.checks')}</h3>
@@ -248,6 +265,46 @@ export function SuperadminRegistrationPage() {
               </div>
             </div>
           )}
+        </>
+      )}
+
+      {data.status === 'started' && (
+        <>
+          {mode && (
+            <div className="card form sa-gap">
+              <label>
+                {s('registrations.reasonLabel', { email: data.email })}
+                <textarea id="sa-reg-text" rows={4} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+                {mode === 'block' && <span className="muted sa-hint">{s('registrations.blockHint')}</span>}
+              </label>
+            </div>
+          )}
+          <div className="card-actions sa-actions">
+            {mode === null ? (
+              <>
+                <button type="button" className="btn btn-destructive" disabled={busy} onClick={() => setMode('decline')}>
+                  {s('registrations.decline')}
+                </button>
+                <button type="button" className="btn btn-destructive" disabled={busy} onClick={() => setMode('block')}>
+                  {s('registrations.declineBlock')}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy || !text.trim()}
+                  onClick={() => run(() => declineRegistration(data.id, text.trim(), mode === 'block'))}
+                >
+                  {mode === 'block' ? s('registrations.confirmBlock') : s('registrations.confirmDecline')}
+                </button>
+                <button type="button" className="btn" disabled={busy} onClick={() => setMode(null)}>
+                  {s('common.cancel')}
+                </button>
+              </>
+            )}
+          </div>
         </>
       )}
 

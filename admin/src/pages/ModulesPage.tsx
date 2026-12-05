@@ -17,7 +17,7 @@ import type { ActiveModule, BillingInterval, BillingSummary, ModuleType, PlanTie
 
 type Key<S extends keyof Translations> = `${S}.${Extract<keyof Translations[S], string>}`;
 
-type ModuleInfo = {
+export type ModuleInfo = {
   type: ModuleType;
   name: Key<'moduleNames'>;
   description: Key<'billing'>;
@@ -32,7 +32,7 @@ type ModuleInfo = {
 };
 
 // In plan order, then the order an office is likely to want them.
-const MODULES: ModuleInfo[] = [
+export const MODULES: ModuleInfo[] = [
   { type: 'events', name: 'moduleNames.events', description: 'billing.descEvents', intro: 'plans.evI', members: 'plans.evM', team: 'plans.evT', hue: 'events', icon: MODULE_ICON.events },
   { type: 'donations', name: 'moduleNames.donations', description: 'billing.descDonations', intro: 'plans.doI', members: 'plans.doM', team: 'plans.doT', hue: 'donations', icon: MODULE_ICON.donations },
   { type: 'announcements', name: 'moduleNames.announcements', description: 'billing.descAnnouncements', intro: 'plans.anI', members: 'plans.anM', team: 'plans.anT', hue: 'announcements', icon: MODULE_ICON.announcements },
@@ -590,7 +590,7 @@ export function ModulesPage() {
  * (public/modules/; retake them when those screens change). Always in the
  * brand's purple, whatever the module's own colour.
  */
-function ModuleDetails({
+export function ModuleDetails({
   info,
   planLabel,
   action,

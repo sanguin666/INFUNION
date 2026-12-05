@@ -51,6 +51,14 @@ type Texts = {
   withdrawnOpen: string;
   hello: string;
   signature: string;
+  welcomeSubject: string;
+  welcomeHeading: string;
+  welcome: string[];
+  reminderSubject: string;
+  reminderHeading: string;
+  reminder: string;
+  reminderButton: string;
+  live: string;
 };
 
 const TEXTS: Record<Language, Texts> = {
@@ -93,6 +101,14 @@ const TEXTS: Record<Language, Texts> = {
       "Your dashboard for {{place}} is closed and its plan is stopped within 2 working days. Members' data is deleted as the Data processing agreement says.",
     hello: 'Hello {{first}},',
     signature: 'The infunion team',
+    welcomeSubject: "{{place}} is created on infunion",
+    welcomeHeading: "Welcome to infunion",
+    welcome: ["Your community {{place}} is created and your dashboard is open. Set it up at your own pace: colour, opening hours, modules.", "It stays hidden until we check it. When you are ready, Go live in your dashboard asks for the legal name, the tax ID and a document showing you can act for it.", "You accepted the {{termsLink}} ({{terms}}) and the {{dpaLink}} ({{dpa}}) on {{date}}."],
+    reminderSubject: "{{place}} is almost ready",
+    reminderHeading: "One step left",
+    reminder: "{{place}} is set up but nobody can see it yet. Send us its legal name, tax ID and a document so members can find it and join. It takes two minutes.",
+    reminderButton: "Finish my sign-up",
+    live: "{{place}} is live: members can now find it and join.",
   },
   [Language.ES]: {
     receivedHeading: 'Solicitud recibida',
@@ -133,6 +149,14 @@ const TEXTS: Record<Language, Texts> = {
       'Cerramos el panel de {{place}} y paramos su plan en 2 días laborables. Los datos de los miembros se borran como dice el Acuerdo de tratamiento de datos.',
     hello: 'Hola, {{first}}:',
     signature: 'El equipo de infunion',
+    welcomeSubject: "{{place}} ya está creada en infunion",
+    welcomeHeading: "Bienvenido a infunion",
+    welcome: ["Tu comunidad {{place}} está creada y tu panel está abierto. Configúrala a tu ritmo: color, horario, módulos.", "Sigue oculta hasta que la revisemos. Cuando quieras, «Publicar» en tu panel te pide la razón social, el NIF y un documento que acredite que puedes representarla.", "Aceptaste las {{termsLink}} ({{terms}}) y el {{dpaLink}} ({{dpa}}) el {{date}}."],
+    reminderSubject: "{{place}} está casi lista",
+    reminderHeading: "Solo falta un paso",
+    reminder: "{{place}} está configurada pero todavía nadie puede verla. Envíanos su razón social, su NIF y un documento para que los miembros puedan encontrarla y unirse. Son dos minutos.",
+    reminderButton: "Terminar mi registro",
+    live: "{{place}} ya está publicada: los miembros pueden encontrarla y unirse.",
   },
   [Language.FR]: {
     receivedHeading: 'Demande reçue',
@@ -177,6 +201,14 @@ const TEXTS: Record<Language, Texts> = {
       'Nous fermons le tableau de bord de {{place}} et arrêtons son offre sous 2 jours ouvrés. Les données des membres sont supprimées comme le prévoit l’Accord de traitement des données.',
     hello: 'Bonjour {{first}},',
     signature: 'L’équipe infunion',
+    welcomeSubject: "{{place}} est créée sur infunion",
+    welcomeHeading: "Bienvenue sur infunion",
+    welcome: ["Votre communauté {{place}} est créée et votre tableau de bord est ouvert. Configurez-la à votre rythme : couleur, horaires, modules.", "Elle reste invisible jusqu’à notre vérification. Quand vous êtes prêt, « Mettre en ligne » dans votre tableau de bord demande la raison sociale, le numéro d’identification fiscale et un document montrant que vous pouvez la représenter.", "Vous avez accepté les {{termsLink}} ({{terms}}) et l’{{dpaLink}} ({{dpa}}) le {{date}}."],
+    reminderSubject: "{{place}} est presque prête",
+    reminderHeading: "Plus qu’une étape",
+    reminder: "{{place}} est configurée mais personne ne peut encore la voir. Envoyez-nous sa raison sociale, son identifiant fiscal et un document pour que les membres puissent la trouver et la rejoindre. Cela prend deux minutes.",
+    reminderButton: "Terminer mon inscription",
+    live: "{{place}} est en ligne : les membres peuvent maintenant la trouver et la rejoindre.",
   },
   [Language.VA]: {
     receivedHeading: 'Sol·licitud rebuda',
@@ -217,6 +249,14 @@ const TEXTS: Record<Language, Texts> = {
       'Tanquem el panell de {{place}} i parem el seu pla en 2 dies laborables. Les dades dels membres s’esborren com diu l’Acord de tractament de dades.',
     hello: 'Hola, {{first}}:',
     signature: 'L’equip d’infunion',
+    welcomeSubject: "{{place}} ja està creada a infunion",
+    welcomeHeading: "Benvingut a infunion",
+    welcome: ["La teua comunitat {{place}} està creada i el teu panell està obert. Configura-la al teu ritme: color, horari, mòduls.", "Continua oculta fins que la revisem. Quan vulgues, «Publicar» al teu panell et demana la raó social, el NIF i un document que acredite que pots representar-la.", "Vas acceptar les {{termsLink}} ({{terms}}) i l’{{dpaLink}} ({{dpa}}) el {{date}}."],
+    reminderSubject: "{{place}} està quasi a punt",
+    reminderHeading: "Només falta un pas",
+    reminder: "{{place}} està configurada però encara ningú no pot veure-la. Envia’ns la raó social, el NIF i un document perquè els membres puguen trobar-la i unir-se. Són dos minuts.",
+    reminderButton: "Acabar el meu registre",
+    live: "{{place}} ja està publicada: els membres poden trobar-la i unir-se.",
   },
   [Language.CA]: {
     receivedHeading: 'Sol·licitud rebuda',
@@ -257,6 +297,14 @@ const TEXTS: Record<Language, Texts> = {
       'Tanquem el panell de {{place}} i parem el seu pla en 2 dies laborables. Les dades dels membres s’esborren com diu l’Acord de tractament de dades.',
     hello: 'Hola, {{first}}:',
     signature: 'L’equip d’infunion',
+    welcomeSubject: "{{place}} ja està creada a infunion",
+    welcomeHeading: "Benvingut a infunion",
+    welcome: ["La teva comunitat {{place}} està creada i el teu panell està obert. Configura-la al teu ritme: color, horari, mòduls.", "Continua oculta fins que la revisem. Quan vulguis, «Publicar» al teu panell et demana la raó social, el NIF i un document que acrediti que pots representar-la.", "Vas acceptar les {{termsLink}} ({{terms}}) i l’{{dpaLink}} ({{dpa}}) el {{date}}."],
+    reminderSubject: "{{place}} està gairebé a punt",
+    reminderHeading: "Només falta un pas",
+    reminder: "{{place}} està configurada però encara ningú no la pot veure. Envia’ns la raó social, el NIF i un document perquè els membres la puguin trobar i unir-s’hi. Són dos minuts.",
+    reminderButton: "Acabar el meu registre",
+    live: "{{place}} ja està publicada: els membres la poden trobar i unir-s’hi.",
   },
   [Language.GL]: {
     receivedHeading: 'Solicitude recibida',
@@ -297,6 +345,14 @@ const TEXTS: Record<Language, Texts> = {
       'Pechamos o panel de {{place}} e paramos o seu plan en 2 días laborables. Os datos dos membros bórranse como di o Acordo de tratamento de datos.',
     hello: 'Ola, {{first}}:',
     signature: 'O equipo de infunion',
+    welcomeSubject: "{{place}} xa está creada en infunion",
+    welcomeHeading: "Benvido a infunion",
+    welcome: ["A túa comunidade {{place}} está creada e o teu panel está aberto. Configúraa ao teu ritmo: cor, horario, módulos.", "Segue oculta ata que a revisemos. Cando queiras, «Publicar» no teu panel pídeche a razón social, o NIF e un documento que acredite que podes representala.", "Aceptaches as {{termsLink}} ({{terms}}) e o {{dpaLink}} ({{dpa}}) o {{date}}."],
+    reminderSubject: "{{place}} está case lista",
+    reminderHeading: "Só falta un paso",
+    reminder: "{{place}} está configurada pero aínda ninguén a pode ver. Envíanos a súa razón social, o NIF e un documento para que os membros a poidan atopar e unirse. Son dous minutos.",
+    reminderButton: "Rematar o meu rexistro",
+    live: "{{place}} xa está publicada: os membros poden atopala e unirse.",
   },
   [Language.PT]: {
     receivedHeading: 'Pedido recebido',
@@ -337,6 +393,14 @@ const TEXTS: Record<Language, Texts> = {
       'Fechamos o painel de {{place}} e paramos o seu plano em 2 dias úteis. Os dados dos membros são apagados como diz o Acordo de tratamento de dados.',
     hello: 'Olá, {{first}}:',
     signature: 'A equipa infunion',
+    welcomeSubject: "{{place}} já está criada no infunion",
+    welcomeHeading: "Bem-vindo ao infunion",
+    welcome: ["A sua comunidade {{place}} está criada e o seu painel está aberto. Configure-a ao seu ritmo: cor, horário, módulos.", "Continua oculta até a verificarmos. Quando quiser, «Publicar» no seu painel pede a denominação legal, o NIF e um documento que comprove que a pode representar.", "Aceitou os {{termsLink}} ({{terms}}) e o {{dpaLink}} ({{dpa}}) em {{date}}."],
+    reminderSubject: "{{place}} está quase pronta",
+    reminderHeading: "Falta só um passo",
+    reminder: "{{place}} está configurada mas ainda ninguém a pode ver. Envie-nos a denominação legal, o NIF e um documento para que os membros a possam encontrar e aderir. São dois minutos.",
+    reminderButton: "Terminar o meu registo",
+    live: "{{place}} já está publicada: os membros podem encontrá-la e aderir.",
   },
 };
 
@@ -485,10 +549,22 @@ export function readyEmail(
     dashboardUrl: string;
     temporaryPassword: string | null;
     withdrawUrl: string;
+    // Express sign-up: the team has been in the dashboard for a while;
+    // what is new is that members can now see it.
+    express?: boolean;
   },
 ): EmailMessage {
   const t = texts(r.language);
   const f = { place: r.placeName, first: r.firstName, email: r.email };
+  if (r.express) {
+    return build(
+      r.email,
+      fill(t.readySubject, f),
+      t.readyHeading,
+      [para(fill(t.hello, f)), para(fill(t.live, f)), button({ label: t.readyButton, url: r.dashboardUrl }), para(t.signature), withdrawBlock(t, r.withdrawUrl)],
+      r.language,
+    );
+  }
   const login: Block[] = r.temporaryPassword
     ? [
         para(t.readyLogin),
@@ -635,5 +711,61 @@ export function newRequestEmail(
       { label: 'Proof document', value: r.document ? r.document : 'None' },
     ]),
     button({ label: 'Review the request', url: r.reviewUrl }),
+  ]);
+}
+
+/** Express sign-up (Seb, 5 Dec 2026): the community exists, its dashboard is open. */
+export function welcomeEmail(
+  r: RegistrationMailFields & { date: string; terms: string; dpa: string; dashboardUrl: string; withdrawUrl: string },
+): EmailMessage {
+  const t = texts(r.language);
+  const f = { place: r.placeName, first: r.firstName, date: emailDate(r.date, r.language), terms: r.terms, dpa: r.dpa };
+  const links = {
+    termsLink: { label: t.termsLabel, url: landingPage(r.withdrawUrl, 'terms.html#places') },
+    dpaLink: { label: t.dpaLabel, url: landingPage(r.withdrawUrl, 'dpa.html') },
+  };
+  return build(
+    r.email,
+    fill(t.welcomeSubject, f),
+    t.welcomeHeading,
+    [
+      para(fill(t.hello, f)),
+      ...t.welcome.map((p) => rich(p, f, links)),
+      button({ label: t.readyButton, url: r.dashboardUrl }),
+      para(t.signature),
+      withdrawBlock(t, r.withdrawUrl),
+    ],
+    r.language,
+  );
+}
+
+/** The documents are still missing: after a day, then after a week. */
+export function reminderEmail(r: RegistrationMailFields & { dashboardUrl: string }): EmailMessage {
+  const t = texts(r.language);
+  const f = { place: r.placeName, first: r.firstName };
+  return build(
+    r.email,
+    fill(t.reminderSubject, f),
+    t.reminderHeading,
+    [para(fill(t.hello, f)), para(fill(t.reminder, f)), button({ label: t.reminderButton, url: r.dashboardUrl }), para(t.signature)],
+    r.language,
+  );
+}
+
+/** To the superadmin, in English: someone signed up; the documents come later. */
+export function newSignUpEmail(
+  to: string,
+  r: { placeName: string; city: string; type: string; plan: string; email: string; reviewUrl: string },
+): EmailMessage {
+  return build(to, `New sign-up: ${r.placeName}`, 'New sign-up (not finished)', [
+    para(`${r.placeName} signed up. Its documents are not sent yet: it stays hidden until you approve it.`),
+    details([
+      { label: 'Community', value: r.placeName },
+      { label: 'Kind', value: r.type },
+      { label: 'City', value: r.city },
+      { label: 'Plan', value: planName(r.plan) },
+      { label: 'Email', value: r.email },
+    ]),
+    button({ label: 'Open the sign-up', url: r.reviewUrl }),
   ]);
 }
