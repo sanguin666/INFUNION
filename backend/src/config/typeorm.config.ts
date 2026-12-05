@@ -50,6 +50,7 @@ import { RememberedPerson } from '../remembrance/entities/remembered-person.enti
 import { SocialAccount } from '../social/entities/social-account.entity.js';
 import { SocialPost } from '../social/entities/social-post.entity.js';
 import { RemembranceMessage } from '../remembrance/entities/remembrance-message.entity.js';
+import { EventRegistration } from '../events/entities/event-registration.entity.js';
 
 // Every entity the app maps. Exported so the metadata check in
 // typeorm.config.spec.ts, and data-source.ts (which the TypeORM CLI loads
@@ -107,6 +108,7 @@ export const ENTITIES = [
   SocialAccount,
   SocialPost,
   RemembranceMessage,
+  EventRegistration,
 ];
 
 export function buildTypeOrmConfig(

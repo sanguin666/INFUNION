@@ -20,6 +20,8 @@ import { TaxScheme } from '../../common/enums/tax-scheme.enum.js';
 import { PoiTheme } from '../../common/enums/poi-theme.enum.js';
 import { payoutsReady } from '../../donations/payouts-account.js';
 
+export type MembershipPeriod = 'once' | 'month';
+
 /**
  * A point of interest a user can join: a church today, potentially other
  * kinds of venues/organizations later (the product started with churches,
@@ -284,6 +286,36 @@ export class Poi {
   // the POI's entrance, used for automatic onboarding of a user.
   @Column({ name: 'qr_code_token', unique: true })
   qrCodeToken!: string;
+
+  // Private community (Seb, 5 Dec 2026): people join only with the code or
+  // QR the team gives them. Off the map, out of search and the sitemap,
+  // and nothing of it can be read by someone who has not joined.
+  @Column({ name: 'invite_only', default: false })
+  inviteOnly!: boolean;
+
+  // The code (and the QR made from it) a private community gives the
+  // people it invites. Not the flyer's qrCodeToken, which members' phones
+  // keep to reopen the community: a new code must not lock them out.
+  // Never sent with the community; only the team reads it.
+  @Column('varchar', { name: 'invite_code', length: 12, nullable: true, unique: true, select: false })
+  inviteCode?: string | null;
+
+  // Paid membership (Seb, 5 Dec 2026): what joining costs, once or every
+  // month. null: free. Paid straight to the community's Stripe account.
+  @Column('numeric', {
+    name: 'membership_fee',
+    precision: 8,
+    scale: 2,
+    nullable: true,
+    transformer: {
+      to: (value: number | null | undefined) => value,
+      from: (value: string | null) => (value === null ? null : Number.parseFloat(value)),
+    },
+  })
+  membershipFee?: number | null;
+
+  @Column('varchar', { name: 'membership_period', length: 10, nullable: true })
+  membershipPeriod?: MembershipPeriod | null;
 
   @OneToMany(() => UserPoi, (membership) => membership.poi)
   members!: Relation<UserPoi>[];

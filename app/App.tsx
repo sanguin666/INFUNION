@@ -9,6 +9,7 @@ import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { ScanQRScreen } from './src/screens/ScanQRScreen';
 import { NearbyScreen } from './src/screens/NearbyScreen';
 import { PoiHubScreen } from './src/screens/PoiHubScreen';
+import { MembershipGate } from './src/screens/MembershipGate';
 import { PhoneLoginScreen } from './src/screens/PhoneLoginScreen';
 import { ConsentScreen } from './src/screens/ConsentScreen';
 import { ReligiousConsentSheet } from './src/components/ReligiousConsentSheet';
@@ -513,16 +514,26 @@ function AppRoutes() {
            own home tab rather than wherever the last place was left —
            landing on another place's "More" menu after leaving one reads
            as nothing having happened. */
-        <PoiHubScreen
-          key={current.poi.id}
+        // A private or paid community asks for an account and the fee
+        // first (Seb, 5 Dec 2026); any other goes straight in.
+        <MembershipGate
+          key={`gate-${current.poi.id}`}
           poi={current.poi}
-          onOpenPlaces={() => setSwitcherOpen(true)}
-          onAddPlace={() => push({ name: 'addPlace' })}
-          onLeavePlace={() => leaveCurrentPoi(current.poi)}
           onSignIn={startSignIn}
           onSignUp={() => push({ name: 'signIn', signUp: true })}
-          pushTarget={pushTarget?.poiId === current.poi.id ? pushTarget : null}
-        />
+          onBack={() => setSwitcherOpen(true)}
+        >
+          <PoiHubScreen
+            key={current.poi.id}
+            poi={current.poi}
+            onOpenPlaces={() => setSwitcherOpen(true)}
+            onAddPlace={() => push({ name: 'addPlace' })}
+            onLeavePlace={() => leaveCurrentPoi(current.poi)}
+            onSignIn={startSignIn}
+            onSignUp={() => push({ name: 'signIn', signUp: true })}
+            pushTarget={pushTarget?.poiId === current.poi.id ? pushTarget : null}
+          />
+        </MembershipGate>
       )}
 
       {/* Reachable from the hub's banner and from the add-a-place screen

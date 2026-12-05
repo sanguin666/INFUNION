@@ -5275,6 +5275,245 @@ a.text-action { display: inline-flex; align-items: center; text-decoration: none
   gap: 12px;
 }
 
+/* ---- Event sign-up, private and paid communities (Seb, 5 Dec 2026) ---- */
+
+/* An on/off switch with its label and a line under it, in a form. */
+.form label.switch-row,
+label.switch-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.switch-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switch-row-hint {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.event-signup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-card-border);
+}
+
+.event-signup-heading {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.main p.event-signup-hint {
+  margin: 0;
+}
+
+.main p.event-signup-count {
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+.who-coming {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-card-border);
+}
+
+.main p.who-coming-count {
+  margin: 2px 0 8px;
+  font-size: 15px;
+}
+
+.who-coming-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.who-coming-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-card-border);
+}
+
+/* A small state pill: paid, being paid, cancelled, not paid. */
+.chip-state {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.chip-ok { color: #1c6b37; background: #e2f5e8; }
+.chip-wait { color: #6b4f00; background: #fff3cc; }
+.chip-bad { color: #9b1c1c; background: #fde4e4; }
+.chip-grey { color: var(--color-text-muted); background: rgba(120, 110, 150, 0.14); }
+
+:root[data-theme='dark'] .chip-ok { color: #9be3b2; background: #1d3a27; }
+:root[data-theme='dark'] .chip-wait { color: #ffd866; background: #3d3214; }
+:root[data-theme='dark'] .chip-bad { color: #ffb4ab; background: #4a1f1f; }
+
+/* Members › Joining: one choice among two or three, as big rows. */
+.choice-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--color-card-border);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.choice-row input {
+  margin-top: 4px;
+  accent-color: var(--color-primary);
+}
+
+.choice-row.on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.choice-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.joining-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  background: var(--color-warning-soft, #fdf2d3);
+  color: var(--color-warning-ink, #6b4b00);
+}
+
+:root[data-theme='dark'] .joining-note {
+  --color-warning-soft: #3d3214;
+  --color-warning-ink: #f6d98a;
+}
+
+.invite-box {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.invite-box img {
+  width: 160px;
+  height: 160px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.invite-code {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.joining-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* An event's Sign-ups tab: figures, then one card with filters, search and the list. */
+.who-coming-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+}
+
+.event-signups-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 8px;
+}
+
+.event-signups-tools .search-field {
+  flex: 0 1 360px;
+  margin: 0;
+}
+
+.signups-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px;
+  font-size: 16px;
+}
+
+.signups-table th {
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+.signups-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--color-card-border);
+  vertical-align: middle;
+}
+
+.signups-table .num {
+  text-align: right;
+  padding-right: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.signups-contact {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.signups-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .signups-table th:nth-child(4),
+  .signups-table td:nth-child(4) {
+    display: none;
+  }
+}
+
 /* "Share it" panel (Seb, 5 Dec 2026): one row of networks, one row of copy / download. */
 .share-buttons {
   display: flex;
