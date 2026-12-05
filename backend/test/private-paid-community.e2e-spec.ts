@@ -51,6 +51,9 @@ describe('Private and paid communities (e2e)', () => {
       await join(anaToken, place.qrCodeToken).expect(201);
       // The invitation does, typed any old way.
       const typed = `${on.inviteCode.slice(0, 3).toLowerCase()} ${on.inviteCode.slice(3)}`;
+      // The app looks the code up first: it gets the code back to join with.
+      const looked = await client(app).get(`/pois/qr/${encodeURIComponent(typed)}`).expect(200);
+      expect(looked.body).toMatchObject({ id: place.id, qrCodeToken: on.inviteCode, inviteOnly: true });
       await join(luisToken, typed).expect(201);
 
       // A new code: the old one stops working.
@@ -101,6 +104,8 @@ describe('Private and paid communities (e2e)', () => {
       await join(luisToken, place.qrCodeToken).expect(201);
       const unpaid = await client(app).get(`/pois/${place.id}/events`).set(as(luisToken)).expect(402);
       expect(unpaid.body.code).toBe('membership_unpaid');
+      const stranger = await client(app).get(`/pois/${place.id}/membership`).set(as(adminToken)).expect(200);
+      expect(stranger.body.state).toBe('ok');
       const before = await client(app).get(`/pois/${place.id}/membership`).set(as(luisToken)).expect(200);
       expect(before.body).toMatchObject({ state: 'must_pay', fee: 10, period: 'month', access: 'fee' });
 

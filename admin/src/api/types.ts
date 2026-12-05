@@ -5,6 +5,12 @@ export type SupportedLanguage = 'en' | 'es' | 'ca' | 'va' | 'gl' | 'pt' | 'fr';
 export type Poi = {
   id: string;
   name: string;
+  // Private community and paid membership (Seb, 5 Dec 2026).
+  inviteOnly?: boolean;
+  membershipFee?: number | null;
+  membershipPeriod?: 'once' | 'month' | null;
+  // Whether the community's Stripe account can take payments.
+  paymentsReady?: boolean;
   type: PoiType;
   language: SupportedLanguage;
   description: string | null;
@@ -222,6 +228,34 @@ export type Event = {
   monthlyWeekday?: number | null;
   monthlyDay?: number | null;
   exceptions?: EventException[];
+  // Sign-up (Seb, 5 Dec 2026): one-off events only.
+  signupOpen?: boolean;
+  capacity?: number | null;
+  payInApp?: boolean;
+  signupClosesAt?: string | null;
+  signup?: SignupInfo | null;
+};
+
+export type SignupInfo = {
+  open: boolean;
+  closed: boolean;
+  capacity: number | null;
+  taken: number;
+  placesLeft: number | null;
+  payInApp: boolean;
+  closesAt: string | null;
+};
+
+export type AttendeeState = 'going' | 'paying' | 'cancelled';
+
+export type Attendee = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  state: AttendeeState;
+  paid: number | null;
+  signedUpAt: string;
 };
 
 export type LivestreamStatus = 'upcoming' | 'live' | 'ended';

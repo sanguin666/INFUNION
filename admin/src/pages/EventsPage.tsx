@@ -4,8 +4,8 @@ import { usePoiId } from '../layout/usePoiId';
 import { useI18n } from '../i18n/I18nContext';
 import { intlLocale } from '../i18n/translations';
 import { getPoi } from '../api/pois';
-import { createEvent, deleteEvent, getEvents, updateEvent, type EventInput } from '../api/events';
-import type { Event, EventCategory, EventException } from '../api/types';
+import { createEvent, deleteEvent, getAttendees, getEvents, updateEvent, type EventInput } from '../api/events';
+import type { Attendee, Event, EventCategory, EventException } from '../api/types';
 import { weekdaysOf } from '../schedule';
 import { DestructiveButton } from '../components/DestructiveButton';
 import {
@@ -51,6 +51,12 @@ type Draft = {
   // in euros as typed ("12,50").
   priceKind: 'none' | 'free' | 'paid';
   priceAmount: string;
+  // Sign-up (Seb, 5 Dec 2026): on a one-off event only. Places as typed
+  // (empty: no limit), the closing day as "YYYY-MM-DD".
+  signupOpen: boolean;
+  capacity: string;
+  payInApp: boolean;
+  signupCloses: string;
 };
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -76,6 +82,10 @@ const EMPTY_DRAFT: Draft = {
   description: '',
   priceKind: 'none',
   priceAmount: '',
+  signupOpen: false,
+  capacity: '',
+  payInApp: false,
+  signupCloses: '',
 };
 
 function repeatOf(item: Event): Repeat {
@@ -105,7 +115,18 @@ function draftFrom(item: Event): Draft {
     description: item.description ?? '',
     priceKind: item.price == null ? 'none' : item.price === 0 ? 'free' : 'paid',
     priceAmount: item.price ? String(item.price).replace('.', ',') : '',
+    signupOpen: !!item.signupOpen,
+    capacity: item.capacity ? String(item.capacity) : '',
+    payInApp: !!item.payInApp,
+    signupCloses: item.signupClosesAt ? toDateInputValue(item.signupClosesAt) : '',
   };
+}
+
+// "120" as 120; null for empty (no limit) or anything that isn't a whole
+// number of places.
+function parseCapacity(text: string): number | null {
+  const value = Number(text.trim());
+  return text.trim() && Number.isInteger(value) && value >= 1 && value <= 100000 ? value : null;
 }
 
 // "12,50" or "12.50" as 12.5; null when it is not a price someone could
@@ -173,6 +194,10 @@ function inputFrom(draft: Draft): EventInput {
     monthlyDay: byDate ? draft.monthlyDay : null,
     repeatUntil: repeating && draft.repeatUntil ? endOfDayFromDateInput(draft.repeatUntil) : null,
     exceptions: repeating ? exceptionsOf(draft) : [],
+    signupOpen: !repeating && draft.signupOpen,
+    capacity: !repeating && draft.signupOpen ? parseCapacity(draft.capacity) : null,
+    payInApp: !repeating && draft.signupOpen && draft.priceKind === 'paid' && draft.payInApp,
+    signupClosesAt: !repeating && draft.signupOpen && draft.signupCloses ? endOfDayFromDateInput(draft.signupCloses) : null,
   };
 }
 
@@ -273,7 +298,8 @@ function canSave(draft: Draft): boolean {
     draft.title.trim() &&
       draft.startsAt &&
       (draft.repeat !== 'days' || draft.repeatDays.length) &&
-      (draft.priceKind !== 'paid' || parseAmount(draft.priceAmount) !== null),
+      (draft.priceKind !== 'paid' || parseAmount(draft.priceAmount) !== null) &&
+      (!draft.signupOpen || !draft.capacity.trim() || parseCapacity(draft.capacity) !== null),
   );
 }
 
@@ -281,10 +307,12 @@ function EventFields({
   draft,
   onChange,
   isChurch,
+  paymentsReady,
 }: {
   draft: Draft;
   onChange: (patch: Partial<Draft>) => void;
   isChurch: boolean;
+  paymentsReady: boolean;
 }) {
   // An event already filed under a church category keeps it on offer.
   const categories = CATEGORIES.filter((c) => isChurch || !CHURCH_ONLY.includes(c) || c === draft.category);
@@ -535,6 +563,69 @@ function EventFields({
         </label>
       )}
       <p className="muted event-price-hint">{t('events.priceHint')}</p>
+      <div className="form-row event-signup">
+        <span className="event-signup-heading">{t('events.signupHeading')}</span>
+        {repeating ? (
+          <p className="muted event-signup-hint">{t('events.signupOnlyOnce')}</p>
+        ) : (
+          <>
+            <label className="switch-row">
+              <input
+                type="checkbox"
+                role="switch"
+                className="switch"
+                checked={draft.signupOpen}
+                onChange={(e) => onChange({ signupOpen: e.target.checked })}
+              />
+              <span>
+                <b>{t('events.signupToggle')}</b>
+                <span className="muted switch-row-hint">{t('events.signupToggleHint')}</span>
+              </span>
+            </label>
+            {draft.signupOpen && (
+              <>
+                <label>
+                  {t('events.capacityLabel')}
+                  <input
+                    inputMode="numeric"
+                    value={draft.capacity}
+                    placeholder="120"
+                    aria-invalid={draft.capacity.trim() !== '' && parseCapacity(draft.capacity) === null}
+                    onChange={(e) => onChange({ capacity: e.target.value })}
+                  />
+                </label>
+                {draft.priceKind === 'paid' && parseAmount(draft.priceAmount) !== null && (
+                  <label className="switch-row">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="switch"
+                      checked={draft.payInApp && paymentsReady}
+                      disabled={!paymentsReady}
+                      onChange={(e) => onChange({ payInApp: e.target.checked })}
+                    />
+                    <span>
+                      <b>{t('events.payInAppToggle', { amount: priceText(parseAmount(draft.priceAmount), t, language) ?? '' })}</b>
+                      <span className="muted switch-row-hint">
+                        {paymentsReady ? t('events.payInAppHint') : t('events.payInAppNeedsStripe')}
+                      </span>
+                    </span>
+                  </label>
+                )}
+                <label>
+                  {t('events.signupClosesLabel')}
+                  <input
+                    type="date"
+                    value={draft.signupCloses}
+                    max={draft.startsAt.slice(0, 10) || undefined}
+                    onChange={(e) => onChange({ signupCloses: e.target.value })}
+                  />
+                </label>
+              </>
+            )}
+          </>
+        )}
+      </div>
       <label>
         {t('events.descriptionLabel')}
         <textarea value={draft.description} onChange={(e) => onChange({ description: e.target.value })} />
@@ -560,6 +651,7 @@ export function EventsPage() {
   const [draftFor, setDraftFor] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [isChurch, setIsChurch] = useState(false);
+  const [paymentsReady, setPaymentsReady] = useState(false);
   const [tab, setTab] = useTab(EVENT_TABS);
   // The event being edited is kept in the address (?event=<id> or
   // ?event=new), so the browser's Back returns to the week and a reload
@@ -569,7 +661,10 @@ export function EventsPage() {
 
   useEffect(() => {
     getPoi(poiId)
-      .then((poi) => setIsChurch(poi.type === 'church'))
+      .then((poi) => {
+        setIsChurch(poi.type === 'church');
+        setPaymentsReady(!!poi.paymentsReady);
+      })
       .catch(() => setIsChurch(false));
   }, [poiId]);
 
@@ -716,6 +811,13 @@ export function EventsPage() {
         <p className="card-title">{item.title}</p>
         {item.category !== 'other' && <span className="badge">{categoryName(item.category, t)}</span>}
         <p className="card-meta">{whenLine(item, t, language)}</p>
+        {item.signup && (
+          <p className="card-meta event-signup-count">
+            {t('events.signupBadge', {
+              count: item.signup.capacity != null ? `${item.signup.taken}/${item.signup.capacity}` : item.signup.taken,
+            })}
+          </p>
+        )}
         {item.description && <p>{item.description}</p>}
         <div className="card-actions">
           <button type="button" className="btn" onClick={() => openEdit(item)}>
@@ -745,7 +847,7 @@ export function EventsPage() {
         ) : (
           <div className="event-editor">
             <form className="form card" onSubmit={handleSave}>
-              <EventFields isChurch={isChurch} draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
+              <EventFields isChurch={isChurch} paymentsReady={paymentsReady} draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
               <div className="card-actions">
                 <button type="submit" className="btn btn-primary" disabled={submitting || !canSave(draft)}>
                   {!isNew ? t('events.save') : submitting ? t('events.scheduling') : t('events.schedule')}
@@ -776,6 +878,9 @@ export function EventsPage() {
                   ))}
                   <p className="event-summary">{whenLine(preview, t, language)}</p>
                 </>
+              )}
+              {draft.signupOpen && draft.repeat === 'none' && (
+                <WhoIsComing poiId={poiId} eventId={isNew ? null : editingKey} capacity={parseCapacity(draft.capacity)} title={draft.title} />
               )}
             </aside>
           </div>
@@ -893,4 +998,95 @@ function categoryName(category: EventCategory, t: T): string {
     case 'other':
       return t('events.categoryOther');
   }
+}
+
+const ATTENDEE_CHIP: Record<Attendee['state'], string> = {
+  going: 'chip-state chip-ok',
+  paying: 'chip-state chip-wait',
+  cancelled: 'chip-state chip-grey',
+};
+
+/**
+ * The team's list of who signed up (Seb, 5 Dec 2026), beside the event's
+ * form: paid places, places being paid right now, cancellations, and the
+ * list as a spreadsheet.
+ */
+function WhoIsComing({ poiId, eventId, capacity, title }: { poiId: string; eventId: string | null; capacity: number | null; title: string }) {
+  const { t, language } = useI18n();
+  const [list, setList] = useState<Attendee[] | null>(null);
+
+  useEffect(() => {
+    if (!eventId) return;
+    let live = true;
+    getAttendees(poiId, eventId)
+      .then((rows) => live && setList(rows))
+      .catch(() => live && setList([]));
+    return () => {
+      live = false;
+    };
+  }, [poiId, eventId]);
+
+  const money = (amount: number) =>
+    new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(amount);
+  const going = list?.filter((a) => a.state !== 'cancelled') ?? [];
+  const paid = going.reduce((sum, a) => sum + (a.paid ?? 0), 0);
+  const label = (a: Attendee) =>
+    a.state === 'going' ? (a.paid ? t('events.attendeePaid') : t('events.attendeeGoing')) : a.state === 'paying' ? t('events.attendeePaying') : t('events.attendeeCancelled');
+
+  function download() {
+    if (!list) return;
+    const cell = (value: unknown) => {
+      const text = value == null ? '' : String(value);
+      return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const rows = [
+      ['Name', 'Email', 'Phone', 'Status', 'Paid', 'Signed up'],
+      ...list.map((a) => [a.name, a.email, a.phone, label(a), a.paid ?? '', new Date(a.signedUpAt).toLocaleString(intlLocale(language))]),
+    ];
+    const blob = new Blob([`\ufeff${rows.map((r) => r.map(cell).join(',')).join('\n')}\n`], { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${(title || 'event').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-attendees.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <section className="who-coming">
+      <h3 className="event-preview-heading">{t('events.attendeesHeading')}</h3>
+      {!eventId ? (
+        <p className="muted">{t('events.attendeesNew')}</p>
+      ) : list === null ? (
+        <p className="muted">{t('events.loading')}</p>
+      ) : (
+        <>
+          <p className="muted who-coming-count">
+            {[
+              capacity != null ? t('events.attendeesCountOf', { count: going.length, capacity }) : t('events.attendeesCount', { count: going.length }),
+              paid > 0 ? t('events.attendeesPaid', { amount: money(paid) }) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {list.length === 0 ? (
+            <p className="muted">{t('events.attendeesEmpty')}</p>
+          ) : (
+            <ul className="who-coming-list">
+              {list.map((a) => (
+                <li key={a.id}>
+                  <span>{a.name ?? a.email ?? a.phone ?? '—'}</span>
+                  <span className={ATTENDEE_CHIP[a.state]}>{label(a)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {list.length > 0 && (
+            <button type="button" className="link-button" onClick={download}>
+              {t('events.attendeesDownload')}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
 }

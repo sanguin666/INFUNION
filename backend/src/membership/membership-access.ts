@@ -23,7 +23,9 @@ export type MembershipState =
   // On Stripe's page right now.
   | 'paying'
   // Was paying every month, and stopped (or the card failed) long enough ago.
-  | 'lapsed';
+  | 'lapsed'
+  // Not a member (yet): for "my membership" only.
+  | 'not_member';
 
 export type FeeSettings = { membershipFee?: number | null; membershipPeriod?: MembershipPeriod | null };
 
@@ -44,8 +46,14 @@ function addMonths(date: Date, months: number): Date {
 }
 
 /** Until when a monthly member has access: a month after their last payment, plus the grace. */
+/** The day the last monthly payment covers up to (what members are shown). */
 export function paidThrough(lastPaidAt: Date): Date {
-  return new Date(addMonths(lastPaidAt, 1).getTime() + GRACE_DAYS * 86_400_000);
+  return addMonths(lastPaidAt, 1);
+}
+
+/** When access stops if the next payment never arrives: paid-through day plus the grace days. */
+export function accessUntil(lastPaidAt: Date): Date {
+  return new Date(paidThrough(lastPaidAt).getTime() + GRACE_DAYS * 86_400_000);
 }
 
 export function membershipState(
@@ -65,7 +73,7 @@ export function membershipState(
   if (first.status !== DonationStatus.COMPLETED) return 'must_pay';
   if (!first.recurring) return 'ok';
   const last = lastPaidAt ?? first.createdAt;
-  return now.getTime() < paidThrough(last).getTime() ? 'ok' : 'lapsed';
+  return now.getTime() < accessUntil(last).getTime() ? 'ok' : 'lapsed';
 }
 
 /** Whether this kind of community keeps its content for members only. */

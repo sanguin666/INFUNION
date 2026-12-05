@@ -149,7 +149,7 @@ export class MembershipService {
     const fee = feeApplies(poi) ? (poi.membershipFee ?? null) : null;
     const period = feeApplies(poi) ? (poi.membershipPeriod ?? null) : null;
     if (!membership) {
-      return { state: 'must_pay', fee, period, access: null, paidThrough: null, donationId: null, recurring: false, stopped: false, paymentProblem: null };
+      return { state: 'not_member', fee, period, access: null, paidThrough: null, donationId: null, recurring: false, stopped: false, paymentProblem: null };
     }
     const first = membership.membershipDonationId
       ? await this.donations.findOne({ where: { id: membership.membershipDonationId } })
