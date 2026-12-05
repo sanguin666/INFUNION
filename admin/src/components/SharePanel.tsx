@@ -20,7 +20,7 @@ export type ShareTarget = { kind: ShareKind; id: string };
 /**
  * "Share it" (Seb, 5 Dec 2026): after a news post or an event is published,
  * a ready text with the link to the post's own public page, and one button
- * per network. WhatsApp, Facebook, Telegram and X open their own share
+ * per network. WhatsApp, Facebook, LinkedIn, Telegram and X open their own share
  * screen; Instagram and TikTok have none, so the text is copied and the
  * picture downloaded for the team to post from the app.
  */
@@ -106,6 +106,7 @@ export function SharePanel({ poiId, target, onClose }: { poiId: string; target: 
     ? [
         { key: 'whatsapp', label: t('share.whatsapp'), href: `https://wa.me/?text=${enc(text)}` },
         { key: 'facebook', label: t('share.facebook'), href: `https://www.facebook.com/sharer/sharer.php?u=${enc(payload.url)}` },
+        { key: 'linkedin', label: t('share.linkedin'), href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(payload.url)}` },
         { key: 'telegram', label: t('share.telegram'), href: `https://t.me/share/url?url=${enc(payload.url)}&text=${enc(text.replace(payload.url, '').trim())}` },
         { key: 'x', label: t('share.x'), href: `https://x.com/intent/post?text=${enc(text.replace(payload.url, '').trim().slice(0, 230))}&url=${enc(payload.url)}` },
       ]
