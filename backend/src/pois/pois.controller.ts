@@ -7,6 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { PoisService } from './pois.service.js';
+import { normaliseInviteCode } from '../membership/invite-code.js';
 import { UpdatePoiDto } from './dto/update-poi.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { PoiAdminGuard } from '../auth/guards/poi-admin.guard.js';
@@ -30,9 +31,13 @@ export class PoisController {
   }
 
   // Used by the app when scanning the QR code displayed on the POI's flyer.
+  // A private community's invitation code works here too (Seb, 5 Dec
+  // 2026): the answer then carries the code in place of the flyer token,
+  // so the app joins with the invitation, the only way into it.
   @Get('qr/:qrCodeToken')
-  findByQrCodeToken(@Param('qrCodeToken') qrCodeToken: string) {
-    return this.poisService.findByQrCodeToken(qrCodeToken);
+  async findByQrCodeToken(@Param('qrCodeToken') qrCodeToken: string) {
+    const { poi, viaInvite } = await this.poisService.findForJoin(qrCodeToken);
+    return viaInvite ? { ...poi, qrCodeToken: normaliseInviteCode(qrCodeToken) } : poi;
   }
 
   // The param is named `:poiId` rather than `:id` so PoiAdminGuard, which

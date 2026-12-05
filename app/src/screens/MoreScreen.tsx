@@ -30,6 +30,7 @@ import { alertWord, CountBadge, hubMenu, type HubTab, type MenuAlerts } from '..
 import { type ActiveModule, type ModuleType, type Poi, sendsNotifications } from '../api/types';
 import { cardSurface, colors, minTouchTarget, radii, spacing, themedStyles } from '../theme/theme';
 import { getPoiTheme } from '../theme/poiThemes';
+import { MyMembership } from '../components/MyMembership';
 import { useI18n } from '../i18n/I18nContext';
 import { translationAvailable } from '../translation/useTranslations';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../i18n/translations';
@@ -209,6 +210,9 @@ export function MoreScreen({
 
       {/* The line separates the modules from the place actions, so it
           only appears when there are modules above it. */}
+      {/* A community with a membership fee (Seb, 5 Dec 2026). */}
+      {me && <MyMembership poi={poi} />}
+
       {rows.length > 0 && <View style={styles.divider} />}
 
       <Pressable

@@ -2,6 +2,7 @@ import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccessibleButton } from './AccessibleButton';
 import { AccessibleText } from './AccessibleText';
+import { EventSignup } from './EventSignup';
 import { repeatingLabel } from './ReminderSheets';
 import { repeats, timeKey, weekdaysOf, type Occurrence } from '../utils/schedule';
 import { eventPrice } from '../utils/currency';
@@ -26,7 +27,13 @@ export function EventSheet({
   occurrence,
   bell,
   onClose,
+  poiId,
+  onSignupChanged,
 }: {
+  // For sign-up (Seb, 5 Dec 2026): the community, and what to reload
+  // when the member signs up or cancels.
+  poiId?: string;
+  onSignupChanged?: () => void;
   // The event on the day it was tapped, or null when the sheet is closed.
   occurrence: Occurrence | null;
   // Left out where no reminder can be set (a guest, a past time).
@@ -77,6 +84,7 @@ export function EventSheet({
                 {event.description}
               </AccessibleText>
             )}
+            {poiId && event.signup && <EventSignup poiId={poiId} event={event} onChanged={onSignupChanged} />}
           </ScrollView>
           {bell && (
             <AccessibleButton

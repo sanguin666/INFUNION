@@ -95,6 +95,24 @@ export class Event {
   @Column('timestamptz', { name: 'repeat_until', nullable: true })
   repeatUntil?: Date | null;
 
+  // Sign-up (Seb, 5 Dec 2026): members say they are coming, on a one-off
+  // event only (a weekly Mass has no single date to sign up for).
+  @Column({ name: 'signup_open', default: false })
+  signupOpen!: boolean;
+
+  // How many people it takes; null is no limit.
+  @Column('int', { nullable: true })
+  capacity?: number | null;
+
+  // The price is paid in the app when signing up (needs the community's
+  // Stripe account). Off: the price is only shown, paid at the door.
+  @Column({ name: 'pay_in_app', default: false })
+  payInApp!: boolean;
+
+  // After this, no new sign-ups. null: until the event starts.
+  @Column('timestamptz', { name: 'signup_closes_at', nullable: true })
+  signupClosesAt?: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
