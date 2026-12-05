@@ -23,6 +23,8 @@ export type SignupInfo = {
 /** One line of the team's "Who's coming" list. */
 export type AttendeeLine = {
   id: string;
+  /** The member, so the team can write to them. */
+  userId: string | null;
   name: string | null;
   email: string | null;
   phone: string | null;
@@ -176,6 +178,7 @@ export class EventRegistrationsService {
         const state = placeState(row, payment);
         return {
           id: row.id,
+          userId: row.user?.id ?? null,
           name: row.name ?? fullName(row.user),
           email: row.user?.email ?? null,
           phone: row.user?.phone ?? null,

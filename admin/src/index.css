@@ -5446,6 +5446,74 @@ label.switch-row {
   align-items: start;
 }
 
+/* An event's Sign-ups tab: figures, then one card with filters, search and the list. */
+.who-coming-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+}
+
+.event-signups-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 8px;
+}
+
+.event-signups-tools .search-field {
+  flex: 0 1 360px;
+  margin: 0;
+}
+
+.signups-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px;
+  font-size: 16px;
+}
+
+.signups-table th {
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+.signups-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--color-card-border);
+  vertical-align: middle;
+}
+
+.signups-table .num {
+  text-align: right;
+  padding-right: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.signups-contact {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.signups-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .signups-table th:nth-child(4),
+  .signups-table td:nth-child(4) {
+    display: none;
+  }
+}
+
 /* "Share it" panel (Seb, 5 Dec 2026): one row of networks, one row of copy / download. */
 .share-buttons {
   display: flex;

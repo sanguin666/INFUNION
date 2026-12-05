@@ -5,8 +5,9 @@ import { usePoiId } from '../layout/usePoiId';
 import { useI18n } from '../i18n/I18nContext';
 import { intlLocale } from '../i18n/translations';
 import { getPoi } from '../api/pois';
-import { createEvent, deleteEvent, getAttendees, getEvents, updateEvent, type EventInput } from '../api/events';
-import type { Attendee, Event, EventCategory, EventException } from '../api/types';
+import { createEvent, deleteEvent, getEvents, updateEvent, type EventInput } from '../api/events';
+import { ATTENDEE_CHIP, EventSignups, downloadAttendees, useAttendeeWords, useAttendees } from './EventSignups';
+import type { Event, EventCategory, EventException } from '../api/types';
 import { weekdaysOf } from '../schedule';
 import { DestructiveButton } from '../components/DestructiveButton';
 import {
@@ -706,6 +707,7 @@ export function EventsPage() {
         const next = new URLSearchParams(prev);
         if (key) next.set('event', key);
         else next.delete('event');
+        next.delete('view');
         return next;
       },
       { replace: key === null },
@@ -725,6 +727,32 @@ export function EventsPage() {
     setDraftFor(item.id);
     setFormError(null);
     setEditingKey(item.id);
+  }
+
+  /** The event's Sign-ups tab: who is going, who paid, who is still paying. */
+  function openSignups(item: Event) {
+    setDraft(draftFrom(item));
+    setDraftFor(item.id);
+    setFormError(null);
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('event', item.id);
+      next.set('view', 'signups');
+      return next;
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function setView(next: 'details' | 'signups') {
+    setParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        if (next === 'signups') params.set('view', 'signups');
+        else params.delete('view');
+        return params;
+      },
+      { replace: true },
+    );
   }
 
   function closeEditor() {
@@ -818,9 +846,12 @@ export function EventsPage() {
         <p className="card-meta">{whenLine(item, t, language)}</p>
         {item.signup && (
           <p className="card-meta event-signup-count">
-            {t('events.signupBadge', {
-              count: item.signup.capacity != null ? `${item.signup.taken}/${item.signup.capacity}` : item.signup.taken,
-            })}
+            <button type="button" className="link-button" onClick={() => openSignups(item)}>
+              {t('events.signupBadge', {
+                count: item.signup.capacity != null ? `${item.signup.taken}/${item.signup.capacity}` : item.signup.taken,
+              })}{' '}
+              ›
+            </button>
           </p>
         )}
         {item.description && <p>{item.description}</p>}
@@ -840,6 +871,8 @@ export function EventsPage() {
   // ---------- The form, on its own page ----------
   if (editingKey) {
     const isNew = editingKey === 'new';
+    const editingItem = isNew ? undefined : items?.find((e) => e.id === editingKey);
+    const view: 'details' | 'signups' = params.get('view') === 'signups' ? 'signups' : 'details';
     const preview = previewOf(draft);
     const previewDays =
       preview && preview.recurrence === 'weekly' ? ALL_DAYS.filter((day) => weekdaysOf(preview).includes(day)) : [];
@@ -851,8 +884,23 @@ export function EventsPage() {
           {t('events.allEvents')}
         </button>
         <h2>{isNew ? t('tabs.newEvent').replace(/^\+\s*/, '') : draft.title || t('events.edit')}</h2>
+        {editingItem?.signup && (
+          <TabBar
+            tabs={[
+              { key: 'details', label: t('events.tabDetails') },
+              { key: 'signups', label: t('events.tabSignups'), count: editingItem.signup.taken },
+            ]}
+            current={view}
+            onChange={setView}
+            label={t('events.tabSignups')}
+            idPrefix="event-view"
+            withPanels={false}
+          />
+        )}
         {draftFor !== editingKey ? (
           <p className="muted">{t('events.loading')}</p>
+        ) : view === 'signups' && editingItem?.signup ? (
+          <EventSignups poiId={poiId} eventId={editingItem.id} capacity={editingItem.signup.capacity} title={editingItem.title} />
         ) : (
           <div className="event-editor">
             <form className="form card" onSubmit={handleSave}>
@@ -895,7 +943,13 @@ export function EventsPage() {
                 </>
               )}
               {draft.signupOpen && draft.repeat === 'none' && (
-                <WhoIsComing poiId={poiId} eventId={isNew ? null : editingKey} capacity={parseCapacity(draft.capacity)} title={draft.title} />
+                <WhoIsComing
+                  poiId={poiId}
+                  eventId={isNew ? null : editingKey}
+                  capacity={parseCapacity(draft.capacity)}
+                  title={draft.title}
+                  onSeeAll={() => setView('signups')}
+                />
               )}
             </aside>
           </div>
@@ -1016,56 +1070,26 @@ function categoryName(category: EventCategory, t: T): string {
   }
 }
 
-const ATTENDEE_CHIP: Record<Attendee['state'], string> = {
-  going: 'chip-state chip-ok',
-  paying: 'chip-state chip-wait',
-  cancelled: 'chip-state chip-grey',
-};
 
-/**
- * The team's list of who signed up (Seb, 5 Dec 2026), beside the event's
- * form: paid places, places being paid right now, cancellations, and the
- * list as a spreadsheet.
- */
-function WhoIsComing({ poiId, eventId, capacity, title }: { poiId: string; eventId: string | null; capacity: number | null; title: string }) {
-  const { t, language } = useI18n();
-  const [list, setList] = useState<Attendee[] | null>(null);
-
-  useEffect(() => {
-    if (!eventId) return;
-    let live = true;
-    getAttendees(poiId, eventId)
-      .then((rows) => live && setList(rows))
-      .catch(() => live && setList([]));
-    return () => {
-      live = false;
-    };
-  }, [poiId, eventId]);
-
-  const money = (amount: number) =>
-    new Intl.NumberFormat(intlLocale(language), { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(amount);
+/** The short list beside the event form; the full list is the Sign-ups tab. */
+function WhoIsComing({
+  poiId,
+  eventId,
+  capacity,
+  title,
+  onSeeAll,
+}: {
+  poiId: string;
+  eventId: string | null;
+  capacity: number | null;
+  title: string;
+  onSeeAll: () => void;
+}) {
+  const list = useAttendees(poiId, eventId);
+  const { t, language, money, label, display } = useAttendeeWords();
   const going = list?.filter((a) => a.state !== 'cancelled') ?? [];
   const paid = going.reduce((sum, a) => sum + (a.paid ?? 0), 0);
-  const label = (a: Attendee) =>
-    a.state === 'going' ? (a.paid ? t('events.attendeePaid') : t('events.attendeeGoing')) : a.state === 'paying' ? t('events.attendeePaying') : t('events.attendeeCancelled');
-
-  function download() {
-    if (!list) return;
-    const cell = (value: unknown) => {
-      const text = value == null ? '' : String(value);
-      return /[",\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-    };
-    const rows = [
-      ['Name', 'Email', 'Phone', 'Status', 'Paid', 'Signed up'],
-      ...list.map((a) => [a.name, a.email, a.phone, label(a), a.paid ?? '', new Date(a.signedUpAt).toLocaleString(intlLocale(language))]),
-    ];
-    const blob = new Blob([`\ufeff${rows.map((r) => r.map(cell).join(',')).join('\n')}\n`], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${(title || 'event').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-attendees.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
-  }
+  const SHORT = 6;
 
   return (
     <section className="who-coming">
@@ -1088,18 +1112,23 @@ function WhoIsComing({ poiId, eventId, capacity, title }: { poiId: string; event
             <p className="muted">{t('events.attendeesEmpty')}</p>
           ) : (
             <ul className="who-coming-list">
-              {list.map((a) => (
+              {list.slice(0, SHORT).map((a) => (
                 <li key={a.id}>
-                  <span>{a.name ?? a.email ?? a.phone ?? '—'}</span>
+                  <span>{display(a)}</span>
                   <span className={ATTENDEE_CHIP[a.state]}>{label(a)}</span>
                 </li>
               ))}
             </ul>
           )}
           {list.length > 0 && (
-            <button type="button" className="link-button" onClick={download}>
-              {t('events.attendeesDownload')}
-            </button>
+            <div className="who-coming-actions">
+              <button type="button" className="link-button" onClick={onSeeAll}>
+                {t('events.seeAllSignups')} ›
+              </button>
+              <button type="button" className="link-button" onClick={() => downloadAttendees(list, title, label, language)}>
+                {t('events.attendeesDownload')}
+              </button>
+            </div>
           )}
         </>
       )}

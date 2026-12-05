@@ -250,6 +250,7 @@ export type AttendeeState = 'going' | 'paying' | 'cancelled';
 
 export type Attendee = {
   id: string;
+  userId: string | null;
   name: string | null;
   email: string | null;
   phone: string | null;
