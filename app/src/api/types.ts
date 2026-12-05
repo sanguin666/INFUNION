@@ -11,6 +11,11 @@ export type Poi = {
   latitude?: number | null;
   longitude?: number | null;
   qrCodeToken: string;
+  // Private community and paid membership (Seb, 5 Dec 2026): only members
+  // read it, and joining may cost a fee, once or every month.
+  inviteOnly?: boolean;
+  membershipFee?: number | null;
+  membershipPeriod?: 'once' | 'month' | null;
   // A few lines about the place, written in the admin; the home page
   // shows it when the place hasn't built a page yet.
   description?: string | null;
@@ -165,6 +170,18 @@ export type Event = {
   monthlyDay?: number | null;
   // Days a repeating event doesn't happen on, as YYYY-MM-DD.
   exceptions?: EventException[];
+  // Sign-up (Seb, 5 Dec 2026), on a one-off event: null when it takes none.
+  signup?: EventSignupInfo | null;
+};
+
+export type EventSignupInfo = {
+  open: boolean;
+  closed: boolean;
+  capacity: number | null;
+  taken: number;
+  placesLeft: number | null;
+  payInApp: boolean;
+  closesAt: string | null;
 };
 
 export type EventException = { date: string; reason?: string | null };

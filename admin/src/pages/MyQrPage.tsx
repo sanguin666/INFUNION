@@ -4,6 +4,7 @@ import { usePoiId } from '../layout/usePoiId';
 import { translatorFor, useI18n } from '../i18n/I18nContext';
 import { SUPPORTED_LANGUAGES } from '../i18n/translations';
 import { getPoi } from '../api/pois';
+import { getMembershipSettings } from '../api/membership';
 import { updatePoiProfile } from '../api/poiSettings';
 import type { Poi } from '../api/types';
 import { Lockup } from '../components/LogoMark';
@@ -53,7 +54,13 @@ export function MyQrPage() {
 
   useEffect(() => {
     if (!poi) return;
-    QRCode.toDataURL(joinUrlFor(poi.qrCodeToken), { width: 320, margin: 1 })
+    // A private community's flyer carries its invitation, never the
+    // token members' phones keep (Seb, 5 Dec 2026).
+    const link = poi.inviteOnly
+      ? getMembershipSettings(poiId).then((settings) => settings.inviteLink ?? joinUrlFor(poi.qrCodeToken))
+      : Promise.resolve(joinUrlFor(poi.qrCodeToken));
+    link
+      .then((url) => QRCode.toDataURL(url, { width: 320, margin: 1 }))
       .then(setQrDataUrl)
       .catch(() => setQrDataUrl(null));
   }, [poi]);

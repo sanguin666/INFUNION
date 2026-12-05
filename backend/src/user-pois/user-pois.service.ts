@@ -1,4 +1,4 @@
-import { ConflictException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserPoi } from './entities/user-poi.entity.js';
@@ -9,6 +9,7 @@ import { MemberRole } from '../common/enums/member-role.enum.js';
 import type { Poi } from '../pois/entities/poi.entity.js';
 import { PoiType } from '../common/enums/poi-type.enum.js';
 import { ContactLinkService } from '../contacts/contact-link.service.js';
+import { feeApplies } from '../membership/membership-access.js';
 
 /** What the app looks for to ask the church question and try again. */
 export const RELIGIOUS_CONSENT_REQUIRED = 'RELIGIOUS_CONSENT_REQUIRED';
@@ -32,7 +33,7 @@ export class UserPoisService {
    */
   async join(userId: string, dto: JoinPoiDto): Promise<UserPoi> {
     const user = await this.usersService.findOne(userId);
-    const poi = await this.poisService.findByQrCodeToken(dto.qrCodeToken);
+    const { poi, viaInvite } = await this.poisService.findForJoin(dto.qrCodeToken);
     const needsConsent = poi.type === PoiType.CHURCH;
 
     const existing = await this.membershipRepository.findOne({
@@ -46,11 +47,17 @@ export class UserPoisService {
       }
       throw new ConflictException('This user already belongs to this POI');
     }
+    // A private community takes new people only with its invitation
+    // code (Seb, 5 Dec 2026); its flyer token only reopens it for members.
+    if (poi.inviteOnly && !viaInvite) throw new ForbiddenException('invitation_required');
     if (needsConsent && !dto.religiousConsent) throw religiousConsentRequired();
 
     const membership = this.membershipRepository.create({
       user,
       poi,
+      // A paid membership is owed from now on; until paid, the community
+      // stays closed to them (membership/membership-access.ts).
+      access: feeApplies(poi) ? 'fee' : 'free',
       religiousConsentAt: needsConsent ? new Date() : null,
     });
     const saved = await this.membershipRepository.save(membership);
@@ -62,7 +69,7 @@ export class UserPoisService {
   // The membership someone already has for the place behind a QR token —
   // what "join" should hand back when they're a member already.
   async findMembership(userId: string, qrCodeToken: string): Promise<UserPoi | null> {
-    const poi = await this.poisService.findByQrCodeToken(qrCodeToken);
+    const { poi } = await this.poisService.findForJoin(qrCodeToken);
     return this.membershipRepository.findOne({
       where: { user: { id: userId }, poi: { id: poi.id } },
       relations: { poi: true },

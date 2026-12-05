@@ -232,6 +232,8 @@ export function EventsScreen({ poi, onWatchLive, onOpenCalendar }: Props) {
             : undefined
         }
         onClose={() => setOpened(null)}
+        poiId={poi.id}
+        onSignupChanged={() => void getEvents(poi.id).then(setEvents).catch(() => undefined)}
       />
     </>
   );

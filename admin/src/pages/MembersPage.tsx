@@ -18,6 +18,8 @@ import {
 } from '../api/members';
 import { getContacts, type ContactRow } from '../api/contacts';
 import { TabBar, useTab } from '../components/Tabs';
+import { JoiningTab } from './JoiningTab';
+import { getMemberFees, getMembershipSettings, setMemberOffered, type MemberFeeLine } from '../api/membership';
 import { ContactsTab } from './ContactsTab';
 
 type T = ReturnType<typeof useI18n>['t'];
@@ -88,7 +90,53 @@ export function MembersPage() {
   const waitingCount = contacts?.filter((c) => !c.userId).length ?? null;
   // App members who said "I don't want to receive these emails".
   const noEmails = new Set((contacts ?? []).filter((c) => c.userId && c.unsubscribedAt).map((c) => c.userId));
-  const [tab, setTab] = useTab(['app', 'list'] as const);
+  const [tab, setTab] = useTab(['app', 'list', 'joining'] as const);
+  // Paid membership (Seb, 5 Dec 2026): each member's fee situation, when
+  // the community charges one.
+  const [fees, setFees] = useState<{ poiId: string; lines: Map<string, MemberFeeLine> } | null>(null);
+  const feeOf = (userId: string) => (fees && fees.poiId === poiId ? fees.lines.get(userId) : undefined);
+  const [charging, setCharging] = useState(false);
+
+  function loadFees() {
+    Promise.all([getMemberFees(poiId), getMembershipSettings(poiId)])
+      .then(([lines, settings]) => {
+        setFees({ poiId, lines: new Map(lines.map((l) => [l.userId, l])) });
+        setCharging(settings.membershipPeriod !== null);
+      })
+      .catch(() => setFees(null));
+  }
+
+  useEffect(loadFees, [poiId]);
+
+  async function setOffered(member: MemberRow, offered: boolean) {
+    try {
+      const line = await setMemberOffered(poiId, member.userId, offered);
+      setFees((current) => {
+        const lines = new Map(current?.lines ?? []);
+        lines.set(member.userId, line);
+        return { poiId, lines };
+      });
+    } catch {
+      setError(t('joining.saveError'));
+    }
+  }
+
+  function feeChip(line: MemberFeeLine | undefined) {
+    if (!line || !charging) return null;
+    if (line.access === 'offered') return <span className="chip-state chip-grey">{t('joining.stateOffered')}</span>;
+    if (line.access === 'free') return <span className="chip-state chip-grey">{t('joining.stateFreeBefore')}</span>;
+    if (line.paymentProblem === 'failed' && line.state === 'ok') return <span className="chip-state chip-bad">{t('joining.stateProblem')}</span>;
+    switch (line.state) {
+      case 'ok':
+        return <span className="chip-state chip-ok">{line.recurring ? t('joining.statePaidMonthly') : t('joining.statePaidOnce')}</span>;
+      case 'paying':
+        return <span className="chip-state chip-wait">{t('joining.statePaying')}</span>;
+      case 'lapsed':
+        return <span className="chip-state chip-bad">{t('joining.stateLapsed')}</span>;
+      default:
+        return <span className="chip-state chip-wait">{t('joining.stateMustPay')}</span>;
+    }
+  }
 
   useEffect(() => {
     getContacts(poiId)
@@ -204,6 +252,7 @@ export function MembersPage() {
         tabs={[
           { key: 'app', label: t('contacts.tabInApp'), count: members?.length ?? null },
           { key: 'list', label: t('contacts.tabNotInApp'), count: waitingCount },
+          { key: 'joining', label: t('joining.tab') },
         ]}
         current={tab}
         onChange={setTab}
@@ -216,6 +265,7 @@ export function MembersPage() {
         <ContactsTab poiId={poiId} contacts={contacts} onChange={(list) => setContactsLoaded({ poiId, list })} />
       )}
       {tab === 'list' && !contacts && <p className="muted">{t('members.loading')}</p>}
+      {tab === 'joining' && <JoiningTab poiId={poiId} onChange={loadFees} />}
 
       {tab === 'app' && modules !== null && !live && (
         <div className="card" ref={offerRef}>
@@ -266,6 +316,7 @@ export function MembersPage() {
                         : [contactOf(member), t('members.memberSince', { date: date(member.joinedAt) })].filter(Boolean).join(' · ')}
                     </p>
                   </div>
+                  {feeChip(feeOf(member.userId))}
                   <button type="button" className="btn btn-small" onClick={() => write(member)}>
                     {live && member.lastMessage ? t('members.open') : t('members.write')}
                   </button>
@@ -273,6 +324,13 @@ export function MembersPage() {
                   <MoreMenu
                     label={t('reorder.more', { name: nameOf(member, t) })}
                     items={[
+                      ...(charging && feeOf(member.userId)
+                        ? [
+                            feeOf(member.userId)?.access === 'offered'
+                              ? { label: t('joining.unoffer'), onSelect: () => void setOffered(member, false) }
+                              : { label: t('joining.offer'), onSelect: () => void setOffered(member, true) },
+                          ]
+                        : []),
                       { label: t('members.dataExport'), onSelect: () => void downloadData(member) },
                       // removeData asks its own question first.
                       { label: t('members.dataRemove'), destructive: true, undoable: true, onSelect: () => void removeData(member) },

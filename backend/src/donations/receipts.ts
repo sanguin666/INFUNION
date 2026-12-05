@@ -127,6 +127,8 @@ const PURPOSE_LABEL: Record<string, string> = {
   collection: 'Day-to-day running',
   campaign: 'Project',
   mass_intention: 'Mass intention',
+  event: 'Event place',
+  membership: 'Membership fee',
 };
 
 /**

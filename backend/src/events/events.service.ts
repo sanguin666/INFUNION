@@ -7,6 +7,7 @@ import { EventRecurrence } from './entities/event-kinds.js';
 import { PoisService } from '../pois/pois.service.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
+import { EventRegistrationsService, type SignupInfo } from './event-registrations.service.js';
 
 /**
  * Keeps only what the event's kind of repetition uses, so switching a
@@ -32,9 +33,18 @@ function normalised(event: Event): Event {
     event.monthlyWeekday = null;
     event.monthlyDay = null;
   }
+  event.recurrence ??= EventRecurrence.NONE;
   if (event.recurrence === EventRecurrence.NONE) {
     event.repeatUntil = null;
     event.exceptions = [];
+  } else {
+    // Sign-up is for a one-off event: a repeating one has no single date.
+    event.signupOpen = false;
+  }
+  if (!event.signupOpen) {
+    event.capacity = null;
+    event.payInApp = false;
+    event.signupClosesAt = null;
   }
   event.exceptions = [...(event.exceptions ?? [])]
     .map((e) => ({ date: e.date, reason: e.reason ?? null }))
@@ -48,6 +58,7 @@ export class EventsService {
     @InjectRepository(Event)
     private readonly eventsRepository: Repository<Event>,
     private readonly poisService: PoisService,
+    private readonly registrations: EventRegistrationsService,
   ) {}
 
   async create(poiId: string, dto: CreateEventDto): Promise<Event> {
@@ -57,16 +68,20 @@ export class EventsService {
       startsAt: new Date(dto.startsAt),
       endsAt: dto.endsAt ? new Date(dto.endsAt) : null,
       repeatUntil: dto.repeatUntil ? new Date(dto.repeatUntil) : null,
+      signupClosesAt: dto.signupClosesAt ? new Date(dto.signupClosesAt) : null,
       poi,
     });
     return this.eventsRepository.save(normalised(event));
   }
 
-  findForPoi(poiId: string): Promise<Event[]> {
-    return this.eventsRepository.find({
+  /** The community's events, each with its sign-up details when it takes sign-ups. */
+  async findForPoi(poiId: string): Promise<Array<Event & { signup: SignupInfo | null }>> {
+    const events = await this.eventsRepository.find({
       where: { poi: { id: poiId } },
       order: { startsAt: 'ASC' },
     });
+    const info = await this.registrations.infoFor(events);
+    return events.map((event) => Object.assign(event, { signup: info.get(event.id) ?? null }));
   }
 
   async update(poiId: string, id: string, dto: UpdateEventDto): Promise<Event> {
@@ -80,6 +95,12 @@ export class EventsService {
           ? event.repeatUntil
           : dto.repeatUntil
             ? new Date(dto.repeatUntil)
+            : null,
+      signupClosesAt:
+        dto.signupClosesAt === undefined
+          ? event.signupClosesAt
+          : dto.signupClosesAt
+            ? new Date(dto.signupClosesAt)
             : null,
     });
     const saved = await this.eventsRepository.save(normalised(event));
