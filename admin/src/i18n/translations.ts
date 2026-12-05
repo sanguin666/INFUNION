@@ -39,6 +39,7 @@ export type Translations = {
     textLabel: string;
     whatsapp: string;
     facebook: string;
+    linkedin: string;
     telegram: string;
     x: string;
     copyText: string;
@@ -1631,6 +1632,7 @@ const en: Translations = {
     textLabel: 'Text to share',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copy text',
@@ -3224,6 +3226,7 @@ const es: Translations = {
     textLabel: 'Texto para compartir',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copiar texto',
@@ -4817,6 +4820,7 @@ const fr: Translations = {
     textLabel: 'Texte à partager',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copier le texte',
@@ -6410,6 +6414,7 @@ const va: Translations = {
     textLabel: 'Text per a compartir',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copia el text',
@@ -8003,6 +8008,7 @@ const ca: Translations = {
     textLabel: 'Text per compartir',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copia el text',
@@ -9596,6 +9602,7 @@ const gl: Translations = {
     textLabel: 'Texto para compartir',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copiar texto',
@@ -11189,6 +11196,7 @@ const pt: Translations = {
     textLabel: 'Texto a partilhar',
     whatsapp: 'WhatsApp',
     facebook: 'Facebook',
+    linkedin: 'LinkedIn',
     telegram: 'Telegram',
     x: 'X',
     copyText: 'Copiar texto',
