@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordResetPages';
@@ -17,6 +17,7 @@ import { ImportMembersPage } from './pages/ImportMembersPage';
 import { WriteToMembersPage } from './pages/WriteToMembersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ModulesPage } from './pages/ModulesPage';
+import { SetupPage } from './pages/SetupPage';
 import { MyQrPage } from './pages/MyQrPage';
 import { WebsitePage } from './pages/WebsitePage';
 import { PoiHomePage } from './pages/PoiHomePage';
@@ -82,6 +83,32 @@ function Home() {
   return <Navigate to={`/poi/${firstPoi.id}/dashboard`} replace />;
 }
 
+/**
+ * The landing's sign-up hands the new admin over here, signed in
+ * (/welcome#token=…&poi=…, Seb, 5 Dec 2026): the token leaves the address
+ * at once and the setup steps open.
+ */
+function WelcomePage() {
+  const { adoptToken } = useAuth();
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const token = params.get('token');
+    const poi = params.get('poi');
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!token) {
+      navigate('/login', { replace: true });
+      return;
+    }
+    adoptToken(token)
+      .then(() => navigate(poi ? `/poi/${poi}/setup` : '/', { replace: true }))
+      .catch(() => setFailed(true));
+  }, []);
+  return <div style={{ padding: 32 }}>{failed ? <a href="/login">{t('login.signIn')}</a> : t('common.loading')}</div>;
+}
+
 function PoiIndexRedirect() {
   const { poiId } = useParams<{ poiId: string }>();
   return <Navigate to={`/poi/${poiId}/dashboard`} replace />;
@@ -93,6 +120,15 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/welcome" element={<WelcomePage />} />
+      <Route
+        path="/poi/:poiId/setup"
+        element={
+          <RequireAuth>
+            <SetupPage />
+          </RequireAuth>
+        }
+      />
       <Route
         path="/"
         element={

@@ -120,7 +120,7 @@ export class SuperadminController {
 
   @Get('registrations/count')
   async registrationCount() {
-    return { open: await this.registrations.openCount() };
+    return { open: await this.registrations.openCount(), started: await this.registrations.startedCount() };
   }
 
   @Get('registrations/:id')
@@ -185,6 +185,12 @@ export class SuperadminController {
   @Patch('pois/:poiId')
   update(@Req() request: SuperadminRequest, @Param('poiId', ParseUUIDPipe) poiId: string, @Body() dto: UpdateCommunityDto) {
     return this.service.updateCommunity(this.actor(request), poiId, dto);
+  }
+
+  @Post('pois/:poiId/setup-again')
+  @HttpCode(200)
+  setupAgain(@Req() request: SuperadminRequest, @Param('poiId', ParseUUIDPipe) poiId: string) {
+    return this.service.setupAgain(this.actor(request), poiId);
   }
 
   @Post('pois/:poiId/suspend')

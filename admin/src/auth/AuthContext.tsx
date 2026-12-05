@@ -13,6 +13,10 @@ type AuthState = {
   seenTip: (key: string) => boolean;
   dismissTip: (key: string) => void;
   resetTips: () => Promise<void>;
+  /** Reads the account again (e.g. once the setup steps are done). */
+  refreshUser: () => Promise<void>;
+  /** Signs in with a token the landing's sign-up handed over. */
+  adoptToken: (token: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -63,8 +67,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser((current) => (current ? { ...current, seenTips: [] } : current));
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    setUser(await getCurrentUser());
+  }, []);
+
+  const adoptToken = useCallback(async (token: string) => {
+    setSuperadminSession(null);
+    setToken(token);
+    setUser(await getCurrentUser());
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, seenTip, dismissTip, resetTips }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, seenTip, dismissTip, resetTips, refreshUser, adoptToken }}>
       {children}
     </AuthContext.Provider>
   );

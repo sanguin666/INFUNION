@@ -318,7 +318,8 @@ export class PublicLinksController {
   /** The community, if it takes payments right now. */
   private async payablePoi(poiId: string): Promise<Poi | null> {
     const poi = await this.outreach.findPoiPublic(poiId);
-    if (!poi || poi.closingRequestedAt || poi.closedAt) return null;
+    // Not before the community is approved (express sign-up, Seb, 5 Dec 2026).
+    if (!poi || poi.closingRequestedAt || poi.closedAt || poi.awaitingApproval) return null;
     // A Bizum number is a way to pay too (Seb, 16 Nov 2026).
     return payoutsReady(poi, this.stripe.isConfigured) || poi.bizumPhone ? poi : null;
   }
