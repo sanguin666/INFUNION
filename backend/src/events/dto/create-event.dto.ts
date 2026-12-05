@@ -1,6 +1,7 @@
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsIn,
@@ -66,6 +67,27 @@ export class CreateEventDto {
   @IsOptional()
   @IsEnum(EventCategory)
   category?: EventCategory;
+
+  @IsOptional()
+  @IsBoolean()
+  signupOpen?: boolean;
+
+  @IsOptional()
+  @ValidateIf((_dto, value) => value !== null)
+  @IsInt()
+  @Min(1)
+  @Max(100000)
+  capacity?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  payInApp?: boolean;
+
+  @IsOptional()
+  @ValidateIf((_dto, value) => value !== null)
+  @IsDateString()
+  @EmptyStringToNull()
+  signupClosesAt?: string | null;
 
   @IsOptional()
   @IsEnum(EventRecurrence)

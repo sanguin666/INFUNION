@@ -91,6 +91,8 @@ export class PlacesMapService {
       .where('poi.suspended_at IS NULL')
       .andWhere('poi.closing_requested_at IS NULL AND poi.closed_at IS NULL')
       .andWhere('poi.map_visible = true')
+      // A private community is on nobody's map (Seb, 5 Dec 2026).
+      .andWhere('poi.invite_only = false')
       .limit(query.limit ?? (near ? 50 : 500));
 
     const words = query.q ? foldName(query.q).split(/\s+/).filter(Boolean) : [];

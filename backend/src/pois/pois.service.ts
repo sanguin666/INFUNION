@@ -1,3 +1,4 @@
+import { normaliseInviteCode } from '../membership/invite-code.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
@@ -50,7 +51,8 @@ export class PoisService {
   // left out of it.
   findAll(): Promise<Poi[]> {
     return this.poisRepository.find({
-      where: { suspendedAt: IsNull(), closingRequestedAt: IsNull(), closedAt: IsNull() },
+      // A private community is in nobody's directory (Seb, 5 Dec 2026).
+      where: { suspendedAt: IsNull(), closingRequestedAt: IsNull(), closedAt: IsNull(), inviteOnly: false },
     });
   }
 
@@ -63,15 +65,30 @@ export class PoisService {
   }
 
   async findByQrCodeToken(qrCodeToken: string): Promise<Poi> {
-    const poi = await this.poisRepository.findOne({
-      where: { qrCodeToken },
-    });
+    return (await this.findForJoin(qrCodeToken)).poi;
+  }
+
+  /**
+   * The community behind a flyer's QR token or a private community's
+   * invitation code (Seb, 5 Dec 2026), and which of the two it was: only
+   * the invitation lets someone new into a private community.
+   */
+  async findForJoin(token: string): Promise<{ poi: Poi; viaInvite: boolean }> {
+    let viaInvite = false;
+    let poi = await this.poisRepository.findOne({ where: { qrCodeToken: token } });
+    if (!poi) {
+      const code = normaliseInviteCode(token);
+      if (code.length >= 4 && code.length <= 12) {
+        poi = await this.poisRepository.findOne({ where: { inviteCode: code, inviteOnly: true } });
+        viaInvite = !!poi;
+      }
+    }
     // Nobody joins a suspended, closing or closed community: its flyer
     // reads as unknown.
     if (!poi || poi.suspendedAt || poi.closingRequestedAt || poi.closedAt) {
       throw new NotFoundException('Unknown QR code');
     }
-    return poi;
+    return { poi, viaInvite };
   }
 
   // Accepts any partial update to the entity's own fields — not just

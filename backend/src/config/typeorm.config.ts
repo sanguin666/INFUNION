@@ -48,6 +48,7 @@ import { Outreach } from '../contacts/entities/outreach.entity.js';
 import { OutreachRecipient } from '../contacts/entities/outreach-recipient.entity.js';
 import { RememberedPerson } from '../remembrance/entities/remembered-person.entity.js';
 import { RemembranceMessage } from '../remembrance/entities/remembrance-message.entity.js';
+import { EventRegistration } from '../events/entities/event-registration.entity.js';
 
 // Every entity the app maps. Exported so the metadata check in
 // typeorm.config.spec.ts, and data-source.ts (which the TypeORM CLI loads
@@ -103,6 +104,7 @@ export const ENTITIES = [
   AdminAssistantUsage,
   RememberedPerson,
   RemembranceMessage,
+  EventRegistration,
 ];
 
 export function buildTypeOrmConfig(

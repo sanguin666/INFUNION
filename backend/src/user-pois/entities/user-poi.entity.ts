@@ -12,6 +12,8 @@ import { User } from '../../users/entities/user.entity.js';
 import { Poi } from '../../pois/entities/poi.entity.js';
 import { MemberRole } from '../../common/enums/member-role.enum.js';
 
+export type MemberAccess = 'free' | 'offered' | 'fee';
+
 /**
  * Many-to-many join table between `users` and `pois`:
  * a user can belong to several POIs.
@@ -37,6 +39,18 @@ export class UserPoi {
     default: MemberRole.MEMBER,
   })
   role!: MemberRole;
+
+  // Paid membership (Seb, 5 Dec 2026). 'free': nothing to pay (no fee, or
+  // a member from before the fee, kept free). 'offered': the team waived
+  // it. 'fee': pays the fee; whether they are up to date comes from the
+  // payment (membership/membership-access.ts).
+  @Column('varchar', { length: 10, default: 'free' })
+  access!: MemberAccess;
+
+  // The payment that started their membership: for a monthly fee, the
+  // first month, which later months point back to.
+  @Column('uuid', { name: 'membership_donation_id', nullable: true })
+  membershipDonationId?: string | null;
 
   // Which push notifications this person wants from this place. All on by
   // default: someone who allowed notifications on their phone expects to
