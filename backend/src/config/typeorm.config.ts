@@ -47,6 +47,8 @@ import { Contact } from '../contacts/entities/contact.entity.js';
 import { Outreach } from '../contacts/entities/outreach.entity.js';
 import { OutreachRecipient } from '../contacts/entities/outreach-recipient.entity.js';
 import { RememberedPerson } from '../remembrance/entities/remembered-person.entity.js';
+import { SocialAccount } from '../social/entities/social-account.entity.js';
+import { SocialPost } from '../social/entities/social-post.entity.js';
 import { RemembranceMessage } from '../remembrance/entities/remembrance-message.entity.js';
 
 // Every entity the app maps. Exported so the metadata check in
@@ -102,6 +104,8 @@ export const ENTITIES = [
   AssistantQuestion,
   AdminAssistantUsage,
   RememberedPerson,
+  SocialAccount,
+  SocialPost,
   RemembranceMessage,
 ];
 

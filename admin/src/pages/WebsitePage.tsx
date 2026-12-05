@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { ApiError } from '../api/client';
 import { getSite, updateSite, SITE_PARTS, type SiteSettings, type SitePart } from '../api/site';
 import { getPoi } from '../api/pois';
+import { SocialAccountsCard } from '../components/SocialAccountsCard';
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
@@ -166,6 +167,7 @@ export function WebsitePage() {
         </div>
       </div>
 
+      <SocialAccountsCard poiId={poiId} />
     </div>
   );
 }
