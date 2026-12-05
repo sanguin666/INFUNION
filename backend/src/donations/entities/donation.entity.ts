@@ -37,6 +37,11 @@ export enum DonationPurpose {
   COLLECTION = 'collection',
   CAMPAIGN = 'campaign',
   MASS_INTENTION = 'mass_intention',
+  // A paid place at an event (Seb, 5 Dec 2026): bought, not given, so
+  // never on a tax receipt.
+  EVENT = 'event',
+  // A membership fee, once or every month (Seb, 5 Dec 2026).
+  MEMBERSHIP = 'membership',
 }
 
 export type PaymentProblem = 'failed' | 'card_expiring';

@@ -1,3 +1,4 @@
+import { membersOnly } from '../membership/membership-access.js';
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -453,6 +454,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     return isTimeZone(configured) ? configured : 'Europe/Madrid';
   }
 
+  private async membersOnlyPlace(poiId: string): Promise<boolean> {
+    const poi = await this.membershipRepository.manager.findOne(Poi, {
+      where: { id: poiId },
+      select: { id: true, inviteOnly: true, membershipFee: true, membershipPeriod: true },
+    });
+    return !!poi && membersOnly(poi);
+  }
+
   /**
    * Everyone in a place who kept this kind on, e.g. important news, and
    * the phones following it without an account.
@@ -463,7 +472,10 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       relations: { user: true },
     });
     const column = DEVICE_COLUMN[kind];
-    const follows = column
+    // A private or paid community talks to its members only, never to
+    // phones following it without an account (Seb, 5 Dec 2026).
+    const followed = column && !(await this.membersOnlyPlace(poiId));
+    const follows = followed
       ? await this.followRepository.find({
           where: { poi: { id: poiId }, [column]: true },
           relations: { pushToken: true },

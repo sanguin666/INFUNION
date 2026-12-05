@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from './client';
-import type { Event, EventCategory, EventException, EventRecurrence } from './types';
+import type { Attendee, Event, EventCategory, EventException, EventRecurrence } from './types';
 
 // null clears endsAt / repeatUntil on an update.
 export type EventInput = {
@@ -18,7 +18,16 @@ export type EventInput = {
   monthlyWeekday?: number | null;
   monthlyDay?: number | null;
   exceptions?: EventException[];
+  signupOpen?: boolean;
+  capacity?: number | null;
+  payInApp?: boolean;
+  signupClosesAt?: string | null;
 };
+
+/** Who signed up for an event (the team's "Who's coming"). */
+export function getAttendees(poiId: string, eventId: string): Promise<Attendee[]> {
+  return apiGet<Attendee[]>(`/pois/${poiId}/events/${eventId}/attendees`);
+}
 
 export function getEvents(poiId: string): Promise<Event[]> {
   return apiGet<Event[]>(`/pois/${poiId}/events`);
