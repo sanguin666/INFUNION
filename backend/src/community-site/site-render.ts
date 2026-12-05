@@ -24,7 +24,7 @@ export function esc(text: string | null | undefined): string {
     .replace(/'/g, '&#39;');
 }
 
-function paragraphs(text: string | null | undefined): string {
+export function paragraphs(text: string | null | undefined): string {
   return (text ?? '')
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -379,7 +379,7 @@ ${timetable}
 </html>`;
 }
 
-function joinBox(s: SiteStrings, join: string, qr: string, name: string): string {
+export function joinBox(s: SiteStrings, join: string, qr: string, name: string): string {
   // Until the store apps are out, the badges give way to a link that opens the
   // web app here, and the phone note says it opens in the browser.
   const below = STORE_APPS_LIVE
