@@ -14,6 +14,7 @@ import { getMenuCounts, type MenuCounts } from '../api/dashboard';
 import { getBilling } from '../api/billing';
 import { LineIcon, MODULE_ICON, PAGE_ICON } from '../components/moduleIcons';
 import { ClosingBanner } from './ClosingBanner';
+import { GoLiveBanner } from './GoLiveBanner';
 import { WelcomeTour } from '../components/WelcomeTour';
 import { superadminAskedForTour } from '../components/superadminTour';
 import { AdminAssistant } from '../components/AdminAssistant';
@@ -64,7 +65,7 @@ const SETUP: NavItem[] = [
 ];
 
 export function DashboardLayout() {
-  const { user, logout, seenTip, dismissTip } = useAuth();
+  const { user, logout, seenTip, dismissTip, refreshUser } = useAuth();
   const { t } = useI18n();
   const { s: sa } = useSa();
   const navigate = useNavigate();
@@ -140,6 +141,11 @@ export function DashboardLayout() {
 
   if (!user) return null;
   if (visiting && !getSuperadminSession()) return <Navigate to={`/superadmin/communities/${poiId}`} replace />;
+  // A new community's team opens on the setup steps first (Seb, 5 Dec
+  // 2026); the superadmin visiting never does.
+  if (memberPoi && !memberPoi.setupDoneAt && memberPoi.setupDoneAt !== undefined && !user.isSuperadmin) {
+    return <Navigate to={`/poi/${poiId}/setup`} replace />;
+  }
 
   const currentPoi =
     memberPoi ?? (visiting && visitedName?.poiId === poiId ? { id: poiId, name: visitedName.name } : undefined);
@@ -307,6 +313,14 @@ export function DashboardLayout() {
 
       <main className="main">
         {poiId && <ClosingBanner poiId={poiId} />}
+        {poiId && memberPoi?.awaitingApproval && (
+          <GoLiveBanner
+            poiId={poiId}
+            onReopen={() => {
+              void refreshUser().then(() => navigate(`/poi/${poiId}/setup`));
+            }}
+          />
+        )}
         {showPageTip && (
           <PageTip
             page={section}

@@ -134,7 +134,7 @@ export class CommunitySiteService {
   /** The published communities for the sitemap: only those that are open to the public. */
   async sitemapEntries(): Promise<{ slug: string; updatedAt: Date }[]> {
     const rows = await this.dataSource.getRepository(Poi).find({
-      where: { sitePublished: true, inviteOnly: false, suspendedAt: IsNull(), closedAt: IsNull(), siteSlug: Not(IsNull()) },
+      where: { sitePublished: true, inviteOnly: false, awaitingApproval: false, suspendedAt: IsNull(), closedAt: IsNull(), siteSlug: Not(IsNull()) },
       select: { siteSlug: true, updatedAt: true },
       order: { siteSlug: 'ASC' },
     });
@@ -145,7 +145,7 @@ export class CommunitySiteService {
     if (!SLUG_PATTERN.test(slug)) return null;
     const poi = await this.dataSource.getRepository(Poi).findOne({ where: { siteSlug: slug } });
     // A private community has no public page (Seb, 5 Dec 2026).
-    if (!poi || !poi.sitePublished || poi.inviteOnly || poi.suspendedAt || poi.closedAt) return null;
+    if (!poi || !poi.sitePublished || poi.inviteOnly || poi.awaitingApproval || poi.suspendedAt || poi.closedAt) return null;
     const now = new Date();
     const timeZone = this.timeZone;
     const hidden = new Set((poi.siteHidden ?? []) as SitePart[]);

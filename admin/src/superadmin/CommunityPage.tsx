@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
+import { runSetupAgain,
   addAdmin,
   closeCommunity,
   keepCommunity,
@@ -215,6 +215,7 @@ export function SuperadminCommunityPage() {
       </div>
       <p className="muted">
         {s('community.meta', { n: data.memberCount, date: date(poi.createdAt), qr: poi.qrCodeToken })}
+        {poi.awaitingApproval && <strong className="sa-status sa-status-trial"> · {s('community.awaiting')}</strong>}
         {poi.suspendedAt && (
           <strong className="sa-status sa-status-suspended"> · {s('community.suspendedSince', { date: date(poi.suspendedAt) })}</strong>
         )}
@@ -402,6 +403,28 @@ export function SuperadminCommunityPage() {
           </button>
         </div>
       </form>
+
+      <h3>{s('community.setupTitle')}</h3>
+      <div className="card card-list">
+        <div className="card-row">
+          <span>
+            <span className="card-title">
+              {poi.setupDoneAt ? s('community.setupDone', { date: date(poi.setupDoneAt) }) : s('community.setupNotDone')}
+            </span>
+            <span className="sa-sub">{s('community.setupHint')}</span>
+          </span>
+          {poi.setupDoneAt && (
+            <button
+              type="button"
+              className="btn"
+              disabled={busy === 'setup'}
+              onClick={() => run('setup', () => runSetupAgain(id) as Promise<CommunityDetail>, s('community.setupAgainDone'))}
+            >
+              {s('community.setupAgain')}
+            </button>
+          )}
+        </div>
+      </div>
 
       <h3>{s('community.danger')}</h3>
       <div className="card card-list">

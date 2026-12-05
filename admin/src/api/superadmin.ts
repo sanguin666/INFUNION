@@ -117,6 +117,7 @@ export type CommunityRow = {
   suspendedAt: string | null;
   closesAt: string | null;
   closedAt: string | null;
+  awaitingApproval: boolean;
   billing: CommunityBilling;
   members: number;
   admins: number;
@@ -157,6 +158,9 @@ export type CommunityDetail = {
     closingReason: string | null;
     closesAt: string | null;
     closedAt: string | null;
+    // Express sign-up: hidden until approved; first sign-in setup steps done.
+    awaitingApproval: boolean;
+    setupDoneAt: string | null;
   };
   memberCount: number;
   admins: CommunityAdmin[];
@@ -314,7 +318,7 @@ export const changeSuperadminPassword = (currentPassword: string, newPassword: s
 
 // ---- place requests from the landing (Seb, 30 Oct 2026)
 
-export type RegistrationStatus = 'pending' | 'question' | 'approved' | 'declined' | 'withdrawn';
+export type RegistrationStatus = 'started' | 'pending' | 'question' | 'approved' | 'declined' | 'withdrawn';
 
 export type RegistrationRow = {
   id: string;
@@ -330,6 +334,11 @@ export type RegistrationRow = {
   poiId: string | null;
   createdAt: string;
   warnings: number;
+  // Express sign-up (Seb, 5 Dec 2026): the community exists since the
+  // sign-up; its documents come later, with reminders meanwhile.
+  express: boolean;
+  documentsSentAt: string | null;
+  remindersSent: number;
 };
 
 export type RegistrationCheck = {
@@ -383,12 +392,15 @@ export type RegistrationDetail = Omit<RegistrationRow, 'warnings'> & {
   checks: RegistrationCheck[];
 };
 
-export type RegistrationFilter = 'open' | 'approved' | 'declined' | 'withdrawn' | 'all';
+export type RegistrationFilter = 'open' | 'started' | 'approved' | 'declined' | 'withdrawn' | 'all';
 
 export const listRegistrations = (status: RegistrationFilter) =>
   guarded(() => apiGet<RegistrationRow[]>(`/superadmin/registrations?status=${status}`));
 
-export const countOpenRegistrations = () => guarded(() => apiGet<{ open: number }>('/superadmin/registrations/count'));
+export const countOpenRegistrations = () => guarded(() => apiGet<{ open: number; started: number }>('/superadmin/registrations/count'));
+
+// "Run setup again": its admin opens on the first sign-in setup steps.
+export const runSetupAgain = (poiId: string) => guarded(() => apiPost<unknown>(`/superadmin/pois/${poiId}/setup-again`));
 
 export const getRegistration = (id: string) => guarded(() => apiGet<RegistrationDetail>(`/superadmin/registrations/${id}`));
 

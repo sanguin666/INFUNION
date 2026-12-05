@@ -49,6 +49,11 @@ export type Poi = {
   // inside the place (a path on the API), and an accent theme.
   logoUrl: string | null;
   theme: PoiThemeName;
+  // Express sign-up (Seb, 5 Dec 2026): hidden from members until infunion
+  // has checked its documents; and when its team finished the setup steps
+  // (null: the admin opens on them).
+  awaitingApproval?: boolean;
+  setupDoneAt?: string | null;
 };
 
 export type PoiThemeName = 'purple' | 'ocean' | 'forest' | 'terracotta' | 'ruby' | 'teal' | 'graphite';

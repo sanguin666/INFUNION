@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type MutableRefObject } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { updatePoiLanguage, updatePoiProfile } from '../api/poiSettings';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../i18n/translations';
@@ -12,7 +12,16 @@ import { LogoField } from './LogoField';
  * as members see them in the app, and since 1 Dec 2026 its phone and
  * website, which the app shows as links.
  */
-export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: Poi) => void }) {
+export function CommunityInfoCard({
+  poi,
+  onSaved,
+  saveRef,
+}: {
+  poi: Poi;
+  onSaved: (poi: Poi) => void;
+  /** In the setup steps: their Continue saves the card, which has no button of its own. */
+  saveRef?: MutableRefObject<(() => Promise<boolean>) | null>;
+}) {
   const { t } = useI18n();
   const [description, setDescription] = useState(poi.description ?? '');
   const [phone, setPhone] = useState(poi.phone ?? '');
@@ -21,7 +30,7 @@ export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: P
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setSaving(true);
     setError(null);
     setSaved(false);
@@ -35,12 +44,15 @@ export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: P
       setWebsite(updated.website ?? '');
       onSaved(updated);
       setSaved(true);
+      return true;
     } catch (err) {
       setError(t(err instanceof ApiError && err.status === 400 ? 'poiInfo.contactInvalid' : 'poiInfo.saveError'));
+      return false;
     } finally {
       setSaving(false);
     }
   }
+  if (saveRef) saveRef.current = save;
 
   return (
     <div className="card">
@@ -86,13 +98,15 @@ export function CommunityInfoCard({ poi, onSaved }: { poi: Poi; onSaved: (poi: P
           <span className="field-hint">{t('poiInfo.contactHint')}</span>
         </label>
         <LogoField poi={poi} onSaved={onSaved} />
-        <div className="card-actions">
-          <button type="button" className="btn btn-primary" disabled={saving} onClick={save}>
-            {saving ? t('poiInfo.saving') : t('poiInfo.save')}
-          </button>
-        </div>
+        {!saveRef && (
+          <div className="card-actions">
+            <button type="button" className="btn btn-primary" disabled={saving} onClick={() => void save()}>
+              {saving ? t('poiInfo.saving') : t('poiInfo.save')}
+            </button>
+          </div>
+        )}
         {error && <p className="error-text">{error}</p>}
-        {saved && !error && <p className="muted">{t('poiInfo.saveSuccess')}</p>}
+        {saved && !error && !saveRef && <p className="muted">{t('poiInfo.saveSuccess')}</p>}
       </div>
     </div>
   );
