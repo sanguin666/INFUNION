@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MutableRefObject } from 'react';
 import QRCode from 'qrcode';
 import { useI18n } from '../i18n/I18nContext';
 import {
@@ -22,7 +22,16 @@ function parseAmount(text: string): number | null {
  * people the team invites, with a code and a QR), and what joining
  * costs (free, once, or every month).
  */
-export function JoiningTab({ poiId, onChange }: { poiId: string; onChange?: (settings: MembershipSettings) => void }) {
+export function JoiningTab({
+  poiId,
+  onChange,
+  saveRef,
+}: {
+  poiId: string;
+  onChange?: (settings: MembershipSettings) => void;
+  // In the first sign-in setup, "Continue" saves the fee instead of a Save button.
+  saveRef?: MutableRefObject<(() => Promise<boolean>) | null>;
+}) {
   const { t } = useI18n();
   const [settings, setSettings] = useState<MembershipSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +110,29 @@ export function JoiningTab({ poiId, onChange }: { poiId: string; onChange?: (set
       keepExistingFree: keepExisting,
     });
     if (ok) setFeeSaved(true);
+  }
+
+  if (saveRef) {
+    saveRef.current = async () => {
+      if (!settings) return true;
+      const changed =
+        period !== (settings.membershipPeriod ?? 'free') ||
+        (period !== 'free' && parseAmount(amount) !== (settings.membershipFee ?? null));
+      if (!changed) return true;
+      if (period !== 'free' && !settings.paymentsReady) {
+        setError(t('joining.needsStripe'));
+        return false;
+      }
+      if (period !== 'free' && parseAmount(amount) === null) {
+        setError(t('joining.saveError'));
+        return false;
+      }
+      return save({
+        membershipFee: period === 'free' ? null : parseAmount(amount),
+        membershipPeriod: period === 'free' ? null : period,
+        keepExistingFree: keepExisting,
+      });
+    };
   }
 
   if (!settings) return error ? <p className="error-text">{error}</p> : <p className="muted">{t('members.loading')}</p>;
@@ -224,7 +256,7 @@ export function JoiningTab({ poiId, onChange }: { poiId: string; onChange?: (set
             {t('joining.feeMembersOnly')} {period === 'month' ? t('joining.graceNote', { days: 14 }) : ''}
           </p>
         )}
-        <div className="card-actions">
+        {!saveRef && <div className="card-actions">
           <button
             type="button"
             className="btn btn-primary"
@@ -234,7 +266,7 @@ export function JoiningTab({ poiId, onChange }: { poiId: string; onChange?: (set
             {t('joining.save')}
           </button>
           {feeSaved && !feeChanged && <span className="muted">{t('joining.saved')}</span>}
-        </div>
+        </div>}
         {error && <p className="error-text">{error}</p>}
       </section>
     </div>

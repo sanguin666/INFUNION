@@ -5550,3 +5550,326 @@ label.switch-row {
 .share-or {
   margin: 4px 0 0;
 }
+
+/* ---------- First sign-in setup (Seb, 5 Dec 2026) ----------
+   Full screen, before the admin menu: a slim top bar, numbered steps
+   joined by a line, one column of white boxes, and the buttons at the
+   bottom. Never box in box. */
+
+.setup-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.setup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+}
+
+.setup-top-right {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.setup-wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 0;
+}
+
+.setup-steps {
+  display: flex;
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  counter-reset: none;
+}
+
+.setup-steps li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* The line between two circles. */
+.setup-steps li + li::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-card-border);
+  z-index: 0;
+}
+
+.setup-steps li.done + li::before,
+.setup-steps li.done + li.on::before {
+  background: var(--color-primary);
+}
+
+.setup-step-n {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--color-card-border);
+  background: var(--color-surface);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.setup-steps li.on {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.setup-steps li.on .setup-step-n {
+  border-color: var(--color-primary);
+  color: var(--color-primary-strong);
+}
+
+.setup-steps li.done .setup-step-n {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.setup-lede {
+  margin: 4px 0 20px;
+  font-size: 17px;
+}
+
+.setup-subtitle {
+  margin: 28px 0 12px;
+  font-size: 19px;
+}
+
+.setup-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 24px -20px 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-card-border);
+  background: var(--color-bg);
+  z-index: 5;
+}
+
+.setup-actions > .link-button:first-child {
+  margin-right: auto;
+}
+
+/* Inside the Go live step: under its form, not stuck to the screen. */
+.setup-actions.setup-actions-inner {
+  position: static;
+  padding: 8px 0 0;
+  border-top: none;
+  background: none;
+}
+
+/* Opening hours: one row per day. */
+.setup-hours {
+  margin-top: 12px;
+}
+
+.setup-hours-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+}
+
+.setup-hours-row + .setup-hours-row {
+  border-top: 1px solid var(--color-card-border);
+}
+
+.setup-hours-day {
+  width: 110px;
+  font-weight: 700;
+}
+
+.setup-hours-slots {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.setup-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setup-slot input[type='time'],
+.setup-time-row input[type='time'] {
+  width: auto;
+  min-width: 110px;
+}
+
+.setup-hours-actions {
+  display: flex;
+  gap: 14px;
+  font-size: 15px;
+}
+
+.setup-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.setup-check input {
+  width: 20px;
+  height: 20px;
+}
+
+/* Modules: icon, name and words, then the switch or the plan it needs. */
+.setup-module {
+  gap: 14px;
+}
+
+.setup-module-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.setup-module-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setup-module-plan {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.setup-module-locked .setup-module-icon,
+.setup-module-locked .setup-module-text {
+  opacity: 0.55;
+}
+
+.setup-time-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+
+.setup-time-row input[type='text'],
+.setup-time-row select {
+  flex: 1;
+  min-width: 140px;
+}
+
+.setup-question {
+  border-color: var(--color-primary);
+}
+
+.setup-ready {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.setup-ready > .card {
+  margin-bottom: 0;
+}
+
+.setup-ready-module {
+  gap: 12px;
+  justify-content: flex-start;
+}
+
+.setup-ready-module svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  color: var(--color-primary-strong);
+}
+
+.setup-next {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .setup-ready {
+    grid-template-columns: 1fr;
+  }
+  .setup-steps li {
+    font-size: 12px;
+  }
+  .setup-hours-day {
+    width: 100%;
+  }
+}
+
+/* "Not visible yet" strip above every page until the community is
+   approved. */
+.golive-banner {
+  margin-bottom: 16px;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.golive-banner p {
+  margin: 0;
+}
+
+.golive-banner .link-button {
+  font-weight: 700;
+}
+
+.golive-declined {
+  background: none;
+  border: 1px solid var(--color-danger);
+}

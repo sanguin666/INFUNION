@@ -23,6 +23,10 @@ export const REGISTRATION_RETENTION_DAYS = 90;
 export const WITHDRAWAL_DAYS = 14;
 
 export enum RegistrationStatus {
+  // Express sign-up (Seb, 5 Dec 2026): the community exists and its admin
+  // is setting it up, but the legal name, tax ID and document have not
+  // been sent yet. Not a request to check yet.
+  STARTED = 'started',
   PENDING = 'pending',
   QUESTION = 'question',
   APPROVED = 'approved',

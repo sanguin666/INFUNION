@@ -52,7 +52,7 @@ export class PoisService {
   findAll(): Promise<Poi[]> {
     return this.poisRepository.find({
       // A private community is in nobody's directory (Seb, 5 Dec 2026).
-      where: { suspendedAt: IsNull(), closingRequestedAt: IsNull(), closedAt: IsNull(), inviteOnly: false },
+      where: { suspendedAt: IsNull(), closingRequestedAt: IsNull(), closedAt: IsNull(), inviteOnly: false, awaitingApproval: false },
     });
   }
 
@@ -85,7 +85,8 @@ export class PoisService {
     }
     // Nobody joins a suspended, closing or closed community: its flyer
     // reads as unknown.
-    if (!poi || poi.suspendedAt || poi.closingRequestedAt || poi.closedAt) {
+    // Nor one from the express sign-up that is not approved yet (Seb, 5 Dec 2026).
+    if (!poi || poi.suspendedAt || poi.closingRequestedAt || poi.closedAt || poi.awaitingApproval) {
       throw new NotFoundException('Unknown QR code');
     }
     return { poi, viaInvite };

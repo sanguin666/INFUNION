@@ -93,6 +93,8 @@ export class PlacesMapService {
       .andWhere('poi.map_visible = true')
       // A private community is on nobody's map (Seb, 5 Dec 2026).
       .andWhere('poi.invite_only = false')
+      // Nor one waiting for its documents to be checked (Seb, 5 Dec 2026).
+      .andWhere('poi.awaiting_approval = false')
       .limit(query.limit ?? (near ? 50 : 500));
 
     const words = query.q ? foldName(query.q).split(/\s+/).filter(Boolean) : [];
