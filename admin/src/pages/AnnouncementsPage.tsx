@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { SharePanel, ShareAfterPublishField, shareAfterPublish, type ShareTarget } from '../components/SharePanel';
 import { usePoiId } from '../layout/usePoiId';
 import { useI18n } from '../i18n/I18nContext';
 import { intlLocale } from '../i18n/translations';
@@ -125,6 +126,9 @@ export function AnnouncementsPage() {
   // empty its file picker.
   const [formKey, setFormKey] = useState(0);
   const [newOpen, setNewOpen] = useState(false);
+  // "Share it" after publishing (Seb, 5 Dec 2026), or from a post's card.
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
+  const [shareAfter, setShareAfter] = useState(shareAfterPublish);
 
   function load() {
     getAnnouncements(poiId)
@@ -160,6 +164,7 @@ export function AnnouncementsPage() {
       setDraft(EMPTY_DRAFT);
       setFormKey((key) => key + 1);
       setNewOpen(false);
+      if (shareAfter) setShareTarget({ kind: 'news', id: created.id });
     } catch {
       setError(t('announcements.createError'));
     } finally {
@@ -230,11 +235,14 @@ export function AnnouncementsPage() {
       >
         <form key={formKey} className="form" onSubmit={handleCreate}>
           <PostFields showNotify draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
+          <ShareAfterPublishField value={shareAfter} onChange={setShareAfter} />
           <button type="submit" className="btn btn-primary" disabled={submitting || !draft.title.trim()}>
             {submitting ? t('announcements.publishing') : t('announcements.publish')}
           </button>
         </form>
       </Dialog>
+
+      <SharePanel poiId={poiId} target={shareTarget} onClose={() => setShareTarget(null)} />
 
       {error && <p className="error-text">{error}</p>}
       {items === null && !error && <p className="muted">{t('announcements.loading')}</p>}
@@ -276,6 +284,9 @@ export function AnnouncementsPage() {
             <div className="card-actions">
               <button type="button" className="text-action" onClick={() => startEdit(item)}>
                 {t('announcements.edit')}
+              </button>
+              <button type="button" className="text-action" onClick={() => setShareTarget({ kind: 'news', id: item.id })}>
+                {t('share.action')}
               </button>
               <DestructiveButton quiet label={t('announcements.delete')} onConfirm={() => handleDelete(item.id)} />
             </div>

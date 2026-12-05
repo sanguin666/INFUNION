@@ -1,10 +1,12 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Req, Res, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Patch, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { PoiAdminGuard } from '../auth/guards/poi-admin.guard.js';
 import { CommunitySiteService } from './community-site.service.js';
 import { UpdateSiteDto } from './dto/update-site.dto.js';
 import { esc, renderNotFound, renderSite } from './site-render.js';
+import { PostShareService, SHARE_KINDS, type ShareKind } from './post-share.service.js';
+import { renderPost } from './post-render.js';
 
 function requestBase(req: Request): string {
   return `${req.protocol}://${req.get('host') ?? 'localhost'}`;
@@ -13,7 +15,10 @@ function requestBase(req: Request): string {
 /** The community's public website (#195): /c/<slug>, plain HTML. */
 @Controller('c')
 export class CommunitySitePublicController {
-  constructor(private readonly site: CommunitySiteService) {}
+  constructor(
+    private readonly site: CommunitySiteService,
+    private readonly posts: PostShareService,
+  ) {}
 
   /** The sitemap of published communities, for search engines (listed in the landing's robots.txt). */
   @Get('sitemap.xml')
@@ -39,6 +44,43 @@ export class CommunitySitePublicController {
       return;
     }
     res.status(200).send(await renderSite(data, this.site.baseUrl(requestBase(req))));
+  }
+
+  /** One news post or event, as a shared link opens it (Seb, 5 Dec 2026). */
+  @Get(':slug/:kind/:id')
+  async post(
+    @Param('slug') slug: string,
+    @Param('kind') kind: string,
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const post = await this.posts.page(slug.toLowerCase(), kind, id);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', post ? 'public, max-age=60' : 'no-store');
+    if (!post) {
+      res.status(404).send(renderNotFound(req.acceptsLanguages('en', 'es', 'fr', 'ca', 'gl', 'pt') || 'es'));
+      return;
+    }
+    res.status(200).send(await renderPost(post, this.site.baseUrl(requestBase(req))));
+  }
+}
+
+/** The text and link of the admin's "Share it" panel. */
+@Controller('pois/:poiId/share')
+@UseGuards(JwtAuthGuard, PoiAdminGuard)
+export class PostShareController {
+  constructor(private readonly posts: PostShareService) {}
+
+  @Get(':kind/:id')
+  share(
+    @Param('poiId', ParseUUIDPipe) poiId: string,
+    @Param('kind') kind: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: Request,
+  ) {
+    if (!(SHARE_KINDS as readonly string[]).includes(kind)) throw new BadRequestException('kind_invalid');
+    return this.posts.share(poiId, kind as ShareKind, id, requestBase(req));
   }
 }
 
