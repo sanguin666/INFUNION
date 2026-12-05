@@ -4,8 +4,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Event sign-up with payment in the app, private communities and paid
  * membership (Seb, 5 Dec 2026).
  */
-export class EventSignupMembership1795900000000 implements MigrationInterface {
-  name = 'EventSignupMembership1795900000000';
+export class EventSignupMembership1796000000000 implements MigrationInterface {
+  name = 'EventSignupMembership1796000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TYPE "public"."donations_purpose_enum" ADD VALUE IF NOT EXISTS 'event'`);

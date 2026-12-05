@@ -32,6 +32,52 @@ export function intlLocale(language: string): string {
 }
 
 export type Translations = {
+  share: {
+    action: string;
+    title: string;
+    intro: string;
+    textLabel: string;
+    whatsapp: string;
+    facebook: string;
+    linkedin: string;
+    telegram: string;
+    x: string;
+    copyText: string;
+    copyLink: string;
+    copied: string;
+    downloadPicture: string;
+    instagramNote: string;
+    instagramNoPicture: string;
+    openPage: string;
+    loading: string;
+    error: string;
+    close: string;
+    afterPublish: string;
+    orByHand: string;
+  };
+  social: {
+    title: string;
+    hint: string;
+    needs: string;
+    connect: string;
+    choosePage: string;
+    facebookPage: string;
+    instagram: string;
+    noInstagram: string;
+    disconnect: string;
+    error: string;
+    result_connected: string;
+    result_nopage: string;
+    result_cancelled: string;
+    result_error: string;
+    postAuto: string;
+    postNow: string;
+    posting: string;
+    posted: string;
+    seePost: string;
+    needsPicture: string;
+    failed: string;
+  };
   payouts: {
     title: string;
     intro: string;
@@ -1645,6 +1691,52 @@ export type Translations = {
 };
 
 const en: Translations = {
+  share: {
+    action: 'Share',
+    title: 'Share it on social networks',
+    intro: 'The text below ends with a link to a page showing this post, with a preview card. Edit it if you like, then pick where to share it.',
+    textLabel: 'Text to share',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copy text',
+    copyLink: 'Copy link',
+    copied: 'Copied ✓',
+    downloadPicture: 'Download picture',
+    instagramNote: 'Instagram and TikTok: copy the text and download the picture, then post them from their app.',
+    instagramNoPicture: 'Instagram and TikTok need a picture: add one to the post to share it there.',
+    openPage: 'See the page the link opens ›',
+    loading: 'Preparing the text…',
+    error: 'We couldn’t prepare the text. Try again in a moment.',
+    close: 'Close',
+    afterPublish: 'Share it on social networks after publishing',
+    orByHand: 'Or share it yourself',
+  },
+  social: {
+    title: 'Facebook and Instagram',
+    hint: 'Connect your community’s Facebook Page (and the Instagram account linked to it) to post your news and events there too, from their “Share” button.',
+    needs: 'You need to be an admin of the Facebook Page. For Instagram, use a business or creator account linked to that Page.',
+    connect: 'Connect Facebook',
+    choosePage: 'Which Page should we post on?',
+    facebookPage: 'Facebook Page:',
+    instagram: 'Instagram:',
+    noInstagram: 'no account linked to this Page',
+    disconnect: 'Disconnect',
+    error: 'Something went wrong. Try again in a moment.',
+    result_connected: 'Your Facebook Page is connected.',
+    result_nopage: 'We found no Facebook Page on that account. You must be an admin of the Page.',
+    result_cancelled: 'Connection cancelled.',
+    result_error: 'Facebook didn’t let us connect. Try again in a moment.',
+    postAuto: 'Post it automatically',
+    postNow: 'Post now',
+    posting: 'Posting…',
+    posted: 'posted',
+    seePost: 'see the post',
+    needsPicture: 'needs a picture',
+    failed: 'didn’t work: {{error}}',
+  },
   payouts: {
     title: "Set up your payment account to receive contributions",
     intro: "Members' contributions are paid straight into your community's own Stripe account, then to your bank, minus fees. Contributions stay off in the app until this is done.",
@@ -3259,6 +3351,52 @@ const en: Translations = {
 };
 
 const es: Translations = {
+  share: {
+    action: 'Compartir',
+    title: 'Compártelo en redes sociales',
+    intro: 'El texto termina con un enlace a una página que muestra esta publicación, con vista previa. Cámbialo si quieres y elige dónde compartirlo.',
+    textLabel: 'Texto para compartir',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copiar texto',
+    copyLink: 'Copiar enlace',
+    copied: 'Copiado ✓',
+    downloadPicture: 'Descargar imagen',
+    instagramNote: 'Instagram y TikTok: copia el texto y descarga la imagen, y publícalos desde su app.',
+    instagramNoPicture: 'Instagram y TikTok necesitan una imagen: añade una a la publicación para compartirla allí.',
+    openPage: 'Ver la página que abre el enlace ›',
+    loading: 'Preparando el texto…',
+    error: 'No hemos podido preparar el texto. Inténtalo de nuevo en un momento.',
+    close: 'Cerrar',
+    afterPublish: 'Compartir en redes sociales después de publicar',
+    orByHand: 'O compártelo tú',
+  },
+  social: {
+    title: 'Facebook e Instagram',
+    hint: 'Conecta la página de Facebook de tu comunidad (y la cuenta de Instagram vinculada) para publicar también allí tus noticias y eventos, desde su botón «Compartir».',
+    needs: 'Tienes que ser administrador de la página de Facebook. Para Instagram, usa una cuenta profesional o de creador vinculada a esa página.',
+    connect: 'Conectar Facebook',
+    choosePage: '¿En qué página publicamos?',
+    facebookPage: 'Página de Facebook:',
+    instagram: 'Instagram:',
+    noInstagram: 'ninguna cuenta vinculada a esta página',
+    disconnect: 'Desconectar',
+    error: 'Algo ha fallado. Inténtalo de nuevo en un momento.',
+    result_connected: 'Tu página de Facebook está conectada.',
+    result_nopage: 'No hemos encontrado ninguna página de Facebook en esa cuenta. Tienes que ser administrador de la página.',
+    result_cancelled: 'Conexión cancelada.',
+    result_error: 'Facebook no nos ha dejado conectar. Inténtalo de nuevo en un momento.',
+    postAuto: 'Publicarlo automáticamente',
+    postNow: 'Publicar ahora',
+    posting: 'Publicando…',
+    posted: 'publicado',
+    seePost: 'ver la publicación',
+    needsPicture: 'necesita una imagen',
+    failed: 'no ha funcionado: {{error}}',
+  },
   payouts: {
     title: "Configura tu cuenta de cobro para recibir las aportaciones",
     intro: "Las aportaciones de los miembros se pagan directamente en la cuenta Stripe de tu comunidad y llegan a tu banco, descontando las comisiones. Las aportaciones no aparecen en la app hasta que esté hecho.",
@@ -4873,6 +5011,52 @@ const es: Translations = {
 };
 
 const fr: Translations = {
+  share: {
+    action: 'Partager',
+    title: 'Partagez-le sur les réseaux sociaux',
+    intro: 'Le texte se termine par un lien vers une page qui montre cette publication, avec un aperçu. Modifiez-le si vous voulez, puis choisissez où le partager.',
+    textLabel: 'Texte à partager',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copier le texte',
+    copyLink: 'Copier le lien',
+    copied: 'Copié ✓',
+    downloadPicture: 'Télécharger l’image',
+    instagramNote: 'Instagram et TikTok : copiez le texte et téléchargez l’image, puis publiez-les depuis leur app.',
+    instagramNoPicture: 'Instagram et TikTok demandent une image : ajoutez-en une à la publication pour la partager là-bas.',
+    openPage: 'Voir la page qu’ouvre le lien ›',
+    loading: 'Préparation du texte…',
+    error: 'Nous n’avons pas pu préparer le texte. Réessayez dans un instant.',
+    close: 'Fermer',
+    afterPublish: 'Partager sur les réseaux sociaux après la publication',
+    orByHand: 'Ou partagez-le vous-même',
+  },
+  social: {
+    title: 'Facebook et Instagram',
+    hint: 'Connectez la page Facebook de votre communauté (et le compte Instagram qui y est lié) pour y publier aussi vos actualités et événements, depuis leur bouton « Partager ».',
+    needs: 'Vous devez être administrateur de la page Facebook. Pour Instagram, utilisez un compte professionnel ou créateur lié à cette page.',
+    connect: 'Connecter Facebook',
+    choosePage: 'Sur quelle page publier ?',
+    facebookPage: 'Page Facebook :',
+    instagram: 'Instagram :',
+    noInstagram: 'aucun compte lié à cette page',
+    disconnect: 'Déconnecter',
+    error: 'Un problème est survenu. Réessayez dans un instant.',
+    result_connected: 'Votre page Facebook est connectée.',
+    result_nopage: 'Aucune page Facebook trouvée sur ce compte. Vous devez être administrateur de la page.',
+    result_cancelled: 'Connexion annulée.',
+    result_error: 'Facebook ne nous a pas laissés nous connecter. Réessayez dans un instant.',
+    postAuto: 'Le publier automatiquement',
+    postNow: 'Publier maintenant',
+    posting: 'Publication…',
+    posted: 'publié',
+    seePost: 'voir la publication',
+    needsPicture: 'demande une image',
+    failed: 'n’a pas marché : {{error}}',
+  },
   payouts: {
     title: "Configurez votre compte de paiement pour recevoir les contributions",
     intro: "Les contributions des membres sont versées directement sur le compte Stripe de votre communauté, puis sur votre compte bancaire, frais déduits. Les contributions restent désactivées dans l'app tant que ce n'est pas fait.",
@@ -6487,6 +6671,52 @@ const fr: Translations = {
 };
 
 const va: Translations = {
+  share: {
+    action: 'Compartix',
+    title: 'Compartix-ho a les xarxes socials',
+    intro: 'El text acaba amb un enllaç a una pàgina que mostra esta publicació, amb previsualització. Canvia’l si vols i tria on compartir-lo.',
+    textLabel: 'Text per a compartir',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copia el text',
+    copyLink: 'Copia l’enllaç',
+    copied: 'Copiat ✓',
+    downloadPicture: 'Baixa la imatge',
+    instagramNote: 'Instagram i TikTok: copia el text i baixa la imatge, i publica’ls des de la seua app.',
+    instagramNoPicture: 'Instagram i TikTok necessiten una imatge: afig-ne una a la publicació per a compartir-la allà.',
+    openPage: 'Mira la pàgina que obre l’enllaç ›',
+    loading: 'Preparant el text…',
+    error: 'No hem pogut preparar el text. Torna-ho a provar d’ací a un moment.',
+    close: 'Tanca',
+    afterPublish: 'Compartir a les xarxes socials després de publicar',
+    orByHand: 'O compartix-ho tu',
+  },
+  social: {
+    title: 'Facebook i Instagram',
+    hint: 'Connecta la pàgina de Facebook de la teua comunitat (i el compte d’Instagram vinculat) per a publicar-hi també les notícies i els esdeveniments, des del botó «Compartix».',
+    needs: 'Has de ser administrador de la pàgina de Facebook. Per a Instagram, utilitza un compte professional o de creador vinculat a esta pàgina.',
+    connect: 'Connecta Facebook',
+    choosePage: 'A quina pàgina publiquem?',
+    facebookPage: 'Pàgina de Facebook:',
+    instagram: 'Instagram:',
+    noInstagram: 'cap compte vinculat a esta pàgina',
+    disconnect: 'Desconnecta',
+    error: 'Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment.',
+    result_connected: 'La teua pàgina de Facebook està connectada.',
+    result_nopage: 'No hem trobat cap pàgina de Facebook en este compte. Has de ser administrador de la pàgina.',
+    result_cancelled: 'Connexió cancel·lada.',
+    result_error: 'Facebook no ens ha deixat connectar. Torna-ho a provar d’ací a un moment.',
+    postAuto: 'Publica-ho automàticament',
+    postNow: 'Publica ara',
+    posting: 'Publicant…',
+    posted: 'publicat',
+    seePost: 'mira la publicació',
+    needsPicture: 'necessita una imatge',
+    failed: 'no ha funcionat: {{error}}',
+  },
   payouts: {
     title: "Configura el teu compte de cobrament per a rebre les aportacions",
     intro: "Les aportacions dels membres es paguen directament al compte Stripe de la teua comunitat i arriben al teu banc, descomptant les comissions. Les aportacions no apareixen en l'app fins que estiga fet.",
@@ -8101,6 +8331,52 @@ const va: Translations = {
 };
 
 const ca: Translations = {
+  share: {
+    action: 'Comparteix',
+    title: 'Comparteix-ho a les xarxes socials',
+    intro: 'El text acaba amb un enllaç a una pàgina que mostra aquesta publicació, amb previsualització. Canvia’l si vols i tria on compartir-lo.',
+    textLabel: 'Text per compartir',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copia el text',
+    copyLink: 'Copia l’enllaç',
+    copied: 'Copiat ✓',
+    downloadPicture: 'Baixa la imatge',
+    instagramNote: 'Instagram i TikTok: copia el text i baixa la imatge, i publica’ls des de la seva app.',
+    instagramNoPicture: 'Instagram i TikTok necessiten una imatge: afegeix-ne una a la publicació per compartir-la allà.',
+    openPage: 'Mira la pàgina que obre l’enllaç ›',
+    loading: 'Preparant el text…',
+    error: 'No hem pogut preparar el text. Torna-ho a provar d’aquí a un moment.',
+    close: 'Tanca',
+    afterPublish: 'Compartir a les xarxes socials després de publicar',
+    orByHand: 'O comparteix-ho tu',
+  },
+  social: {
+    title: 'Facebook i Instagram',
+    hint: 'Connecta la pàgina de Facebook de la teva comunitat (i el compte d’Instagram vinculat) per publicar-hi també les notícies i els esdeveniments, des del botó «Comparteix».',
+    needs: 'Has de ser administrador de la pàgina de Facebook. Per a Instagram, fes servir un compte professional o de creador vinculat a aquesta pàgina.',
+    connect: 'Connecta Facebook',
+    choosePage: 'A quina pàgina publiquem?',
+    facebookPage: 'Pàgina de Facebook:',
+    instagram: 'Instagram:',
+    noInstagram: 'cap compte vinculat a aquesta pàgina',
+    disconnect: 'Desconnecta',
+    error: 'Alguna cosa ha fallat. Torna-ho a provar d’aquí a un moment.',
+    result_connected: 'La teva pàgina de Facebook està connectada.',
+    result_nopage: 'No hem trobat cap pàgina de Facebook en aquest compte. Has de ser administrador de la pàgina.',
+    result_cancelled: 'Connexió cancel·lada.',
+    result_error: 'Facebook no ens ha deixat connectar. Torna-ho a provar d’aquí a un moment.',
+    postAuto: 'Publica-ho automàticament',
+    postNow: 'Publica ara',
+    posting: 'Publicant…',
+    posted: 'publicat',
+    seePost: 'mira la publicació',
+    needsPicture: 'necessita una imatge',
+    failed: 'no ha funcionat: {{error}}',
+  },
   payouts: {
     title: "Configura el teu compte de cobrament per rebre les aportacions",
     intro: "Les aportacions dels membres es paguen directament al compte Stripe de la teva comunitat i arriben al teu banc, descomptant les comissions. Les aportacions no apareixen a l'app fins que estigui fet.",
@@ -9715,6 +9991,52 @@ const ca: Translations = {
 };
 
 const gl: Translations = {
+  share: {
+    action: 'Compartir',
+    title: 'Compárteo nas redes sociais',
+    intro: 'O texto remata cunha ligazón a unha páxina que mostra esta publicación, con vista previa. Cámbiao se queres e escolle onde compartilo.',
+    textLabel: 'Texto para compartir',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copiar texto',
+    copyLink: 'Copiar ligazón',
+    copied: 'Copiado ✓',
+    downloadPicture: 'Descargar imaxe',
+    instagramNote: 'Instagram e TikTok: copia o texto e descarga a imaxe, e publícaos dende a súa app.',
+    instagramNoPicture: 'Instagram e TikTok precisan unha imaxe: engade unha á publicación para compartila alí.',
+    openPage: 'Ver a páxina que abre a ligazón ›',
+    loading: 'Preparando o texto…',
+    error: 'Non puidemos preparar o texto. Téntao de novo nun momento.',
+    close: 'Pechar',
+    afterPublish: 'Compartir nas redes sociais despois de publicar',
+    orByHand: 'Ou compárteo ti',
+  },
+  social: {
+    title: 'Facebook e Instagram',
+    hint: 'Conecta a páxina de Facebook da túa comunidade (e a conta de Instagram vinculada) para publicar tamén alí as túas novas e eventos, dende o seu botón «Compartir».',
+    needs: 'Tes que ser administrador da páxina de Facebook. Para Instagram, usa unha conta profesional ou de creador vinculada a esa páxina.',
+    connect: 'Conectar Facebook',
+    choosePage: 'En que páxina publicamos?',
+    facebookPage: 'Páxina de Facebook:',
+    instagram: 'Instagram:',
+    noInstagram: 'ningunha conta vinculada a esta páxina',
+    disconnect: 'Desconectar',
+    error: 'Algo fallou. Téntao de novo nun momento.',
+    result_connected: 'A túa páxina de Facebook está conectada.',
+    result_nopage: 'Non atopamos ningunha páxina de Facebook nesa conta. Tes que ser administrador da páxina.',
+    result_cancelled: 'Conexión cancelada.',
+    result_error: 'Facebook non nos deixou conectar. Téntao de novo nun momento.',
+    postAuto: 'Publicalo automaticamente',
+    postNow: 'Publicar agora',
+    posting: 'Publicando…',
+    posted: 'publicado',
+    seePost: 'ver a publicación',
+    needsPicture: 'precisa unha imaxe',
+    failed: 'non funcionou: {{error}}',
+  },
   payouts: {
     title: "Configura a túa conta de cobro para recibir as achegas",
     intro: "As achegas dos membros páganse directamente na conta Stripe da túa comunidade e chegan ao teu banco, descontando as comisións. As achegas non aparecen na app ata que estea feito.",
@@ -11329,6 +11651,52 @@ const gl: Translations = {
 };
 
 const pt: Translations = {
+  share: {
+    action: 'Partilhar',
+    title: 'Partilhe nas redes sociais',
+    intro: 'O texto termina com uma ligação para uma página que mostra esta publicação, com pré-visualização. Altere-o se quiser e escolha onde partilhar.',
+    textLabel: 'Texto a partilhar',
+    whatsapp: 'WhatsApp',
+    facebook: 'Facebook',
+    linkedin: 'LinkedIn',
+    telegram: 'Telegram',
+    x: 'X',
+    copyText: 'Copiar texto',
+    copyLink: 'Copiar ligação',
+    copied: 'Copiado ✓',
+    downloadPicture: 'Descarregar imagem',
+    instagramNote: 'Instagram e TikTok: copie o texto e descarregue a imagem, e publique-os a partir da app deles.',
+    instagramNoPicture: 'O Instagram e o TikTok precisam de uma imagem: adicione uma à publicação para a partilhar lá.',
+    openPage: 'Ver a página que a ligação abre ›',
+    loading: 'A preparar o texto…',
+    error: 'Não conseguimos preparar o texto. Tente novamente daqui a pouco.',
+    close: 'Fechar',
+    afterPublish: 'Partilhar nas redes sociais depois de publicar',
+    orByHand: 'Ou partilhe você mesmo',
+  },
+  social: {
+    title: 'Facebook e Instagram',
+    hint: 'Ligue a página de Facebook da sua comunidade (e a conta de Instagram associada) para publicar lá também as suas notícias e eventos, a partir do botão «Partilhar».',
+    needs: 'Tem de ser administrador da página de Facebook. Para o Instagram, use uma conta profissional ou de criador associada a essa página.',
+    connect: 'Ligar o Facebook',
+    choosePage: 'Em que página publicamos?',
+    facebookPage: 'Página de Facebook:',
+    instagram: 'Instagram:',
+    noInstagram: 'nenhuma conta associada a esta página',
+    disconnect: 'Desligar',
+    error: 'Algo correu mal. Tente novamente daqui a pouco.',
+    result_connected: 'A sua página de Facebook está ligada.',
+    result_nopage: 'Não encontrámos nenhuma página de Facebook nessa conta. Tem de ser administrador da página.',
+    result_cancelled: 'Ligação cancelada.',
+    result_error: 'O Facebook não nos deixou ligar. Tente novamente daqui a pouco.',
+    postAuto: 'Publicar automaticamente',
+    postNow: 'Publicar agora',
+    posting: 'A publicar…',
+    posted: 'publicado',
+    seePost: 'ver a publicação',
+    needsPicture: 'precisa de uma imagem',
+    failed: 'não funcionou: {{error}}',
+  },
   payouts: {
     title: "Configure a sua conta de pagamentos para receber contribuições",
     intro: "As contribuições dos membros são pagas diretamente na conta Stripe da sua comunidade e seguem para o seu banco, descontadas as comissões. As contribuições ficam desligadas na app até isto estar feito.",

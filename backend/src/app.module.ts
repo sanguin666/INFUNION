@@ -43,6 +43,7 @@ import { AssistantModule } from './assistant/assistant.module.js';
 import { BackupModule } from './backup/backup.module.js';
 import { RemembranceModule } from './remembrance/remembrance.module.js';
 import { MembershipModule } from './membership/membership.module.js';
+import { SocialModule } from './social/social.module.js';
 
 @Module({
   imports: [
@@ -91,6 +92,7 @@ import { MembershipModule } from './membership/membership.module.js';
     BackupModule,
     RemembranceModule,
     MembershipModule,
+    SocialModule,
   ],
   controllers: [AppController],
   providers: [AppService],

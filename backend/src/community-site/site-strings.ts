@@ -39,6 +39,8 @@ export type SiteStrings = {
   getApp: string;
   discover: string;
   claim: string;
+  /** Under a shared post: the link to the community's website. */
+  moreAbout: string;
 };
 
 const en: SiteStrings = {
@@ -77,6 +79,7 @@ const en: SiteStrings = {
   getApp: 'Get the app',
   discover: 'What is infunion?',
   claim: 'The union that makes you a community',
+  moreAbout: 'More about {name}',
 };
 
 const es: SiteStrings = {
@@ -115,6 +118,7 @@ const es: SiteStrings = {
   getApp: 'Descargar la app',
   discover: '¿Qué es infunion?',
   claim: 'La unión que te hace comunidad',
+  moreAbout: 'Más sobre {name}',
 };
 
 const fr: SiteStrings = {
@@ -153,6 +157,7 @@ const fr: SiteStrings = {
   getApp: 'Télécharger l’app',
   discover: 'Qu’est-ce qu’infunion ?',
   claim: 'L’union qui fait de vous une communauté',
+  moreAbout: 'En savoir plus sur {name}',
 };
 
 const va: SiteStrings = {
@@ -191,6 +196,7 @@ const va: SiteStrings = {
   getApp: 'Descarrega l’app',
   discover: 'Què és infunion?',
   claim: 'La unió que et fa comunitat',
+  moreAbout: 'Més sobre {name}',
 };
 
 const ca: SiteStrings = {
@@ -211,6 +217,7 @@ const ca: SiteStrings = {
   getApp: 'Descarrega l’app',
   discover: 'Què és infunion?',
   claim: 'La unió que et fa comunitat',
+  moreAbout: 'Més sobre {name}',
 };
 
 const gl: SiteStrings = {
@@ -249,6 +256,7 @@ const gl: SiteStrings = {
   getApp: 'Descargar a app',
   discover: 'Que é infunion?',
   claim: 'A unión que te fai comunidade',
+  moreAbout: 'Máis sobre {name}',
 };
 
 const pt: SiteStrings = {
@@ -287,6 +295,7 @@ const pt: SiteStrings = {
   getApp: 'Descarregar a app',
   discover: 'O que é a infunion?',
   claim: 'A união que te faz comunidade',
+  moreAbout: 'Mais sobre {name}',
 };
 
 const ALL: Record<string, SiteStrings> = { en, es, fr, va, ca, gl, pt };

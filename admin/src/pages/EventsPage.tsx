@@ -1,3 +1,4 @@
+import { SharePanel, ShareAfterPublishField, shareAfterPublish, type ShareTarget } from '../components/SharePanel';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { usePoiId } from '../layout/usePoiId';
@@ -649,6 +650,9 @@ export function EventsPage() {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   // Which event the draft was filled from ('new' for a new one).
   const [draftFor, setDraftFor] = useState<string | null>(null);
+  // "Share it" after scheduling (Seb, 5 Dec 2026), or from an event's card.
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
+  const [shareAfter, setShareAfter] = useState(shareAfterPublish);
   const [submitting, setSubmitting] = useState(false);
   const [isChurch, setIsChurch] = useState(false);
   const [paymentsReady, setPaymentsReady] = useState(false);
@@ -748,6 +752,7 @@ export function EventsPage() {
         setItems((current) => sortByStart([...(current ?? []), created]));
         // Land on the tab where the new event is listed.
         setTab(created.recurrence !== 'none' ? 'regular' : 'upcoming');
+        if (shareAfter) setShareTarget({ kind: 'events', id: created.id });
       }
       closeEditor();
     } catch {
@@ -823,6 +828,9 @@ export function EventsPage() {
           <button type="button" className="btn" onClick={() => openEdit(item)}>
             {t('events.edit')}
           </button>
+          <button type="button" className="btn" onClick={() => setShareTarget({ kind: 'events', id: item.id })}>
+            {t('share.action')}
+          </button>
           <DestructiveButton label={t('events.delete')} onConfirm={() => handleDelete(item.id)} />
         </div>
       </div>
@@ -838,6 +846,7 @@ export function EventsPage() {
     const previewTime = preview ? `${timeOf(preview.startsAt)}${preview.endsAt ? ` – ${timeOf(preview.endsAt)}` : ''}` : '';
     return (
       <div>
+        <SharePanel poiId={poiId} target={shareTarget} onClose={() => setShareTarget(null)} />
         <button type="button" className="link-button back-link" onClick={closeEditor}>
           {t('events.allEvents')}
         </button>
@@ -848,6 +857,7 @@ export function EventsPage() {
           <div className="event-editor">
             <form className="form card" onSubmit={handleSave}>
               <EventFields isChurch={isChurch} paymentsReady={paymentsReady} draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
+              {isNew && <ShareAfterPublishField value={shareAfter} onChange={setShareAfter} />}
               <div className="card-actions">
                 <button type="submit" className="btn btn-primary" disabled={submitting || !canSave(draft)}>
                   {!isNew ? t('events.save') : submitting ? t('events.scheduling') : t('events.schedule')}
@@ -855,6 +865,11 @@ export function EventsPage() {
                 <button type="button" className="btn" onClick={closeEditor}>
                   {t('events.cancel')}
                 </button>
+                {!isNew && (
+                  <button type="button" className="btn" onClick={() => setShareTarget({ kind: 'events', id: editingKey })}>
+                    {t('share.action')}
+                  </button>
+                )}
                 {!isNew && (
                   <span className="card-actions-end">
                     <DestructiveButton label={t('events.delete')} onConfirm={() => handleDelete(editingKey)} />
@@ -909,6 +924,7 @@ export function EventsPage() {
 
   return (
     <div>
+      <SharePanel poiId={poiId} target={shareTarget} onClose={() => setShareTarget(null)} />
       <h2>{t('events.title')}</h2>
       <p className="muted">{t('events.subtitle')}</p>
       <div className="page-action">
